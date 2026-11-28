@@ -49,6 +49,12 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row .inp{flex:1;min-width:120px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:700;margin:12px 0}.chk input{width:22px;height:22px;accent-color:var(--g)}
 .bcard{border:2px solid var(--ink);border-radius:12px;padding:14px;background:var(--soft);margin-bottom:14px}
+.upl{display:flex;flex-direction:column;gap:10px}
+.upv{display:block;width:100%;max-width:420px;aspect-ratio:8/3;object-fit:cover;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.upv.empty{display:grid;place-items:center;color:var(--mut);font-size:13px;background:repeating-linear-gradient(45deg,#fff,#fff 8px,var(--sq) 8px,var(--sq) 16px)}
+.filebtn{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--g);outline-offset:2px}
 .mask{position:fixed;inset:0;background:rgba(20,19,14,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 @media(min-width:800px){.mask{align-items:center}.sheet{border-radius:20px!important;border-bottom:2px solid var(--ink)!important}}
 .sheet{width:100%;max-width:640px;background:var(--bg);border:2px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow:auto}
@@ -116,6 +122,18 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
       <div class="mono" style="margin-bottom:10px">Tampil sebagai slider di beranda website</div>
       <div id="bnList"></div>
       <div class="row"><button class="btn ghost sm" id="bnAdd">+ Tambah banner</button><button class="btn g sm" id="bnSave">Simpan banner</button></div>
+    </div>
+
+    <h2 class="h" style="margin-top:22px">Teks berjalan (marquee)</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px">Tampil sebagai teks berjalan di atas banner beranda</div>
+      <label class="chk"><input type="checkbox" id="mqOn"> Tampilkan teks berjalan</label>
+      <label class="lbl" for="mqTx">Teks (pisahkan beberapa pesan dengan tanda | )</label>
+      <input class="inp" id="mqTx" maxlength="400" placeholder="Promo hari ini | Deposit mudah | OTP masuk otomatis">
+      <label class="lbl" for="mqSp">Kecepatan</label>
+      <select class="inp" id="mqSp"><option value="slow">Pelan</option><option value="normal">Sedang</option><option value="fast">Cepat</option></select>
+      <div class="mono" style="margin:10px 0 14px">Teks berjalan terus tanpa henti.</div>
+      <button class="btn g sm" id="mqSave">Simpan teks berjalan</button>
     </div>
 
     <div class="g2d" style="margin-top:8px">
@@ -329,7 +347,12 @@ async function loadSettings(){
   const r=c.referral||{};
   $("#rfOn").checked=!!r.enabled;$("#rfA").value=r.bonus_referrer??0;$("#rfB").value=r.bonus_new??0;$("#rfM").value=r.min_deposit??0;
   $("#ntReq").checked=!!(c.notif&&c.notif.required);
+  const m=c.marquee||{};
+  $("#mqOn").checked=m.enabled!==false;
+  $("#mqTx").value=m.text??MQ_DEF;
+  $("#mqSp").value=["slow","normal","fast"].includes(m.speed)?m.speed:"normal";
 }
+const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
 function drawBanners(){
   $("#bnList").innerHTML=banners.length?banners.map((b,i)=>`<div class="bcard">
     <div class="row"><b>Banner ${i+1}</b><label class="chk" style="margin:0 0 0 auto"><input type="checkbox" data-i="${i}" data-k="active" ${b.active!==false?"checked":""}> Tampil</label><button class="btn red sm" data-del="${i}">Hapus</button></div>
@@ -337,19 +360,57 @@ function drawBanners(){
     <label class="lbl">Teks</label><input class="inp" data-i="${i}" data-k="text" value="${esc(b.text)}" maxlength="160">
     <div class="row"><div style="flex:1;min-width:140px"><label class="lbl">Warna</label><select class="inp" data-i="${i}" data-k="color">${[["yellow","Kuning"],["green","Hijau"],["white","Putih"],["dark","Hitam"]].map(([v,t])=>`<option value="${v}" ${b.color===v?"selected":""}>${t}</option>`).join("")}</select></div>
     <div style="flex:2;min-width:180px"><label class="lbl">Link saat diklik (opsional, https://…)</label><input class="inp" data-i="${i}" data-k="link" value="${esc(b.link)}"></div></div>
-    <label class="lbl">Link gambar (opsional, https://…)</label><input class="inp" data-i="${i}" data-k="image" value="${esc(b.image)}">
+    <label class="lbl">Foto banner</label>
+    <div class="upl">
+      ${b.image?`<img class="upv" src="${esc(b.image)}" alt="Foto banner ${i+1}">`:`<div class="upv empty">Belum ada foto</div>`}
+      <div class="row">
+        <label class="btn ghost sm filebtn">${b.image?"Ganti foto":"Pilih foto"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${i}"></label>
+        ${b.image?`<button class="btn red sm" data-rmimg="${i}">Hapus foto</button>`:""}
+        <span class="mono" data-st="${i}"></span>
+      </div>
+      <div class="mono" style="text-transform:none;letter-spacing:0">Ukuran saran 1200 x 450 px. Judul dan teks tampil di atas foto.</div>
+    </div>
   </div>`).join(""):`<div class="empty">Belum ada banner</div>`;
 }
 $("#bnList").oninput=e=>{const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined)return;banners[i][k]=t.type==="checkbox"?t.checked:t.value};
-$("#bnList").onclick=e=>{const d=e.target.closest("[data-del]");if(!d)return;banners.splice(+d.dataset.del,1);drawBanners()};
+$("#bnList").onclick=e=>{
+  const r=e.target.closest("[data-rmimg]");
+  if(r){banners[+r.dataset.rmimg].image="";drawBanners();return}
+  const d=e.target.closest("[data-del]");if(!d)return;banners.splice(+d.dataset.del,1);drawBanners()};
+async function shrinkImg(file){
+  const bmp=await createImageBitmap(file);
+  const W=Math.min(1600,bmp.width),H=Math.round(bmp.height*W/bmp.width);
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  c.getContext("2d").drawImage(bmp,0,0,W,H);
+  let blob=await new Promise(r=>c.toBlob(r,"image/webp",.86)),ext="webp";
+  if(!blob||blob.type!=="image/webp"){blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));ext="jpg"}
+  return {blob,ext};
+}
+async function uploadBanner(i,file){
+  const st=document.querySelector(`[data-st="${i}"]`);
+  if(!/^image\//.test(file.type))return toast("File harus berupa gambar");
+  if(file.size>10*1024*1024)return toast("Foto terlalu besar, maksimal 10 MB");
+  try{
+    if(st)st.textContent="Mengunggah...";
+    const {blob,ext}=await shrinkImg(file);
+    const path=`banner-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const {error}=await sb.storage.from("banners").upload(path,blob,{contentType:blob.type,cacheControl:"31536000",upsert:false});
+    if(error)throw error;
+    const {data}=sb.storage.from("banners").getPublicUrl(path);
+    banners[i].image=data.publicUrl;drawBanners();
+    toast("Foto terunggah. Tekan Simpan banner.");
+  }catch(err){if(st)st.textContent="";toast("Gagal unggah: "+(err.message||err))}
+}
+$("#bnList").onchange=e=>{const f=e.target.closest("[data-up]");if(!f||!f.files[0])return;uploadBanner(+f.dataset.up,f.files[0])};
 $("#bnAdd").onclick=()=>{if(banners.length>=6)return toast("Maksimal 6 banner");banners.push({title:"",text:"",link:"",image:"",color:"yellow",active:true});drawBanners()};
 $("#bnSave").onclick=async()=>{
   const ok=u=>!u||/^https?:\/\//i.test(u);
-  if(banners.some(b=>!ok(b.link)||!ok(b.image)))return toast("Link harus diawali http:// atau https://");
+  if(banners.some(b=>!ok(b.link)))return toast("Link klik harus diawali http:// atau https://");
   try{await rpc("admin_set_setting",{p_key:"banners",p_value:banners});toast("Banner disimpan")}catch{}
 };
 const num=v=>Math.max(0,parseInt(String(v).replace(/\D/g,""))||0);
 $("#rfSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"referral",p_value:{enabled:$("#rfOn").checked,bonus_referrer:num($("#rfA").value),bonus_new:num($("#rfB").value),min_deposit:num($("#rfM").value)}});toast("Referral disimpan")}catch{}};
+$("#mqSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"marquee",p_value:{enabled:$("#mqOn").checked,text:$("#mqTx").value.trim().slice(0,400),speed:$("#mqSp").value}});toast("Teks berjalan disimpan")}catch{}};
 $("#ntSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"notif",p_value:{required:$("#ntReq").checked}});toast("Pengaturan notifikasi disimpan")}catch{}};
 
 enter();
