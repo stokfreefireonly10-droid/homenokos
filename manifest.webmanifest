@@ -1,0 +1,12 @@
+{
+  "name": "HomeNokos",
+  "short_name": "HomeNokos",
+  "description": "Nomor virtual WhatsApp murah, OTP otomatis",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffef6",
+  "theme_color": "#ffd43b",
+  "icons": [
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
