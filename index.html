@@ -245,11 +245,104 @@ nav button.on{color:var(--ink);background:var(--y)}
   .bnw{flex-basis:46%}.banners{margin-left:0;margin-right:0;padding-left:0;scroll-padding:0}
   .h.pt{font-size:42px}
 }
+
+/* ---------- landing, google, API key, panduan ---------- */
+#land{min-height:100vh}
+.l-bar{position:sticky;top:0;z-index:35;background:var(--bg);border-bottom:2px solid var(--ink)}
+.l-bar>div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.l-bar .brand{gap:8px}.l-bar .brand .logo{font-size:22px}.l-bar .bmark{width:36px;height:36px;font-size:18px;border-radius:10px}
+.l-live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:700;border:2px solid var(--ink);border-radius:6px;padding:3px 8px;background:#fff}
+.l-live i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:lp 1.4s infinite}
+@keyframes lp{50%{opacity:.25}}
+.l-act{margin-left:auto;display:flex;gap:8px}
+.l-act .btn{width:auto;padding:8px 14px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.l-hero{background-color:var(--y);background-image:linear-gradient(rgba(20,19,14,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(20,19,14,.1) 1px,transparent 1px);background-size:28px 28px;border-bottom:2px solid var(--ink)}
+.l-hero>div{max-width:1040px;margin:0 auto;padding:34px 16px 40px}
+.l-hero .a-h1{max-width:760px}.l-hero .a-p{max-width:560px}
+.l-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.l-cta .btn{width:auto;padding:14px 22px}
+.l-trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13px;font-weight:700}
+.l-sec{max-width:1040px;margin:0 auto;padding:6px 16px 0}
+.l-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.l-stat{text-align:center;padding:16px 8px}.l-stat .e{font-size:26px}.l-stat .n{font-family:var(--mono);font-weight:700;font-size:26px;margin:6px 0 2px;word-break:break-word}
+.l-stat:nth-child(1) .n{color:var(--gd)}
+.l-sales{display:flex;flex-direction:column;gap:10px}
+.l-sale{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 12px;animation:lin .5s ease both}
+@keyframes lin{from{opacity:0;transform:translateY(10px)}}
+.l-sale .t{font-weight:700;font-size:14px}.l-sale .d{font-size:12px;color:var(--mut);margin-top:2px}
+.l-fl{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.l-svg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.l-steps,.l-tips{display:grid;grid-template-columns:1fr;gap:14px}
+.l-step b,.l-tip b{display:block;font-size:17px;margin:10px 0 4px}.l-tip{padding:16px}.l-tip .em{font-size:24px}
+.l-cta2{text-align:center;margin:40px 16px 0;padding:30px 18px;background:var(--y)}
+.l-foot{max-width:1040px;margin:0 auto;padding:28px 16px 40px;text-align:center}
+.l-foot a{font-weight:700}
+@media(min-width:800px){.l-stats{grid-template-columns:repeat(4,1fr)}.l-svg{grid-template-columns:repeat(4,1fr)}.l-steps{grid-template-columns:repeat(4,1fr)}.l-tips{grid-template-columns:repeat(3,1fr)}.l-sales{display:grid;grid-template-columns:1fr 1fr}}
+.gdiv{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mut);font-size:13px;font-weight:700}
+.gdiv:before,.gdiv:after{content:"";flex:1;border-top:2px dashed #b9b68a}
+.btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff}
+.btn.gbtn svg{width:20px;height:20px;flex:none}
+.codebox{position:relative;background:var(--ink);color:#e8f5c8;border-radius:10px;border:2px solid var(--ink);padding:14px;font-family:var(--mono);font-size:12px;line-height:1.55;overflow:auto;white-space:pre;margin:10px 0}
+.codebox .cpb{position:sticky;float:right;top:0;right:0;margin:-6px -6px 0 8px;background:var(--y);color:var(--ink);border-radius:6px;padding:3px 9px;font-weight:700;font-size:11px;font-family:var(--head)}
+.keybox{font-family:var(--mono);font-weight:700;font-size:14px;word-break:break-all;background:var(--soft);border:2px dashed var(--ink);border-radius:10px;padding:14px;margin:12px 0}
+.dsec{margin-top:18px}.dsec h3{font-size:18px;margin:0 0 6px}
+.dp{font-size:14px;line-height:1.6;color:var(--tx);margin:6px 0}
+.dep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dep code,.dp code{font-family:var(--mono);font-size:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
+.dtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.dtab th,.dtab td{border:2px solid var(--ink);padding:7px 9px;text-align:left;vertical-align:top}.dtab th{background:var(--y);font-family:var(--mono);font-size:11px;text-transform:uppercase}.dtab td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.dscr{overflow-x:auto}
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- ================= LANDING (sebelum masuk) ================= -->
+<div id="land" class="hidden">
+  <header class="l-bar"><div>
+    <div class="brand"><div class="bmark">H</div><div class="logo">Home<b>Nokos</b></div></div>
+    <span class="l-live"><i></i>LIVE</span>
+    <div class="l-act"><button class="btn ghost" id="lLogin">Masuk</button><button class="btn" id="lReg">Daftar</button></div>
+  </div></header>
+
+  <section class="l-hero"><div>
+    <div class="a-tag">🚀 Nomor virtual &amp; OTP</div>
+    <h1 class="a-h1">Beli Nokos &amp; Nomor Virtual OTP<br>Instan &amp; Terpercaya</h1>
+    <p class="a-p">Verifikasi akun jadi lebih mudah. Deposit lewat QRIS, pilih negara dan layanan, lalu terima kode OTP otomatis di website atau lewat notifikasi.</p>
+    <div class="l-cta"><button class="btn g" id="lJoin">🚀 Gabung sekarang</button><button class="btn ghost" id="lHow">Cara kerja →</button></div>
+    <div class="l-trust"><span>🔒 Data terenkripsi</span><span>⚡ OTP masuk otomatis</span><span>💳 QRIS &amp; DANA</span><span>↩️ Refund otomatis</span></div>
+  </div></section>
+
+  <div class="l-sec">
+    <div class="l-stats hidden" id="lStats">
+      <div class="card l-stat"><div class="e">📦</div><div class="n" id="lsO">-</div><div class="mono">Order sukses</div></div>
+      <div class="card l-stat"><div class="e">👥</div><div class="n" id="lsU">-</div><div class="mono">Pengguna terdaftar</div></div>
+      <div class="card l-stat"><div class="e">🖥️</div><div class="n">3</div><div class="mono">Server</div></div>
+      <div class="card l-stat"><div class="e">🌏</div><div class="n" id="lsC">-</div><div class="mono">Negara terlayani</div></div>
+    </div>
+
+    <div id="lSalesSec" class="hidden">
+      <h2 class="h sec">Baru saja terjual</h2>
+      <div class="l-sales" id="lSales"></div>
+    </div>
+
+    <h2 class="h sec">Layanan populer</h2>
+    <div class="l-svg" id="lSvc"></div>
+    <div class="mut" style="margin:12px 0 4px;text-align:center">Harga dan stok dapat berubah mengikuti ketersediaan server.</div>
+    <div style="text-align:center;margin-top:14px"><button class="btn ghost" id="lAll" style="width:auto;padding:12px 22px">Lihat semua layanan →</button></div>
+
+    <h2 class="h sec" id="howto">Cara kerja</h2>
+    <div class="l-steps" id="lSteps"></div>
+
+    <h2 class="h sec">Tips &amp; trik</h2>
+    <div class="l-tips" id="lTips"></div>
+
+    <div class="card l-cta2">
+      <div style="font-size:26px;font-weight:700;letter-spacing:-.5px">Siap menerima OTP?</div>
+      <div style="margin:8px 0 18px">Daftar gratis, top up saldo, dan beli nomor pertamamu.</div>
+      <button class="btn g" id="lJoin2" style="width:auto;padding:14px 26px">Daftar sekarang</button>
+    </div>
+  </div>
+  <div class="l-foot mut">Butuh bantuan? Hubungi admin di <a href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram @BilzTzy44</a></div>
+</div>
 
 <!-- ================= LOGIN / DAFTAR ================= -->
 <div id="auth" class="hidden">
@@ -273,6 +366,9 @@ nav button.on{color:var(--ink);background:var(--y)}
     <div class="a-f hidden" id="fRef"><label class="a-l" for="aRef">Kode referral (opsional)</label><input class="inp" id="aRef" autocapitalize="characters" placeholder="Contoh: AB12CD3"></div>
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">Masuk</button>
+    <div class="gdiv">atau</div>
+    <button class="btn ghost gbtn" id="gGo" type="button"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>Lanjut dengan Google</button>
+    <button type="button" class="vback" id="aBack">← Kembali ke beranda</button>
     </div>
     <div id="aVerify" class="hidden">
       <div class="a-f"><label class="a-l" for="vCode">Kode verifikasi (6 angka)</label><input class="inp" id="vCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="letter-spacing:.45em;text-align:center;font-family:var(--mono);font-size:24px"></div>
@@ -294,6 +390,8 @@ nav button.on{color:var(--ink);background:var(--y)}
     <button class="sb" data-go="beli"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Beli Nomor</button>
     <button class="sb" data-go="deposit"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Top Up Saldo</button>
     <button class="sb" data-go="referral"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3z"/></svg>Referral Bonus</button>
+    <button class="sb" data-go="api"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>API Key</button>
+    <button class="sb" data-go="panduan"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg>Panduan &amp; Tips</button>
     <button class="sb" data-go="riwayat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
     <button class="sb" data-go="akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Akun</button>
     <a class="sb" href="https://t.me/noksbadak_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/></svg>Bot Telegram</a>
@@ -420,6 +518,29 @@ nav button.on{color:var(--ink);background:var(--y)}
     <div class="hist" id="refRows"></div>
   </section>
 
+  <!-- API KEY -->
+  <section id="p-api" class="hidden">
+    <span class="tag" data-in>Developer</span>
+    <h2 class="h pt" data-split style="margin-top:10px">API Key</h2>
+    <p class="pgs" data-in>Hubungkan website, bot, atau aplikasimu ke HomeNokos lewat API.</p>
+    <div class="rtools" data-in><div class="seg"><button id="apK" class="on">API Key</button><button id="apD">Dokumentasi</button></div><button class="btn sm g" id="apNew" style="width:auto;padding:10px 16px">+ Buat API Key</button></div>
+    <div id="apKeys"><div class="hist" id="apList"></div></div>
+    <div id="apDoc" class="hidden"></div>
+  </section>
+
+  <!-- PANDUAN -->
+  <section id="p-panduan" class="hidden">
+    <span class="tag" data-in>Bantuan</span>
+    <h2 class="h pt" data-split style="margin-top:10px">Panduan &amp; Tips</h2>
+    <p class="pgs" data-in>Cara memakai HomeNokos dari awal sampai OTP masuk.</p>
+    <h2 class="h sec" data-split>Cara kerja</h2>
+    <div class="l-steps" id="pgSteps"></div>
+    <h2 class="h sec" data-split>Tips &amp; trik</h2>
+    <div class="l-tips" id="pgTips"></div>
+    <h2 class="h sec" data-split>Login dengan Google</h2>
+    <div class="card" data-in id="pgGoogle"></div>
+  </section>
+
   <!-- AKUN -->
   <section id="p-akun" class="hidden">
     <h2 class="h pt" data-split>Akun</h2>
@@ -427,6 +548,8 @@ nav button.on{color:var(--ink);background:var(--y)}
     <div class="menu" style="margin-top:16px">
       <button class="mi" data-in id="mName">Ganti nama<span id="mNameV"></span></button>
       <button class="mi" data-in data-go="referral">Referral bonus<span>ajak teman</span></button>
+      <button class="mi" data-in data-go="api">API Key<span>developer</span></button>
+      <button class="mi" data-in data-go="panduan">Panduan &amp; Tips<span>cara pakai</span></button>
       <button class="mi" data-in id="mNotif">Notifikasi OTP<span id="mNotifV">-</span></button>
       <button class="mi" data-in id="mPass">Ganti sandi<span>••••••</span></button>
       <a class="mi" data-in id="mTg" href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram admin<span>@BilzTzy44</span></a>
@@ -625,7 +748,7 @@ async function loadStock(){
 }
 
 /* ================= NAVIGASI ================= */
-const PAGES=["home","deposit","beli","riwayat","referral","akun"];
+const PAGES=["home","deposit","beli","riwayat","referral","api","panduan","akun"];
 function go(p){
   PAGES.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==p));
   $$("nav button,#side .sb[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p));
@@ -635,6 +758,8 @@ function go(p){
   if(p==="beli"){loadStock();loadOrders();if(!country&&!belaInit){belaInit=true;initBeli()}}
   if(p==="riwayat")loadRiwayat();
   if(p==="referral")loadReferral();
+  if(p==="api")loadApi();
+  if(p==="panduan")renderPanduan();
   if(p==="akun"){loadProfile();updNotifRow()}
   setTimeout(animateIn,30);
 }
@@ -995,11 +1120,284 @@ $("#mOut").onclick=logout;
 $("#sbOut").onclick=logout;
 $("#mSwitch").onclick=logout;
 
+/* ================= LANDING, PANDUAN, TIPS ================= */
+const HOW=[
+  ["Daftar akun","Buat akun gratis dengan email, atau lanjut dengan Google. Verifikasi kode 6 angka yang dikirim ke emailmu."],
+  ["Top up saldo","Deposit lewat QRIS (saldo masuk otomatis) atau DANA manual. Minimal Rp5.000."],
+  ["Pilih layanan","Pilih server, negara, dan aplikasi yang butuh verifikasi, lalu tekan Beli nomor."],
+  ["Terima OTP","Masukkan nomor di aplikasi tujuan, minta kode, dan OTP muncul otomatis di sini."]
+];
+const TIPS=[
+  ["⚡","Minta kode segera","Setelah nomor didapat, langsung masukkan di aplikasi tujuan dan minta kode lewat SMS. Jangan ditunda terlalu lama."],
+  ["↩️","Saldo aman","Kalau OTP tidak masuk atau pesanan dibatalkan, saldo dikembalikan otomatis. Tunggu sebentar sebelum membatalkan."],
+  ["🟢","Cek status server","Titik hijau berarti stok ada. Kalau merah atau layanan habis, coba server atau negara lain."],
+  ["🔔","Aktifkan notifikasi","Dengan notifikasi aktif, OTP dikirim ke HP walau website ditutup. Di iPhone, tambahkan website ke Layar Utama dulu."],
+  ["💳","Pilih QRIS","QRIS membuat saldo masuk otomatis. DANA manual perlu bukti transfer ke admin dan menunggu konfirmasi."],
+  ["🎁","Ajak teman","Bagikan kode referral kamu. Bonus cair saat teman melakukan deposit pertama."],
+  ["🔐","Jaga rahasia","Jangan bagikan sandi atau API key ke siapa pun. Kalau key bocor, cabut lalu buat yang baru."],
+  ["🌏","Bandingkan harga","Harga tiap server dan negara bisa berbeda. Bandingkan dulu sebelum membeli."]
+];
+const stepHtml=()=>HOW.map(([t,d],i)=>`<div class="card l-step"><span class="stn">0${i+1}</span><b>${t}</b><div class="mut">${d}</div></div>`).join("");
+const tipHtml=()=>TIPS.map(([e,t,d])=>`<div class="card l-tip"><div class="em">${e}</div><b>${t}</b><div class="mut">${d}</div></div>`).join("");
+function showLand(){
+  $("#auth").classList.add("hidden");$("#app").classList.add("hidden");$("#land").classList.remove("hidden");
+  lenis.scrollTo(0,{immediate:true});loadLanding();
+}
+function showAuth(reg){
+  $("#land").classList.add("hidden");$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");
+  $("#aMain").classList.remove("hidden");$("#aVerify").classList.add("hidden");
+  setMode(reg);lenis.scrollTo(0,{immediate:true});
+}
+$("#lLogin").onclick=()=>showAuth(false);
+["#lReg","#lJoin","#lJoin2"].forEach(s=>$(s).onclick=()=>showAuth(true));
+$("#lAll").onclick=()=>showAuth(true);
+$("#lHow").onclick=()=>lenis.scrollTo("#howto",{offset:-70});
+$("#aBack").onclick=showLand;
+$("#lSvc").onclick=e=>{if(e.target.closest("[data-reg]"))showAuth(true)};
+
+const L_SVC=["WhatsApp","TikTok","Shopee","Telegram"];
+const maskU=u=>{u=String(u||"user");return u.length<=2?u[0]+"***":u[0]+"***"+u.slice(-1)};
+function ago(d){
+  const s=Math.max(0,(Date.now()-new Date(d))/1000);
+  if(s<60)return "baru saja";if(s<3600)return Math.floor(s/60)+" menit lalu";
+  if(s<86400)return Math.floor(s/3600)+" jam lalu";return Math.floor(s/86400)+" hari lalu";
+}
+function landCard(name,price,stock){
+  return `<button class="svc" data-reg="1"><div class="ic" style="background:${icol(name)}">${esc(name[0]).toUpperCase()}</div><b class="sn">${esc(name)}</b><span class="mono">${stock}</span><div class="sr"><span class="pr">${price}</span><span class="go">Beli →</span></div></button>`;
+}
+function drawSales(rows){
+  const sec=$("#lSalesSec");
+  if(!Array.isArray(rows)||!rows.length){sec.classList.add("hidden");return}
+  sec.classList.remove("hidden");
+  $("#lSales").innerHTML=rows.map(r=>`<div class="l-sale"><span class="l-fl">${fl(r.iso)}</span><div style="min-width:0;flex:1"><div class="t">${esc(maskU(r.username))} membeli ${esc(r.service||"Nomor")}</div><div class="d">${esc(r.country_name||"-")} · ${ago(r.created_at)}</div></div><span class="badge success">Berhasil</span></div>`).join("");
+}
+async function loadSales(){
+  try{const {data}=await sb.rpc("recent_sales",{p_limit:8});drawSales(data)}catch(e){}
+}
+async function landPrices(){
+  try{
+    const cs=(await fn("countries",{server:1})).rows;
+    const c=cs.find(x=>x.iso==="id")||cs.find(x=>/indonesia/i.test(x.name));if(!c)return;
+    const sv=(await fn("services",{server:1,country_id:c.id})).rows;
+    const picks=L_SVC.map(k=>sv.find(s=>s.name.toLowerCase().includes(k.toLowerCase()))).filter(Boolean);
+    if(!picks.length)return;
+    const out=await Promise.all(picks.map(async s=>{
+      try{const o=(await fn("options",{server:1,country_id:c.id,service:s.key})).rows.filter(x=>x.ok);
+        return [s.name,o.length?rp(Math.min(...o.map(x=>x.price))):"Habis",o.length?Number(o.reduce((a,x)=>a+(x.stock||0),0)).toLocaleString("id-ID")+" stok":"&nbsp;"]}
+      catch{return [s.name,"Lihat harga","&nbsp;"]}
+    }));
+    $("#lSvc").innerHTML=out.map(o=>landCard(...o)).join("");
+  }catch(e){}
+}
+let landDone=false;
+async function loadLanding(){
+  if(landDone)return;landDone=true;
+  $("#lSteps").innerHTML=stepHtml();$("#lTips").innerHTML=tipHtml();
+  $("#lSvc").innerHTML=L_SVC.map(n=>landCard(n,"Lihat harga","&nbsp;")).join("");
+  try{
+    const {data}=await sb.rpc("public_stats");
+    if(data){
+      $("#lsO").textContent=Number(data.orders||0).toLocaleString("id-ID")+"+";
+      $("#lsU").textContent=Number(data.users||0).toLocaleString("id-ID")+"+";
+      $("#lsC").textContent=Number(data.countries||0).toLocaleString("id-ID");
+      $("#lStats").classList.remove("hidden");
+    }
+  }catch(e){}
+  loadSales();landPrices();
+  setInterval(()=>{if(!$("#land").classList.contains("hidden"))loadSales()},30000);
+}
+function renderPanduan(){
+  $("#pgSteps").innerHTML=stepHtml();$("#pgTips").innerHTML=tipHtml();
+  $("#pgGoogle").innerHTML=`<ol style="margin:0;padding-left:20px;line-height:1.7;font-size:14px"><li>Di halaman masuk atau daftar, tekan <b>Lanjut dengan Google</b>.</li><li>Pilih akun Google yang ingin dipakai, lalu izinkan.</li><li>Kamu langsung masuk ke Beranda. Tidak perlu mengisi sandi.</li><li>Kalau sebelumnya sudah punya akun dengan email yang sama, pakai akun Google dengan email itu.</li></ol><div class="mut" style="margin-top:10px">Tips: kamu tetap bisa mengatur nama tampilan di menu Akun.</div>`;
+  animateIn();
+}
+
+/* ================= LOGIN GOOGLE ================= */
+$("#gGo").onclick=async()=>{
+  const e=$("#aErr");e.textContent="";$("#gGo").disabled=true;
+  try{
+    const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+  }catch(x){
+    e.textContent=/provider|not enabled|unsupported/i.test(x.message)?"Login Google belum diaktifkan. Hubungi admin.":x.message;
+    $("#gGo").disabled=false;
+  }
+};
+
+/* ================= API KEY ================= */
+let apTab="k";
+const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+function setApTab(t){
+  apTab=t;$("#apK").classList.toggle("on",t==="k");$("#apD").classList.toggle("on",t==="d");
+  $("#apKeys").classList.toggle("hidden",t!=="k");$("#apDoc").classList.toggle("hidden",t!=="d");
+  $("#apNew").classList.toggle("hidden",t!=="k");
+  if(t==="d")renderDocs();
+}
+$("#apK").onclick=()=>setApTab("k");$("#apD").onclick=()=>setApTab("d");
+async function loadApi(){
+  setApTab(apTab);
+  const box=$("#apList");
+  box.innerHTML=Array.from({length:2},()=>`<div class="item" style="pointer-events:none"><div style="flex:1"><span class="sk" style="width:45%;height:15px"></span><span class="sk" style="width:65%;height:11px;margin-top:8px"></span></div><span class="sk" style="width:70px;height:16px"></span></div>`).join("");
+  const {data,error}=await sb.rpc("api_key_list");
+  if(error){box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+  box.innerHTML=(data&&data.length)?data.map(k=>`<div class="item"><div style="min-width:0"><div class="t">${esc(k.label)}</div><div class="d" style="font-family:var(--mono)">${esc(k.key_prefix)}••••••••</div>${k.website?`<div class="d">${esc(k.website)}</div>`:""}<div class="d">Dibuat ${fdt(k.created_at)}${k.last_used_at?" · dipakai "+ago(k.last_used_at):" · belum dipakai"}</div><span class="badge ${k.revoked?"failed":"success"}">${k.revoked?"Dicabut":"Aktif"}</span></div>${k.revoked?"":`<button class="btn red sm" style="width:auto" data-rv="${k.id}">Cabut</button>`}</div>`).join(""):`<div class="empty"><div class="ei">🔑</div><b style="color:var(--tx)">Belum ada API key</b><br>Tekan Buat API Key untuk memulai.</div>`;
+  $$("#apList [data-rv]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Cabut API key ini? Aplikasi yang memakainya akan berhenti bekerja."))return;
+    b.disabled=true;
+    const {error}=await sb.rpc("api_key_revoke",{p_id:b.dataset.rv});
+    if(error){toast(error.message);b.disabled=false;return}
+    toast("API key dicabut");loadApi();
+  });
+  animateIn();
+}
+$("#apNew").onclick=()=>{
+  openModal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="mt">Buat API Key Baru</div><button class="btn ghost sm" id="mx" style="width:auto">Tutup</button></div>
+  <div class="field" style="margin-top:14px"><label for="akL">Label key</label><input class="inp" id="akL" maxlength="40" placeholder="Website Budi / Aplikasi Saya"></div>
+  <div class="field"><label for="akW">Website (opsional)</label><input class="inp" id="akW" maxlength="120" placeholder="https://website-budi.com"></div>
+  <div class="mut" style="margin-bottom:6px">Tanpa batas IP. Simpan key di server atau backend kamu, jangan di kode yang tampil di browser.</div>
+  <div class="err" id="akE"></div>
+  <button class="btn g" id="akGo">Buat API Key</button>`);
+  $("#mx").onclick=closeModal;
+  $("#akGo").onclick=async()=>{
+    const l=$("#akL").value.trim(),w=$("#akW").value.trim(),e=$("#akE");e.textContent="";
+    if(l.length<2)return e.textContent="Isi label key (min 2 karakter)";
+    if(w&&!/^https?:\/\//i.test(w))return e.textContent="Website harus diawali http:// atau https://";
+    $("#akGo").disabled=true;
+    try{
+      const raw=new Uint8Array(24);crypto.getRandomValues(raw);
+      const key="hn_"+[...raw].map(b=>b.toString(16).padStart(2,"0")).join("");
+      const {error}=await sb.rpc("api_key_create",{p_label:l,p_website:w,p_prefix:key.slice(0,9),p_hash:await sha256(key)});
+      if(error)throw error;
+      openModal(`<div class="mt">API key berhasil dibuat</div><div class="mut" style="margin-top:6px">Salin sekarang. Demi keamanan, key ini <b>tidak akan ditampilkan lagi</b>.</div><div class="keybox" id="newKey">${esc(key)}</div><div style="display:flex;gap:10px"><button class="btn g" id="nkCp">Salin key</button><button class="btn ghost" id="nkOk">Selesai</button></div>`);
+      $("#nkCp").onclick=()=>{navigator.clipboard?.writeText(key);toast("Key disalin")};
+      $("#nkOk").onclick=()=>{closeModal();loadApi()};
+    }catch(x){e.textContent=x.message||"Gagal membuat key";$("#akGo").disabled=false}
+  };
+};
+
+/* ---------- dokumentasi ---------- */
+function code(txt){return `<div class="codebox"><button class="cpb" data-cpc>Salin</button>${esc(txt)}</div>`}
+function ep(action,desc,params,ret){
+  return `<div class="card dsec"><div class="dep"><span class="tag">POST</span><code>action: "${action}"</code></div><div class="dp">${desc}</div>${params?`<div class="dscr"><table class="dtab"><tr><th>Parameter</th><th>Keterangan</th></tr>${params.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join("")}</table></div>`:`<div class="dp mut">Tanpa parameter tambahan.</div>`}<div class="dp"><b>Respons:</b> ${ret}</div></div>`;
+}
+function renderDocs(){
+  const U=FN_URL;
+  $("#apDoc").innerHTML=`
+  <div class="card"><div style="font-size:20px;font-weight:700">Dokumentasi API HomeNokos</div>
+    <div class="dp">API ini memungkinkan website atau bot kamu membeli nomor virtual dan membaca OTP memakai saldo akunmu. Semua permintaan berupa <code>POST</code> dengan body JSON.</div></div>
+
+  <div class="dsec"><h3>1. Autentikasi</h3>
+    <div class="dp">Kirim API key di header <code>X-API-Key</code>. Buat key di tab API Key. Saldo yang terpakai adalah saldo akun pemilik key.</div>
+    <div class="dscr"><table class="dtab"><tr><th>Header</th><th>Nilai</th></tr><tr><td>Content-Type</td><td>application/json</td></tr><tr><td>apikey</td><td>${esc(SB_KEY)}</td></tr><tr><td>X-API-Key</td><td>hn_xxxxxxxxxxxxxxxx</td></tr></table></div>
+    <div class="dp"><b>Base URL</b></div>${code(U)}
+  </div>
+
+  <div class="dsec"><h3>2. Contoh cepat</h3>
+    <div class="dp">cURL: cek ketersediaan stok server.</div>
+    ${code(`curl -X POST "${U}" \\
+  -H "Content-Type: application/json" \\
+  -H "apikey: ${SB_KEY}" \\
+  -H "X-API-Key: hn_xxxxxxxxxxxxxxxx" \\
+  -d '{"action":"stock"}'`)}
+    <div class="dp">JavaScript (Node.js 18+):</div>
+    ${code(`const API = "${U}";
+const KEY = process.env.HOMENOKOS_KEY;
+
+async function hn(action, data = {}) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": "${SB_KEY}",
+      "X-API-Key": KEY
+    },
+    body: JSON.stringify({ action, ...data })
+  });
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || "Gagal");
+  return j;
+}
+
+console.log(await hn("stock"));`)}
+    <div class="dp">Python:</div>
+    ${code(`import os, requests
+
+API = "${U}"
+HEAD = {
+    "Content-Type": "application/json",
+    "apikey": "${SB_KEY}",
+    "X-API-Key": os.environ["HOMENOKOS_KEY"],
+}
+
+def hn(action, **data):
+    r = requests.post(API, headers=HEAD, json={"action": action, **data}, timeout=30)
+    j = r.json()
+    if not r.ok or j.get("error"):
+        raise Exception(j.get("error", "Gagal"))
+    return j
+
+print(hn("stock"))`)}
+  </div>
+
+  <div class="dsec"><h3>3. Endpoint</h3>
+    <div class="dp">Semua endpoint memakai URL yang sama. Yang membedakan adalah field <code>action</code> di body.</div>
+    ${ep("stock","Cek ketersediaan stok tiap server.",null,"<code>{ \"s1\": true, \"s2\": false, \"s3\": true }</code>. <code>true</code> berarti ada stok.")}
+    ${ep("countries","Daftar negara pada satu server.",[["server","Nomor server: 1, 2, atau 3"]],"<code>{ \"rows\": [ { \"id\", \"name\", \"iso\" } ] }</code>")}
+    ${ep("services","Daftar layanan (aplikasi) pada server dan negara tertentu.",[["server","Nomor server"],["country_id","ID negara dari <code>countries</code>"]],"<code>{ \"rows\": [ { \"key\", \"name\", \"price\", \"stock\" } ] }</code>. <code>price</code> dan <code>stock</code> bisa kosong di sebagian server, gunakan <code>options</code> untuk harga pasti.")}
+    ${ep("options","Pilihan harga dan stok sebuah layanan.",[["server","Nomor server"],["country_id","ID negara"],["service","<code>key</code> layanan dari <code>services</code>"]],"<code>{ \"rows\": [ { \"key\", \"label\", \"price\", \"stock\", \"ok\" } ] }</code>. Hanya pilihan dengan <code>ok: true</code> yang bisa dibeli.")}
+    ${ep("buy","Beli nomor. Saldo langsung dipotong sebesar harga pilihan.",[["server","Nomor server"],["country_id","ID negara"],["service","<code>key</code> layanan"],["option","<code>key</code> pilihan dari <code>options</code>"],["country_name","Nama negara (untuk riwayat)"],["service_name","Nama layanan (untuk riwayat)"],["iso","Kode negara 2 huruf"]],"Data pesanan, termasuk <code>id</code> dan <code>number</code>. Simpan <code>id</code> untuk membaca OTP.")}
+    ${ep("order_status","Cek status pesanan dan ambil OTP.",[["id","ID pesanan dari <code>buy</code>"]],"<code>{ \"status\": \"pending | done | cancel | expired | refund\", \"otp\": \"123456\" }</code>. <code>otp</code> terisi saat <code>status</code> bernilai <code>done</code>.")}
+    ${ep("cancel","Batalkan pesanan yang masih menunggu OTP. Saldo dikembalikan otomatis.",[["id","ID pesanan"]],"Konfirmasi pembatalan.")}
+  </div>
+
+  <div class="dsec"><h3>4. Alur membeli OTP</h3>
+    <div class="dp">1) <code>stock</code> → 2) <code>countries</code> → 3) <code>services</code> → 4) <code>options</code> → 5) <code>buy</code> → 6) ulangi <code>order_status</code> sampai <code>done</code>.</div>
+    ${code(`const c = (await hn("countries", { server: 1 })).rows.find(x => x.iso === "id");
+const s = (await hn("services", { server: 1, country_id: c.id })).rows
+  .find(x => /whatsapp/i.test(x.name));
+const o = (await hn("options", { server: 1, country_id: c.id, service: s.key }))
+  .rows.find(x => x.ok);
+
+const order = await hn("buy", {
+  server: 1, country_id: c.id, service: s.key, option: o.key,
+  country_name: c.name, service_name: s.name, iso: c.iso
+});
+console.log("Nomor:", order.number);
+
+for (let i = 0; i < 90; i++) {            // maks sekitar 6 menit
+  await new Promise(r => setTimeout(r, 4000));
+  const st = await hn("order_status", { id: order.id });
+  if (st.status === "done") { console.log("OTP:", st.otp); break; }
+  if (st.status !== "pending") { console.log("Selesai:", st.status); break; }
+}`)}
+  </div>
+
+  <div class="dsec"><h3>5. Error</h3>
+    <div class="dp">Jika gagal, respons berisi <code>{ "error": "pesan" }</code> dengan kode HTTP non-200.</div>
+    <div class="dscr"><table class="dtab"><tr><th>Kode</th><th>Arti</th></tr><tr><td>400</td><td>Parameter kurang atau salah</td></tr><tr><td>401</td><td>API key tidak valid atau sudah dicabut</td></tr><tr><td>402</td><td>Saldo tidak cukup</td></tr><tr><td>403</td><td>Akun diblokir</td></tr></table></div>
+  </div>
+
+  <div class="dsec"><h3>6. Tips penggunaan</h3>
+    <ul class="dp" style="padding-left:20px;line-height:1.7">
+      <li>Simpan API key di environment variable atau backend, jangan di JavaScript yang tampil di browser.</li>
+      <li>Polling <code>order_status</code> maksimal tiap 4 detik.</li>
+      <li>Pastikan <code>ok: true</code> pada <code>options</code> sebelum memanggil <code>buy</code>.</li>
+      <li>Batalkan pesanan yang tidak jadi dipakai agar saldo kembali.</li>
+      <li>Satu key per aplikasi, supaya mudah dicabut kalau bocor.</li>
+    </ul>
+  </div>`;
+  $$("#apDoc [data-cpc]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.parentElement.textContent.replace(/^Salin/,""));toast("Kode disalin")});
+}
+
 /* ================= START ================= */
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){$("#auth").classList.remove("hidden");$("#app").classList.add("hidden");return}
-  me=session.user;$("#auth").classList.add("hidden");$("#app").classList.remove("hidden");
+  if(!session){
+    if(new URLSearchParams(location.search).get("ref")){$("#auth").classList.remove("hidden");$("#land").classList.add("hidden")}
+    else showLand();
+    $("#app").classList.add("hidden");return;
+  }
+  me=session.user;$("#auth").classList.add("hidden");$("#land").classList.add("hidden");$("#app").classList.remove("hidden");
   await loadCfg();renderBanners();renderMarquee();
   go("home");
   notifCheck();
