@@ -184,6 +184,16 @@ nav button.on{color:var(--ink);background:var(--y)}
 .bn.green{background:var(--g)}.bn.white{background:#fff}.bn.dark{background:var(--ink);color:#fff}
 .bn img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:2px solid var(--ink);background:#fff;flex:none}
 .bn .bt{display:flex;flex-direction:column;gap:4px;min-width:0}.bn b{font-size:18px;line-height:1.2}.bn span{font-size:13px;line-height:1.4;opacity:.85}
+.bn.photo{position:relative;display:block;padding:0;min-height:0;aspect-ratio:8/3;overflow:hidden;background:var(--ink)}
+.bn.photo>img{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;object-fit:cover}
+.bn.photo .bt{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;color:#fff;background:linear-gradient(to top,rgba(20,19,14,.82),rgba(20,19,14,.45) 55%,rgba(20,19,14,0))}
+.bn.photo .bt b{font-size:19px;text-shadow:0 1px 6px rgba(0,0,0,.5)}.bn.photo .bt span{opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mq{overflow:hidden;margin:14px 0 4px;background:var(--y);border:2px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+.mqt{display:flex;width:max-content;animation:mqmove var(--mqd,30s) linear infinite;will-change:transform}
+.mqg{display:flex;flex:none}
+.mqi{flex:none;white-space:nowrap;padding:10px 0;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--ink)}
+.mqi::after{content:"\2022";display:inline-block;margin:0 22px}
+@keyframes mqmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .dgrid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-top:14px}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:6px}.step b{font-size:19px}
 .stn{font-family:var(--mono);font-size:11px;background:var(--y);border:2px solid var(--ink);border-radius:5px;padding:3px 6px}
@@ -287,6 +297,7 @@ nav button.on{color:var(--ink);background:var(--y)}
     <div class="hbar" data-in><div class="bmark">H</div><div class="logo">Home<b>Nokos</b></div></div>
     <h1 class="h pt" data-in>Beranda</h1>
     <p class="pgs" data-in>Kelola saldo, beli nomor, dan pantau stok server.</p>
+    <div class="mq hidden" id="mq" role="marquee" aria-label="Pengumuman" data-in></div>
     <div class="banners hidden" id="banners" data-in></div>
     <div class="card bal" data-in style="margin-top:16px">
       <small>Saldo kamu</small>
@@ -545,7 +556,7 @@ function go(p){
   PAGES.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==p));
   $$("nav button,#side .sb[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p));
   lenis.scrollTo(0,{immediate:true});
-  if(p==="home"){loadProfile();loadHist();loadStock();renderBanners()}
+  if(p==="home"){loadProfile();loadHist();loadStock();renderBanners();renderMarquee()}
   if(p==="deposit"){loadProfile();loadDepHist()}
   if(p==="beli"){loadStock();loadOrders();if(!country&&!belaInit){belaInit=true;initBeli()}}
   if(p==="riwayat")loadRiwayat();
@@ -819,10 +830,35 @@ function renderBanners(){
   el.classList.remove("hidden");
   el.innerHTML=L.map(b=>{
     const col=["yellow","green","white","dark"].includes(b.color)?b.color:"yellow";
-    const t=`<div class="bn ${col}">${http(b.image)?`<img src="${esc(b.image)}" alt="">`:""}<div class="bt"><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div></div>`;
+    const hasImg=http(b.image),hasTxt=!!(b.title||b.text);
+    const t=hasImg
+      ?`<div class="bn photo ${col}"><img src="${esc(b.image)}" alt="${esc(b.title||"Banner")}" loading="lazy">${hasTxt?`<div class="bt">${b.title?`<b>${esc(b.title)}</b>`:""}${b.text?`<span>${esc(b.text)}</span>`:""}</div>`:""}</div>`
+      :`<div class="bn ${col}"><div class="bt"><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div></div>`;
     return http(b.link)?`<a class="bnw" href="${esc(b.link)}" target="_blank" rel="noopener">${t}</a>`:`<div class="bnw">${t}</div>`;
   }).join("");
 }
+
+/* ---------- teks berjalan (marquee), diatur dari admin ---------- */
+const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
+const MQ_PXS={slow:45,normal:75,fast:120};
+let mqW=-1;
+function renderMarquee(){
+  const el=$("#mq");if(!el)return;
+  const m=cfg.marquee||{};
+  const parts=String(m.text??MQ_DEF).split("|").map(s=>s.trim()).filter(Boolean);
+  if(m.enabled===false||!parts.length){el.classList.add("hidden");el.innerHTML="";return}
+  el.classList.remove("hidden");
+  const seg=parts.map(p=>`<span class="mqi">${esc(p)}</span>`).join("");
+  el.innerHTML=`<div class="mqt"><div class="mqg">${seg}</div></div>`;
+  const sw=el.querySelector(".mqg").scrollWidth||300;
+  const n=Math.max(2,Math.ceil((el.clientWidth||360)/sw)+1);
+  const grp=seg.repeat(n);
+  el.innerHTML=`<div class="mqt"><div class="mqg">${grp}</div><div class="mqg" aria-hidden="true">${grp}</div></div>`;
+  const w=el.querySelector(".mqg").scrollWidth||600;
+  el.querySelector(".mqt").style.setProperty("--mqd",Math.max(8,w/(MQ_PXS[m.speed]||MQ_PXS.normal))+"s");
+  mqW=el.clientWidth;
+}
+if(window.ResizeObserver){const mqEl=$("#mq");if(mqEl)new ResizeObserver(()=>{const w=mqEl.clientWidth;if(w&&w!==mqW)renderMarquee()}).observe(mqEl)}
 
 /* ================= NOTIFIKASI PUSH (OTP masuk walau website ditutup) ================= */
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -890,7 +926,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$("#auth").classList.remove("hidden");$("#app").classList.add("hidden");return}
   me=session.user;$("#auth").classList.add("hidden");$("#app").classList.remove("hidden");
-  await loadCfg();renderBanners();
+  await loadCfg();renderBanners();renderMarquee();
   go("home");
   notifCheck();
 }

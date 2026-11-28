@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HomeNokos Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffef6;--sq:#eef3d6;--ink:#14130e;--tx:#14130e;--mut:#6a684f;--y:#ffd43b;--g:#22c55e;--gd:#15803d;--gl:#d9f7e3;--soft:#fff4b8;--bad:#dc2626;--badl:#fde2e2;--warn:#a16207;--mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;color:var(--tx);min-height:100vh;background-color:var(--bg);
+ background-image:linear-gradient(45deg,var(--sq) 25%,transparent 25%,transparent 75%,var(--sq) 75%),linear-gradient(45deg,var(--sq) 25%,transparent 25%,transparent 75%,var(--sq) 75%);
+ background-size:10px 10px;background-position:0 0,5px 5px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}input,select,textarea{font:inherit;color:var(--tx)}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 70px}
+.hidden{display:none!important}
+.logo{font-weight:700;font-size:26px;letter-spacing:-1px}.logo b{color:var(--gd)}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.inp{width:100%;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:11px 12px;outline:0;box-shadow:3px 3px 0 var(--ink);transition:translate .12s,box-shadow .12s}
+.inp:focus{translate:-1px -1px;box-shadow:5px 5px 0 var(--g)}
+.btn{padding:11px 16px;border-radius:12px;font-weight:700;background:var(--y);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:translate .12s,box-shadow .12s}
+.btn:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--ink)}.btn:active{translate:4px 4px;box-shadow:0 0 0 var(--ink)}.btn:disabled{opacity:.6}
+.btn.full{width:100%}.btn.ghost{background:#fff}.btn.g{background:var(--g)}.btn.red{background:var(--bad);color:#fff}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px;box-shadow:3px 3px 0 var(--ink)}
+.err{color:var(--bad);font-weight:700;font-size:13px;min-height:18px;margin:8px 0}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);background:#fff;padding:4px;margin-bottom:20px}
+.tabs button{flex:1;min-width:90px;padding:11px;border-radius:8px;font-weight:700;color:var(--mut);font-size:14px}.tabs button.on{background:var(--y);color:var(--ink)}
+h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:800px){.grid.g4{grid-template-columns:repeat(4,1fr)}.g2d{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.stat small{color:var(--mut);font-size:11px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.stat .n{font-size:24px;font-weight:700;margin-top:6px;word-break:break-word;font-family:var(--mono)}.stat .s{font-size:12px;color:var(--mut);margin-top:4px}
+.stat.big{grid-column:1/-1}.stat.y{background:var(--y)}.stat.y small,.stat.y .s{color:var(--ink)}.stat.gr{background:var(--gl)}
+.filters{display:flex;gap:8px;margin-bottom:14px}.filters select{max-width:150px}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:14px;padding:14px}
+.item .t{font-weight:700;font-size:14px}.item .d{font-size:12px;color:var(--mut);margin-top:3px;word-break:break-word}
+.amt{font-weight:700;font-size:14px;text-align:right;font-family:var(--mono);white-space:nowrap}.plus{color:var(--gd)}.minus{color:var(--bad)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:4px;background:#fff;border:1.5px solid var(--ink)}
+.badge.success,.badge.done{background:var(--gl);color:var(--gd)}.badge.pending{background:var(--soft);color:var(--warn)}
+.badge.failed,.badge.expired,.badge.cancel,.badge.ban{background:var(--badl);color:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:26px 0;font-size:14px}
+.sk{display:inline-block;border-radius:8px;background:linear-gradient(90deg,#eceac8 25%,#fffbe0 50%,#eceac8 75%);background-size:200% 100%;animation:sh 1.2s ease-in-out infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.lbl{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row .inp{flex:1;min-width:120px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:700;margin:12px 0}.chk input{width:22px;height:22px;accent-color:var(--g)}
+.bcard{border:2px solid var(--ink);border-radius:12px;padding:14px;background:var(--soft);margin-bottom:14px}
+.upl{display:flex;flex-direction:column;gap:10px}
+.upv{display:block;width:100%;max-width:420px;aspect-ratio:8/3;object-fit:cover;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.upv.empty{display:grid;place-items:center;color:var(--mut);font-size:13px;background:repeating-linear-gradient(45deg,#fff,#fff 8px,var(--sq) 8px,var(--sq) 16px)}
+.filebtn{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.mask{position:fixed;inset:0;background:rgba(20,19,14,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+@media(min-width:800px){.mask{align-items:center}.sheet{border-radius:20px!important;border-bottom:2px solid var(--ink)!important}}
+.sheet{width:100%;max-width:640px;background:var(--bg);border:2px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;padding:20px;max-height:92vh;overflow:auto}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);background:#fff;padding:3px;gap:2px;margin:16px 0 12px}
+.seg button{padding:8px 14px;border-radius:7px;font-weight:700;font-size:13px;color:var(--mut)}.seg button.on{background:var(--y);color:var(--ink)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.lbox{width:100%;max-width:400px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-90px);background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;z-index:99;font-size:14px;transition:transform .3s;max-width:90%;box-shadow:4px 4px 0 var(--g)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="login" class="hidden">
+  <div class="lbox card">
+    <div class="logo">Home<b>Nokos</b> Admin</div>
+    <div style="color:var(--mut);font-size:14px;margin:4px 0 16px">Masuk sebagai admin</div>
+    <input class="inp" id="em" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:12px">
+    <input class="inp" id="pw" type="password" placeholder="Sandi" autocomplete="current-password">
+    <div class="err" id="le"></div>
+    <button class="btn full" id="lg">Masuk</button>
+  </div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <div class="top"><div class="logo">Home<b>Nokos</b> Admin</div><button class="btn ghost sm" id="out">Keluar</button></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="home" class="on">Ringkasan</button><button data-tab="users">Pengguna</button><button data-tab="tx">Transaksi</button><button data-tab="set">Pengaturan</button>
+  </div>
+
+  <!-- RINGKASAN -->
+  <section id="t-home">
+    <h2 class="h">Ringkasan</h2>
+    <div class="grid g4">
+      <div class="card stat big y"><small>Total semua deposit</small><div class="n" id="sDep"><span class="sk" style="width:140px;height:26px"></span></div><div class="s" id="sDepS"></div></div>
+      <div class="card stat"><small>Jumlah user</small><div class="n" id="sUsers">-</div></div>
+      <div class="card stat gr"><small>Nokos terjual</small><div class="n" id="sSold">-</div><div class="s">OTP berhasil masuk</div></div>
+      <div class="card stat big"><small>Total pembelian</small><div class="n" id="sBuy">-</div><div class="s" id="sBuyS"></div></div>
+    </div>
+  </section>
+
+  <!-- PENGGUNA -->
+  <section id="t-users" class="hidden">
+    <h2 class="h">Pengguna</h2>
+    <div class="filters"><input class="inp" id="uq" placeholder="Cari username / nama…"></div>
+    <div class="list" id="uList"></div>
+    <button class="btn ghost full" id="uMore" style="margin-top:14px">Muat lebih banyak</button>
+  </section>
+
+  <!-- TRANSAKSI -->
+  <section id="t-tx" class="hidden">
+    <h2 class="h">Riwayat transaksi user</h2>
+    <div class="filters">
+      <input class="inp" id="q" placeholder="Cari username / nama…">
+      <select class="inp" id="ty"><option value="">Semua</option><option value="deposit">Deposit</option><option value="beli">Pembelian</option><option value="refund">Refund</option><option value="bonus">Bonus</option><option value="adjust">Penyesuaian</option></select>
+    </div>
+    <div class="list" id="list"></div>
+    <button class="btn ghost full" id="more" style="margin-top:14px">Muat lebih banyak</button>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section id="t-set" class="hidden">
+    <h2 class="h">Banner beranda</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px">Tampil sebagai slider di beranda website</div>
+      <div id="bnList"></div>
+      <div class="row"><button class="btn ghost sm" id="bnAdd">+ Tambah banner</button><button class="btn g sm" id="bnSave">Simpan banner</button></div>
+    </div>
+
+    <h2 class="h" style="margin-top:22px">Teks berjalan (marquee)</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px">Tampil sebagai teks berjalan di atas banner beranda</div>
+      <label class="chk"><input type="checkbox" id="mqOn"> Tampilkan teks berjalan</label>
+      <label class="lbl" for="mqTx">Teks (pisahkan beberapa pesan dengan tanda | )</label>
+      <input class="inp" id="mqTx" maxlength="400" placeholder="Promo hari ini | Deposit mudah | OTP masuk otomatis">
+      <label class="lbl" for="mqSp">Kecepatan</label>
+      <select class="inp" id="mqSp"><option value="slow">Pelan</option><option value="normal">Sedang</option><option value="fast">Cepat</option></select>
+      <div class="mono" style="margin:10px 0 14px">Teks berjalan terus tanpa henti.</div>
+      <button class="btn g sm" id="mqSave">Simpan teks berjalan</button>
+    </div>
+
+    <div class="g2d" style="margin-top:8px">
+      <div>
+        <h2 class="h">Program referral</h2>
+        <div class="card">
+          <label class="chk"><input type="checkbox" id="rfOn"> Referral aktif</label>
+          <label class="lbl">Bonus untuk pengundang (Rp)</label><input class="inp" id="rfA" inputmode="numeric">
+          <label class="lbl">Bonus untuk teman baru (Rp, 0 = tidak ada)</label><input class="inp" id="rfB" inputmode="numeric">
+          <label class="lbl">Minimal deposit pertama teman (Rp)</label><input class="inp" id="rfM" inputmode="numeric">
+          <div class="mono" style="margin:10px 0 14px">Bonus cair otomatis saat deposit pertama teman berhasil.</div>
+          <button class="btn g sm" id="rfSave">Simpan referral</button>
+        </div>
+      </div>
+      <div>
+        <h2 class="h">Notifikasi OTP</h2>
+        <div class="card">
+          <label class="chk"><input type="checkbox" id="ntReq"> Minta user mengizinkan notifikasi saat masuk</label>
+          <div class="mono" style="margin:6px 0 14px">Jika aktif, setiap user yang belum mengizinkan akan diminta izin saat membuka website. Dengan izin ini OTP dikirim ke HP walau website ditutup.</div>
+          <button class="btn g sm" id="ntSave">Simpan notifikasi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="mask hidden"><div class="sheet" id="sheet"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://fxlxayeknvzqfazbhtix.supabase.co";
+const SB_KEY="sb_publishable_wDKHXflmblerZxf8FRaGFw_7XXlOj5f";
+const FN_URL=SB_URL+"/functions/v1/homenokos";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fdt=d=>new Date(d).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const TXL={deposit:"Deposit",beli:"Pembelian",refund:"Refund",bonus:"Bonus referral",adjust:"Penyesuaian admin"};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)}
+const skRows=n=>Array.from({length:n},()=>`<div class="item"><div style="flex:1"><span class="sk" style="width:50%;height:15px"></span><br><span class="sk" style="width:70%;height:11px;margin-top:8px"></span></div><span class="sk" style="width:70px;height:16px"></span></div>`).join("");
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error){toast(error.message);throw error}return data}
+
+/* ---------- masuk ---------- */
+async function enter(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");return}
+  const {data:ok}=await sb.rpc("is_admin");
+  if(!ok){await sb.auth.signOut();$("#login").classList.remove("hidden");$("#le").textContent="Akun ini bukan admin";return}
+  $("#login").classList.add("hidden");$("#app").classList.remove("hidden");
+  loadStats();
+}
+$("#lg").onclick=async()=>{
+  $("#le").textContent="";$("#lg").disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
+  $("#lg").disabled=false;
+  if(error)return $("#le").textContent="Email atau sandi salah";
+  $("#pw").value="";enter();
+};
+$("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+/* ---------- tab ---------- */
+const loaded={};
+$("#tabs").onclick=e=>{
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  const t=b.dataset.tab;
+  $$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
+  if(t==="home")loadStats();
+  if(t==="users"&&!loaded.users){loaded.users=1;loadUsers(true)}
+  if(t==="tx"&&!loaded.tx){loaded.tx=1;loadTx(true)}
+  if(t==="set"&&!loaded.set){loaded.set=1;loadSettings()}
+};
+
+/* ---------- ringkasan ---------- */
+async function loadStats(){
+  const {data,error}=await sb.rpc("admin_stats");
+  if(error)return toast(error.message);
+  $("#sDep").textContent=rp(data.deposit_total);
+  $("#sDepS").textContent=`${data.deposit_count} deposit berhasil`+(data.deposit_pending?` · ${data.deposit_pending} DANA menunggu persetujuan`:"");
+  $("#sUsers").textContent=Number(data.users).toLocaleString("id-ID");
+  $("#sSold").textContent=Number(data.nokos_sold).toLocaleString("id-ID");
+  $("#sBuy").textContent=rp(data.purchases_total-data.refund_total);
+  $("#sBuyS").textContent=`${data.purchases_count} pembelian · sudah dikurangi refund ${rp(data.refund_total)}`;
+}
+
+/* ---------- pengguna ---------- */
+let uOff=0;const ULIM=30;let uCache={};
+async function loadUsers(reset){
+  if(reset){uOff=0;$("#uList").innerHTML=skRows(4)}
+  const {data,error}=await sb.rpc("admin_users",{p_q:$("#uq").value.trim(),p_limit:ULIM,p_offset:uOff});
+  if(error)return toast(error.message);
+  if(reset)$("#uList").innerHTML="";
+  if(reset&&!data.length)$("#uList").innerHTML=`<div class="empty">Tidak ada pengguna</div>`;
+  data.forEach(u=>uCache[u.id]=u);
+  $("#uList").insertAdjacentHTML("beforeend",data.map(u=>`<div class="item"><div style="min-width:0"><div class="t">${esc(u.display_name)} <span style="color:var(--mut);font-weight:500">@${esc(u.username)}</span></div><div class="d">Deposit ${rp(u.deposit_total)} · ${u.buy_count} pesanan · daftar ${fdt(u.created_at)}</div>${u.banned?'<span class="badge ban">Diblokir</span>':""}</div><div style="text-align:right"><div class="amt">${rp(u.balance)}</div><button class="btn sm" data-u="${u.id}" style="margin-top:6px">Kelola</button></div></div>`).join(""));
+  uOff+=data.length;$("#uMore").classList.toggle("hidden",data.length<ULIM);
+}
+$("#uMore").onclick=()=>loadUsers(false);
+let uqT;$("#uq").oninput=()=>{clearTimeout(uqT);uqT=setTimeout(()=>loadUsers(true),350)};
+$("#uList").onclick=e=>{const b=e.target.closest("[data-u]");if(b)openUser(b.dataset.u)};
+
+function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.remove("hidden")}
+function closeModal(){$("#modal").classList.add("hidden")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+async function refreshUser(id){
+  const u=uCache[id];
+  const {data}=await sb.rpc("admin_users",{p_q:u.username,p_limit:5,p_offset:0});
+  const f=(data||[]).find(x=>x.id===id);if(f)uCache[id]=f;
+  return uCache[id];
+}
+let uTab="deposit";
+async function openUser(id){
+  const u=await refreshUser(id);
+  openModal(`
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div><div style="font-size:22px;font-weight:700">${esc(u.display_name)}</div><div style="color:var(--mut)">@${esc(u.username)}</div></div>
+      <button class="btn ghost sm" id="mx">Tutup</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card stat"><small>Saldo</small><div class="n">${rp(u.balance)}</div></div>
+      <div class="card stat"><small>Status</small><div class="n" style="font-size:18px">${u.banned?"Diblokir":"Aktif"}</div><div class="s">Kode referral: ${esc(u.referral_code||"-")}${u.referred_by_username?` · diundang @${esc(u.referred_by_username)}`:""}</div></div>
+    </div>
+
+    <label class="lbl">Ganti nama tampilan</label>
+    <div class="row"><input class="inp" id="uName" value="${esc(u.display_name)}" maxlength="40"><button class="btn sm" id="uNameGo">Simpan</button></div>
+
+    <label class="lbl">Ubah saldo (isi angka positif)</label>
+    <div class="row"><input class="inp" id="uAmt" inputmode="numeric" placeholder="Nominal, contoh 10000"><input class="inp" id="uNote" placeholder="Catatan (opsional)"></div>
+    <div class="row" style="margin-top:10px"><button class="btn g sm" id="uAdd">+ Tambah saldo</button><button class="btn red sm" id="uSub">- Kurangi saldo</button></div>
+
+    <label class="lbl">Reset sandi</label>
+    <div class="row"><input class="inp" id="uPass" type="text" placeholder="Sandi baru (min 6 karakter)"><button class="btn sm" id="uPassGo">Reset</button></div>
+
+    <label class="lbl">Akses akun</label>
+    <button class="btn ${u.banned?"g":"red"} sm" id="uBan">${u.banned?"Buka blokir akun":"Blokir akun"}</button>
+    <div class="mono" style="margin-top:6px">Akun yang diblokir tidak bisa deposit dan beli nomor.</div>
+
+    <div class="seg"><button id="utD" class="${uTab==="deposit"?"on":""}">Riwayat deposit</button><button id="utP" class="${uTab==="buy"?"on":""}">Riwayat pembelian</button></div>
+    <div class="list" id="uHist">${skRows(3)}</div>`);
+  $("#mx").onclick=closeModal;
+  $("#uNameGo").onclick=async()=>{try{await rpc("admin_set_name",{p_user:id,p_name:$("#uName").value});toast("Nama diganti");loadUsers(true);openUser(id)}catch{}};
+  const adj=async sign=>{
+    const a=parseInt($("#uAmt").value.replace(/\D/g,""));if(!a)return toast("Isi nominal");
+    if(!confirm(`${sign>0?"Tambah":"Kurangi"} saldo ${u.username} sebesar ${rp(a)}?`))return;
+    try{await rpc("admin_adjust_balance",{p_user:id,p_amount:sign*a,p_note:$("#uNote").value});toast("Saldo diperbarui");loadUsers(true);loadStats();openUser(id)}catch{}
+  };
+  $("#uAdd").onclick=()=>adj(1);$("#uSub").onclick=()=>adj(-1);
+  $("#uBan").onclick=async()=>{
+    if(!confirm(u.banned?"Buka blokir akun ini?":"Blokir akun ini?"))return;
+    try{await rpc("admin_set_banned",{p_user:id,p_banned:!u.banned});toast(u.banned?"Blokir dibuka":"Akun diblokir");loadUsers(true);openUser(id)}catch{}
+  };
+  $("#uPassGo").onclick=async()=>{
+    const p=$("#uPass").value;if(p.length<6)return toast("Sandi minimal 6 karakter");
+    if(!confirm("Reset sandi user ini?"))return;
+    const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(FN_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({action:"admin_reset_pass",target:id,password:p})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error)return toast(j.error||"Gagal reset sandi");
+    $("#uPass").value="";toast("Sandi direset. Beri tahu user sandi barunya.");
+  };
+  $("#utD").onclick=()=>{uTab="deposit";openUser(id)};
+  $("#utP").onclick=()=>{uTab="buy";openUser(id)};
+  loadUserHist(id);
+}
+async function loadUserHist(id){
+  const box=$("#uHist");
+  if(uTab==="deposit"){
+    const {data,error}=await sb.rpc("admin_user_history",{p_user:id,p_kind:"deposit"});
+    if(error)return box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
+    box.innerHTML=data.length?data.map(t=>`<div class="item"><div><div class="t">${esc(TXL[t.type]||t.type)}${t.method?" · "+esc(t.method.toUpperCase()):""}</div><div class="d">${fdt(t.created_at)}${t.meta&&t.meta.note?" · "+esc(t.meta.note):""}</div><span class="badge ${t.status}">${t.status}</span>${t.type==="deposit"&&t.status==="pending"&&t.method==="dana"?` <button class="btn sm" data-ap="${t.id}" style="margin-left:6px">Setujui</button>`:""}</div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join(""):`<div class="empty">Belum ada deposit</div>`;
+    $$("#uHist [data-ap]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
+      b.disabled=true;try{const ok=await rpc("admin_approve_deposit",{p_tx:b.dataset.ap});toast(ok?"Deposit disetujui":"Sudah diproses");loadUsers(true);loadStats();openUser(id)}catch{b.disabled=false}
+    });
+  }else{
+    const {data,error}=await sb.rpc("admin_user_orders",{p_user:id});
+    if(error)return box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
+    box.innerHTML=data.length?data.map(o=>`<div class="item"><div style="min-width:0"><div class="t">${esc(o.service||"Nomor")} · ${esc(o.country_name||"-")}</div><div class="d">${esc(o.number||"-")} · Server ${o.server} · ${fdt(o.created_at)}</div>${o.otp?`<div class="d">OTP: <b style="font-family:var(--mono);color:var(--gd)">${esc(o.otp)}</b></div>`:""}<span class="badge ${o.status}">${esc(o.status)}</span></div><div class="amt minus">-${rp(o.price)}</div></div>`).join(""):`<div class="empty">Belum ada pembelian</div>`;
+  }
+}
+
+/* ---------- transaksi ---------- */
+let off=0;const LIM=30;
+async function loadTx(reset){
+  if(reset){off=0;$("#list").innerHTML=skRows(4)}
+  const {data,error}=await sb.rpc("admin_transactions",{p_q:$("#q").value.trim(),p_type:$("#ty").value,p_limit:LIM,p_offset:off});
+  if(error)return toast(error.message);
+  if(reset)$("#list").innerHTML="";
+  if(reset&&!data.length)$("#list").innerHTML=`<div class="empty">Tidak ada transaksi</div>`;
+  $("#list").insertAdjacentHTML("beforeend",data.map(t=>`<div class="item"><div><div class="t">${esc(t.display_name)} <span style="color:var(--mut);font-weight:500">@${esc(t.username)}</span></div><div class="d">${esc(TXL[t.type]||t.type)}${t.meta&&t.meta.service?" · "+esc(t.meta.service):""}${t.meta&&t.meta.country?" · "+esc(t.meta.country):""}${t.method?" · "+esc(t.method.toUpperCase()):""} · ${fdt(t.created_at)}</div><span class="badge ${t.status}">${t.status}</span>${t.type==="deposit"&&t.status==="pending"&&t.method==="dana"?` <button class="btn sm" data-ap="${t.id}" style="margin-left:6px">Setujui</button>`:""}</div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join(""));
+  $$("#list [data-ap]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
+    b.disabled=true;const {data:ok,error}=await sb.rpc("admin_approve_deposit",{p_tx:b.dataset.ap});
+    if(error||!ok){toast(error?error.message:"Sudah diproses");b.disabled=false;return}
+    toast("Deposit disetujui");loadStats();loadTx(true)});
+  off+=data.length;$("#more").classList.toggle("hidden",data.length<LIM);
+}
+$("#more").onclick=()=>loadTx(false);
+let qt;$("#q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>loadTx(true),350)};
+$("#ty").onchange=()=>loadTx(true);
+
+/* ---------- pengaturan ---------- */
+let banners=[];
+async function loadSettings(){
+  const {data,error}=await sb.from("settings").select("*");
+  if(error)return toast(error.message);
+  const c={};(data||[]).forEach(r=>c[r.key]=r.value);
+  banners=Array.isArray(c.banners)?c.banners:[];drawBanners();
+  const r=c.referral||{};
+  $("#rfOn").checked=!!r.enabled;$("#rfA").value=r.bonus_referrer??0;$("#rfB").value=r.bonus_new??0;$("#rfM").value=r.min_deposit??0;
+  $("#ntReq").checked=!!(c.notif&&c.notif.required);
+  const m=c.marquee||{};
+  $("#mqOn").checked=m.enabled!==false;
+  $("#mqTx").value=m.text??MQ_DEF;
+  $("#mqSp").value=["slow","normal","fast"].includes(m.speed)?m.speed:"normal";
+}
+const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
+function drawBanners(){
+  $("#bnList").innerHTML=banners.length?banners.map((b,i)=>`<div class="bcard">
+    <div class="row"><b>Banner ${i+1}</b><label class="chk" style="margin:0 0 0 auto"><input type="checkbox" data-i="${i}" data-k="active" ${b.active!==false?"checked":""}> Tampil</label><button class="btn red sm" data-del="${i}">Hapus</button></div>
+    <label class="lbl">Judul</label><input class="inp" data-i="${i}" data-k="title" value="${esc(b.title)}" maxlength="60">
+    <label class="lbl">Teks</label><input class="inp" data-i="${i}" data-k="text" value="${esc(b.text)}" maxlength="160">
+    <div class="row"><div style="flex:1;min-width:140px"><label class="lbl">Warna</label><select class="inp" data-i="${i}" data-k="color">${[["yellow","Kuning"],["green","Hijau"],["white","Putih"],["dark","Hitam"]].map(([v,t])=>`<option value="${v}" ${b.color===v?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div style="flex:2;min-width:180px"><label class="lbl">Link saat diklik (opsional, https://…)</label><input class="inp" data-i="${i}" data-k="link" value="${esc(b.link)}"></div></div>
+    <label class="lbl">Foto banner</label>
+    <div class="upl">
+      ${b.image?`<img class="upv" src="${esc(b.image)}" alt="Foto banner ${i+1}">`:`<div class="upv empty">Belum ada foto</div>`}
+      <div class="row">
+        <label class="btn ghost sm filebtn">${b.image?"Ganti foto":"Pilih foto"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${i}"></label>
+        ${b.image?`<button class="btn red sm" data-rmimg="${i}">Hapus foto</button>`:""}
+        <span class="mono" data-st="${i}"></span>
+      </div>
+      <div class="mono" style="text-transform:none;letter-spacing:0">Ukuran saran 1200 x 450 px. Judul dan teks tampil di atas foto.</div>
+    </div>
+  </div>`).join(""):`<div class="empty">Belum ada banner</div>`;
+}
+$("#bnList").oninput=e=>{const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined)return;banners[i][k]=t.type==="checkbox"?t.checked:t.value};
+$("#bnList").onclick=e=>{
+  const r=e.target.closest("[data-rmimg]");
+  if(r){banners[+r.dataset.rmimg].image="";drawBanners();return}
+  const d=e.target.closest("[data-del]");if(!d)return;banners.splice(+d.dataset.del,1);drawBanners()};
+async function shrinkImg(file){
+  const bmp=await createImageBitmap(file);
+  const W=Math.min(1600,bmp.width),H=Math.round(bmp.height*W/bmp.width);
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  c.getContext("2d").drawImage(bmp,0,0,W,H);
+  let blob=await new Promise(r=>c.toBlob(r,"image/webp",.86)),ext="webp";
+  if(!blob||blob.type!=="image/webp"){blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));ext="jpg"}
+  return {blob,ext};
+}
+async function uploadBanner(i,file){
+  const st=document.querySelector(`[data-st="${i}"]`);
+  if(!/^image\//.test(file.type))return toast("File harus berupa gambar");
+  if(file.size>10*1024*1024)return toast("Foto terlalu besar, maksimal 10 MB");
+  try{
+    if(st)st.textContent="Mengunggah...";
+    const {blob,ext}=await shrinkImg(file);
+    const path=`banner-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const {error}=await sb.storage.from("banners").upload(path,blob,{contentType:blob.type,cacheControl:"31536000",upsert:false});
+    if(error)throw error;
+    const {data}=sb.storage.from("banners").getPublicUrl(path);
+    banners[i].image=data.publicUrl;drawBanners();
+    toast("Foto terunggah. Tekan Simpan banner.");
+  }catch(err){if(st)st.textContent="";toast("Gagal unggah: "+(err.message||err))}
+}
+$("#bnList").onchange=e=>{const f=e.target.closest("[data-up]");if(!f||!f.files[0])return;uploadBanner(+f.dataset.up,f.files[0])};
+$("#bnAdd").onclick=()=>{if(banners.length>=6)return toast("Maksimal 6 banner");banners.push({title:"",text:"",link:"",image:"",color:"yellow",active:true});drawBanners()};
+$("#bnSave").onclick=async()=>{
+  const ok=u=>!u||/^https?:\/\//i.test(u);
+  if(banners.some(b=>!ok(b.link)))return toast("Link klik harus diawali http:// atau https://");
+  try{await rpc("admin_set_setting",{p_key:"banners",p_value:banners});toast("Banner disimpan")}catch{}
+};
+const num=v=>Math.max(0,parseInt(String(v).replace(/\D/g,""))||0);
+$("#rfSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"referral",p_value:{enabled:$("#rfOn").checked,bonus_referrer:num($("#rfA").value),bonus_new:num($("#rfB").value),min_deposit:num($("#rfM").value)}});toast("Referral disimpan")}catch{}};
+$("#mqSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"marquee",p_value:{enabled:$("#mqOn").checked,text:$("#mqTx").value.trim().slice(0,400),speed:$("#mqSp").value}});toast("Teks berjalan disimpan")}catch{}};
+$("#ntSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"notif",p_value:{required:$("#ntReq").checked}});toast("Pengaturan notifikasi disimpan")}catch{}};
+
+enter();
+</script>
+</body>
+</html>
