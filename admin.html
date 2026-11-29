@@ -90,6 +90,7 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
     <h2 class="h">Ringkasan</h2>
     <div class="grid g4">
       <div class="card stat big y"><small>Total semua deposit</small><div class="n" id="sDep"><span class="sk" style="width:140px;height:26px"></span></div><div class="s" id="sDepS"></div></div>
+      <div class="card stat big gr"><small>Keuntungan kamu</small><div class="n" id="sProfit">-</div><div class="s" id="sProfitS"></div></div>
       <div class="card stat"><small>Jumlah user</small><div class="n" id="sUsers">-</div></div>
       <div class="card stat gr"><small>Nokos terjual</small><div class="n" id="sSold">-</div><div class="s">OTP berhasil masuk</div></div>
       <div class="card stat big"><small>Total pembelian</small><div class="n" id="sBuy">-</div><div class="s" id="sBuyS"></div></div>
@@ -136,7 +137,34 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
       <button class="btn g sm" id="mqSave">Simpan teks berjalan</button>
     </div>
 
-    <div class="g2d" style="margin-top:8px">
+    <h2 class="h" style="margin-top:22px">Background website</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px">Latar belakang halaman login/daftar dan di dalam website</div>
+      <label class="lbl" for="bgType" style="margin-top:0">Jenis background</label>
+      <select class="inp" id="bgType"><option value="none">Bawaan (kotak-kotak)</option><option value="image">Gambar</option><option value="video">Video MP4</option></select>
+      <div id="bgBox" class="hidden">
+        <div id="bgPrev" style="margin-top:14px"></div>
+        <div class="row" style="margin-top:12px"><label class="btn ghost sm filebtn"><span id="bgPickT">Pilih file</span><input type="file" id="bgFile"></label><button class="btn red sm hidden" id="bgRm">Hapus media</button><span class="mono" id="bgSt"></span></div>
+        <label class="lbl" for="bgUrl">URL media (terisi otomatis setelah upload, atau tempel link sendiri)</label>
+        <input class="inp" id="bgUrl" placeholder="https://...">
+        <label class="lbl" for="bgOv">Lapisan terang di atas media: <b id="bgOvV">35</b>%</label>
+        <input type="range" id="bgOv" min="0" max="90" value="35" style="width:100%;accent-color:var(--g)">
+      </div>
+      <label class="chk"><input type="checkbox" id="bgAuth"> Tampil di halaman login &amp; daftar</label>
+      <label class="chk"><input type="checkbox" id="bgApp"> Tampil di dalam website (setelah masuk)</label>
+      <div class="mono" style="margin:6px 0 14px;text-transform:none;letter-spacing:0">Video diputar otomatis, tanpa suara, berulang. Maksimal 50 MB (10 MB ke atas bisa). Disarankan MP4 H.264 sekitar 10-15 MB agar cepat dimuat. Naikkan lapisan terang jika tulisan sulit dibaca.</div>
+      <button class="btn g sm" id="bgSave">Simpan background</button>
+    </div>
+
+    <h2 class="h" style="margin-top:22px">Keuntungan</h2>
+    <div class="card">
+      <label class="lbl" for="pfPct" style="margin-top:0">Persentase keuntungan dari deposit (%)</label>
+      <input class="inp" id="pfPct" inputmode="numeric" placeholder="60">
+      <div class="mono" style="margin:10px 0 14px;text-transform:none;letter-spacing:0">Ditampilkan di Ringkasan: Keuntungan kamu = total deposit berhasil x persentase ini.</div>
+      <button class="btn g sm" id="pfSave">Simpan keuntungan</button>
+    </div>
+
+    <div class="g2d" style="margin-top:22px">
       <div>
         <h2 class="h">Program referral</h2>
         <div class="card">
@@ -215,6 +243,10 @@ async function loadStats(){
   $("#sDep").textContent=rp(data.deposit_total);
   $("#sDepS").textContent=`${data.deposit_count} deposit berhasil`+(data.deposit_pending?` · ${data.deposit_pending} DANA menunggu persetujuan`:"");
   $("#sUsers").textContent=Number(data.users).toLocaleString("id-ID");
+  let pct=60;
+  try{const {data:pf}=await sb.from("settings").select("value").eq("key","profit").maybeSingle();if(pf&&pf.value&&pf.value.percent!=null)pct=Number(pf.value.percent)}catch(e){}
+  $("#sProfit").textContent=rp(Math.round(Number(data.deposit_total)*pct/100));
+  $("#sProfitS").textContent=pct+"% dari total deposit berhasil";
   $("#sSold").textContent=Number(data.nokos_sold).toLocaleString("id-ID");
   $("#sBuy").textContent=rp(data.purchases_total-data.refund_total);
   $("#sBuyS").textContent=`${data.purchases_count} pembelian · sudah dikurangi refund ${rp(data.refund_total)}`;
@@ -351,6 +383,10 @@ async function loadSettings(){
   $("#mqOn").checked=m.enabled!==false;
   $("#mqTx").value=m.text??MQ_DEF;
   $("#mqSp").value=["slow","normal","fast"].includes(m.speed)?m.speed:"normal";
+  const bgc=c.background||{};
+  bgState={type:["image","video"].includes(bgc.type)?bgc.type:"none",url:bgc.url||"",overlay:bgc.overlay==null?35:+bgc.overlay,auth:bgc.auth!==false,app:bgc.app!==false};
+  bgDraw();
+  $("#pfPct").value=c.profit&&c.profit.percent!=null?c.profit.percent:60;
 }
 const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
 function drawBanners(){
@@ -412,6 +448,55 @@ const num=v=>Math.max(0,parseInt(String(v).replace(/\D/g,""))||0);
 $("#rfSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"referral",p_value:{enabled:$("#rfOn").checked,bonus_referrer:num($("#rfA").value),bonus_new:num($("#rfB").value),min_deposit:num($("#rfM").value)}});toast("Referral disimpan")}catch{}};
 $("#mqSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"marquee",p_value:{enabled:$("#mqOn").checked,text:$("#mqTx").value.trim().slice(0,400),speed:$("#mqSp").value}});toast("Teks berjalan disimpan")}catch{}};
 $("#ntSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"notif",p_value:{required:$("#ntReq").checked}});toast("Pengaturan notifikasi disimpan")}catch{}};
+
+/* ---------- background website (gambar / video MP4) ---------- */
+const BG_MAX=50*1024*1024;
+let bgState={type:"none",url:"",overlay:35,auth:true,app:true};
+function bgPrevDraw(){
+  const s=bgState;
+  $("#bgPickT").textContent=s.url?"Ganti file":"Pilih file";
+  $("#bgRm").classList.toggle("hidden",!s.url);
+  $("#bgPrev").innerHTML=!s.url?`<div class="upv empty">Belum ada media</div>`:s.type==="video"?`<video class="upv" src="${esc(s.url)}" muted loop autoplay playsinline controls></video>`:`<img class="upv" src="${esc(s.url)}" alt="Pratinjau background">`;
+}
+function bgDraw(){
+  const s=bgState;
+  $("#bgType").value=s.type;$("#bgBox").classList.toggle("hidden",s.type==="none");
+  $("#bgUrl").value=s.url||"";$("#bgOv").value=s.overlay;$("#bgOvV").textContent=s.overlay;
+  $("#bgAuth").checked=s.auth!==false;$("#bgApp").checked=s.app!==false;
+  $("#bgFile").accept=s.type==="video"?"video/mp4,video/webm":"image/png,image/jpeg,image/webp";
+  bgPrevDraw();
+}
+$("#bgType").onchange=e=>{const t=e.target.value;if(t!=="none"&&bgState.type!=="none"&&t!==bgState.type)bgState.url="";bgState.type=t;bgDraw()};
+$("#bgUrl").oninput=e=>{bgState.url=e.target.value.trim();bgPrevDraw()};
+$("#bgOv").oninput=e=>{bgState.overlay=+e.target.value;$("#bgOvV").textContent=e.target.value};
+$("#bgAuth").onchange=e=>{bgState.auth=e.target.checked};
+$("#bgApp").onchange=e=>{bgState.app=e.target.checked};
+$("#bgRm").onclick=()=>{bgState.url="";bgDraw()};
+$("#bgFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const st=$("#bgSt"),isV=bgState.type==="video";
+  if(isV?!/^video\/(mp4|webm)$/.test(f.type):!/^image\/(png|jpeg|webp)$/.test(f.type))return toast(isV?"File harus MP4 atau WebM":"File harus PNG, JPG, atau WebP");
+  if(f.size>BG_MAX)return toast("File terlalu besar, maksimal 50 MB");
+  try{
+    st.textContent="Mengunggah "+(f.size/1048576).toFixed(1)+" MB...";
+    let blob=f,ext=f.type==="video/webm"?"webm":"mp4";
+    if(!isV){const r=await shrinkImg(f);blob=r.blob;ext=r.ext}
+    const path=`bg-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+    const {error}=await sb.storage.from("banners").upload(path,blob,{contentType:blob.type||f.type,cacheControl:"31536000",upsert:false});
+    if(error)throw error;
+    bgState.url=sb.storage.from("banners").getPublicUrl(path).data.publicUrl;
+    st.textContent="";bgDraw();toast("Terunggah. Tekan Simpan background.");
+  }catch(err){st.textContent="";toast("Gagal unggah: "+(err.message||err))}
+};
+$("#bgSave").onclick=async()=>{
+  const s=bgState;
+  if(s.type!=="none"&&!/^https?:\/\//i.test(s.url||""))return toast("Isi media dulu (upload file atau tempel URL https://)");
+  try{await rpc("admin_set_setting",{p_key:"background",p_value:{type:s.type,url:s.type==="none"?"":s.url,overlay:s.overlay,auth:s.auth!==false,app:s.app!==false}});toast("Background disimpan")}catch{}
+};
+$("#pfSave").onclick=async()=>{
+  const p=Math.min(100,num($("#pfPct").value));
+  try{await rpc("admin_set_setting",{p_key:"profit",p_value:{percent:p}});toast("Keuntungan disimpan");loadStats()}catch{}
+};
 
 enter();
 </script>
