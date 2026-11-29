@@ -167,6 +167,14 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
       <button class="btn g sm" id="dfSave">Simpan biaya deposit</button>
     </div>
 
+    <h2 class="h" style="margin-top:22px">Level membership</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px">Diskon beli nomor naik otomatis sesuai total deposit berhasil user (bukan saldo aktif)</div>
+      <div id="mbList"></div>
+      <div class="mono" style="margin:10px 0 14px;text-transform:none;letter-spacing:0">Urutan otomatis dari syarat deposit terkecil. Diskon maksimal 50%.</div>
+      <button class="btn g sm" id="mbSave">Simpan level</button>
+    </div>
+
     <h2 class="h" style="margin-top:22px">Keuntungan</h2>
     <div class="card">
       <label class="lbl" for="pfPct" style="margin-top:0">Persentase keuntungan dari deposit (%)</label>
@@ -399,6 +407,8 @@ async function loadSettings(){
   bgDraw();
   $("#pfPct").value=c.profit&&c.profit.percent!=null?c.profit.percent:60;
   const df=c.deposit_fee||{};$("#dfAdm").value=df.admin??0;$("#dfGw").value=df.gateway??0;dfPrev();
+  mbLevels=(c.membership&&Array.isArray(c.membership.levels)&&c.membership.levels.length)?c.membership.levels:JSON.parse(JSON.stringify(MB_DEFAULT));
+  drawMb();
 }
 const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
 function drawBanners(){
@@ -508,6 +518,23 @@ $("#bgSave").onclick=async()=>{
 $("#pfSave").onclick=async()=>{
   const p=Math.min(100,num($("#pfPct").value));
   try{await rpc("admin_set_setting",{p_key:"profit",p_value:{percent:p}});toast("Keuntungan disimpan");loadStats()}catch{}
+};
+
+/* ---------- level membership ---------- */
+const MB_ICON={Bronze:"🥉",Silver:"🥈",Gold:"🥇",VIP:"💎"};
+const MB_DEFAULT=[{name:"Bronze",min:0,discount:0},{name:"Silver",min:100000,discount:3},{name:"Gold",min:500000,discount:7},{name:"VIP",min:2000000,discount:12}];
+let mbLevels=JSON.parse(JSON.stringify(MB_DEFAULT));
+function drawMb(){
+  $("#mbList").innerHTML=mbLevels.map((l,i)=>`<div class="bcard">
+    <div class="row"><b>${MB_ICON[l.name]||"🏅"} ${esc(l.name)}</b></div>
+    <label class="lbl">Syarat total deposit (Rp)</label><input class="inp" data-i="${i}" data-k="min" inputmode="numeric" value="${l.min}">
+    <label class="lbl">Diskon beli nomor (%)</label><input class="inp" data-i="${i}" data-k="discount" inputmode="numeric" value="${l.discount}">
+  </div>`).join("");
+}
+$("#mbList").oninput=e=>{const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined)return;mbLevels[i][k]=num(t.value)};
+$("#mbSave").onclick=async()=>{
+  mbLevels.sort((a,b)=>a.min-b.min);drawMb();
+  try{await rpc("admin_set_setting",{p_key:"membership",p_value:{levels:mbLevels}});toast("Level membership disimpan")}catch{}
 };
 
 /* ---------- biaya deposit (pajak) ---------- */

@@ -671,6 +671,19 @@ select.inp{appearance:auto}
   <section id="p-akun" class="hidden">
     <h2 class="h pt" data-split>Akun</h2>
     <div class="card me" data-in style="margin-top:16px"><div class="av" id="av">H</div><div><div style="font-weight:700;font-size:18px" id="aNm"></div><div class="mut" id="aUs"></div></div></div>
+
+    <div class="card" data-in id="mbCard" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><span class="tag" id="mbBadge">Bronze</span></div>
+        <div class="mut" style="font-size:12px">Diskon beli nomor: <b style="color:var(--tx)" id="mbDisc">0%</b></div>
+      </div>
+      <div class="mut" style="margin:10px 0 6px;font-size:12px">Total deposit kamu: <b style="color:var(--tx)" id="mbTotal">Rp0</b></div>
+      <div style="height:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden;box-shadow:2px 2px 0 var(--ink)">
+        <div id="mbBar" style="height:100%;width:0%;background:var(--g);transition:width .4s"></div>
+      </div>
+      <div class="mut" id="mbNext" style="margin-top:8px;font-size:12px">Memuat level…</div>
+    </div>
+
     <div class="menu" style="margin-top:16px">
       <button class="mi" data-in id="mName">Ganti nama<span id="mNameV"></span></button>
       <button class="mi" data-in data-go="referral">Referral bonus<span>ajak teman</span></button>
@@ -863,6 +876,25 @@ async function loadProfile(){
    $("#dwNm").textContent=data.display_name;$("#dwAv").textContent=data.display_name[0].toUpperCase();$("#dwEm").textContent=(!me.email||/@homenokos\.app$/i.test(me.email))?"@"+data.username:me.email}
 }
 async function loadHist(){loadOrders();loadCharts()}
+const MB_ICON={Bronze:"🥉",Silver:"🥈",Gold:"🥇",VIP:"💎"};
+async function loadMembership(){
+  const c=$("#mbCard");if(!c)return;
+  try{
+    const m=await fn("my_membership");
+    $("#mbBadge").textContent=(MB_ICON[m.level]||"🏅")+" "+m.level;
+    $("#mbDisc").textContent=m.discount+"%";
+    $("#mbTotal").textContent=rp(m.total_deposit);
+    if(m.next){
+      const lvl=m.levels.find(l=>l.name===m.level)||{min:0};
+      const span=Math.max(1,m.next.min-lvl.min),done=Math.max(0,Math.min(1,(m.total_deposit-lvl.min)/span));
+      $("#mbBar").style.width=(done*100).toFixed(0)+"%";
+      $("#mbNext").innerHTML=`Kurang <b style="color:var(--tx)">${rp(m.next.remaining)}</b> lagi menuju level <b style="color:var(--tx)">${m.next.name}</b> (diskon ${m.levels.find(l=>l.name===m.next.name).discount}%)`;
+    }else{
+      $("#mbBar").style.width="100%";
+      $("#mbNext").textContent="Kamu sudah di level tertinggi 🎉";
+    }
+  }catch(e){$("#mbNext").textContent="Gagal memuat level"}
+}
 async function loadStock(){
   try{stock=await fn("stock")}catch{stock={s1:false,s2:false,s3:false}}
   [1,2,3].forEach(n=>{const e=$("#bxst"+n);if(e){e.className="bxst "+(stock["s"+n]?"on":"off");e.textContent=stock["s"+n]?"ONLINE":"KOSONG"}});
@@ -883,7 +915,7 @@ function go(p0){
   if(p==="api")loadApi();
   if(p==="panduan")renderPanduan();
   if(p==="peringkat")loadLb();
-  if(p==="akun"){loadProfile();updNotifRow()}
+  if(p==="akun"){loadProfile();updNotifRow();loadMembership()}
   setTimeout(animateIn,30);}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
 
