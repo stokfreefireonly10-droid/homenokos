@@ -156,6 +156,17 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
       <button class="btn g sm" id="bgSave">Simpan background</button>
     </div>
 
+    <h2 class="h" style="margin-top:22px">Biaya deposit (pajak)</h2>
+    <div class="card">
+      <label class="lbl" for="dfAdm" style="margin-top:0">Biaya admin HomeNokos (Rp)</label>
+      <input class="inp" id="dfAdm" inputmode="numeric" placeholder="500">
+      <label class="lbl" for="dfGw">Perkiraan biaya Zapay / QRIS (Rp)</label>
+      <input class="inp" id="dfGw" inputmode="numeric" placeholder="300">
+      <div class="mono" id="dfPrev" style="margin:10px 0 6px;text-transform:none;letter-spacing:0"></div>
+      <div class="mono" style="margin:0 0 14px;text-transform:none;letter-spacing:0">Biaya admin adalah untungmu. Saldo user yang masuk tetap sesuai nominal deposit. Isi 0 untuk mematikan. Tampil ke user sebagai estimasi di halaman Top Up.</div>
+      <button class="btn g sm" id="dfSave">Simpan biaya deposit</button>
+    </div>
+
     <h2 class="h" style="margin-top:22px">Keuntungan</h2>
     <div class="card">
       <label class="lbl" for="pfPct" style="margin-top:0">Persentase keuntungan dari deposit (%)</label>
@@ -387,6 +398,7 @@ async function loadSettings(){
   bgState={type:["image","video"].includes(bgc.type)?bgc.type:"none",url:bgc.url||"",overlay:bgc.overlay==null?35:+bgc.overlay,auth:bgc.auth!==false,app:bgc.app!==false};
   bgDraw();
   $("#pfPct").value=c.profit&&c.profit.percent!=null?c.profit.percent:60;
+  const df=c.deposit_fee||{};$("#dfAdm").value=df.admin??0;$("#dfGw").value=df.gateway??0;dfPrev();
 }
 const MQ_DEF="Selamat datang di HomeNokos | Pilih layanan, beli nomor, terima OTP di sini";
 function drawBanners(){
@@ -496,6 +508,16 @@ $("#bgSave").onclick=async()=>{
 $("#pfSave").onclick=async()=>{
   const p=Math.min(100,num($("#pfPct").value));
   try{await rpc("admin_set_setting",{p_key:"profit",p_value:{percent:p}});toast("Keuntungan disimpan");loadStats()}catch{}
+};
+
+/* ---------- biaya deposit (pajak) ---------- */
+function dfPrev(){
+  const a=num($("#dfAdm").value),g=num($("#dfGw").value);
+  $("#dfPrev").textContent=`Contoh deposit Rp10.000: user bayar sekitar ${rp(10000+a+g)}, saldo masuk Rp10.000, biaya admin (untung) ${rp(a)}.`;
+}
+$("#dfAdm").oninput=dfPrev;$("#dfGw").oninput=dfPrev;
+$("#dfSave").onclick=async()=>{
+  try{await rpc("admin_set_setting",{p_key:"deposit_fee",p_value:{admin:num($("#dfAdm").value),gateway:num($("#dfGw").value)}});toast("Biaya deposit disimpan")}catch{}
 };
 
 enter();

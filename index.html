@@ -585,6 +585,7 @@ select.inp{appearance:auto}
             <button class="meth" id="mDana"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></i><span><b>DANA (manual)</b><small>Transfer ke nomor DANA admin, saldo masuk setelah dikonfirmasi.</small></span><span class="ck"></span></button>
           </div>
           <div class="totrow"><span>Saldo yang kamu dapat</span><b id="depTot">Rp0</b></div>
+          <div class="mut" id="depFee" style="font-size:12px;margin:8px 0 4px"></div>
           <div class="mut" style="font-size:12px">Untuk QRIS, biaya layanan ditambahkan saat pembayaran dibuat.</div>
           <div class="err" id="depErr"></div>
           <button class="btn" id="depGo">Buat QRIS pembayaran</button>
@@ -876,7 +877,7 @@ function go(p0){
   lenis.scrollTo(0,{immediate:true});
   if(p==="home"){loadProfile();loadCharts();renderBanners();renderMarquee()}
   if(p==="beli"){loadProfile();loadOrders();loadStock();initBuy()}
-  if(p==="deposit"){loadProfile();loadDepHist()}
+  if(p==="deposit"){loadProfile();loadDepHist();depSync()}
   if(p==="riwayat")loadRiwayat();
   if(p==="referral")loadReferral();
   if(p==="api")loadApi();
@@ -920,13 +921,23 @@ async function loadLb(){
 /* ================= DEPOSIT ================= */
 let method="qris",depTimer=null;
 [10000,25000,50000,100000,250000,500000].forEach(v=>{const b=document.createElement("button");b.className="dchip";b.textContent=rp(v);b.onclick=()=>{$("#depAmt").value=v;depSync()};$("#chips").append(b)});
+/* biaya deposit (pajak) diatur admin: settings.deposit_fee = {admin, gateway} */
+function depFee(){
+  const f=(cfg&&cfg.deposit_fee)||{};
+  return {admin:Math.max(0,parseInt(f.admin)||0),gw:Math.max(0,parseInt(f.gateway)||0)};
+}
 function depSync(){
   const a=parseInt($("#depAmt").value.replace(/\D/g,""))||0;
   $("#depTot").textContent=rp(a);
   $$("#chips .dchip").forEach(c=>c.classList.toggle("on",c.textContent===rp(a)));
+  const fe=$("#depFee");if(!fe)return;
+  const f=depFee(),tf=f.admin+f.gw;
+  fe.innerHTML=(method==="qris"&&a>0&&tf>0)
+    ?`Biaya admin <b>${rp(f.admin)}</b>`+(f.gw?` + biaya QRIS <b>${rp(f.gw)}</b>`:"")+`. Estimasi total bayar <b>${rp(a+tf)}</b>. Nominal pasti tampil saat QRIS dibuat.`
+    :"";
 }
 $("#depAmt").oninput=depSync;
-function depMethod(m){method=m;$("#mQris").classList.toggle("on",m==="qris");$("#mDana").classList.toggle("on",m==="dana");$("#depGo").textContent=m==="qris"?"Buat QRIS pembayaran":"Buat tagihan DANA"}
+function depMethod(m){method=m;$("#mQris").classList.toggle("on",m==="qris");$("#mDana").classList.toggle("on",m==="dana");$("#depGo").textContent=m==="qris"?"Buat QRIS pembayaran":"Buat tagihan DANA";depSync()}
 $("#mQris").onclick=()=>depMethod("qris");
 $("#mDana").onclick=()=>depMethod("dana");
 $("#depGo").onclick=async()=>{
