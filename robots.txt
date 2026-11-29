@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://homenokosv.vercel.app/sitemap.xml
