@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HomeNokos - Nomor Virtual WhatsApp</title>
 <meta name="theme-color" content="#ffd43b">
-<link rel="icon" href="/icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<meta name="description" content="HomeNokos: beli nokos dan nomor virtual OTP WhatsApp, Telegram, Shopee, dan banyak aplikasi lain. Deposit QRIS, OTP masuk otomatis, saldo refund jika gagal.">
+<meta name="keywords" content="nokos, nomor virtual, nomor virtual whatsapp, jasa otp, beli nomor otp, nokos whatsapp, HomeNokos">
+<meta property="og:title" content="HomeNokos - Nomor Virtual WhatsApp & OTP"><meta property="og:description" content="Beli nokos dan nomor virtual OTP instan dan terpercaya."><meta property="og:image" content="https://homenokosv.vercel.app/icon.png"><meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -289,6 +292,35 @@ nav button.on{color:var(--ink);background:var(--y)}
 .dep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dep code,.dp code{font-family:var(--mono);font-size:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
 .dtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.dtab th,.dtab td{border:2px solid var(--ink);padding:7px 9px;text-align:left;vertical-align:top}.dtab th{background:var(--y);font-family:var(--mono);font-size:11px;text-transform:uppercase}.dtab td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
 .dscr{overflow-x:auto}
+
+/* ---------- panel beli di beranda, grafik, riwayat ---------- */
+.bxsrv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 4px}
+.bxs{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px 10px;display:flex;flex-direction:column;gap:6px;transition:translate .12s,box-shadow .12s}
+.bxs b{font-size:16px}.bxs .d{font-size:11px;color:var(--mut);line-height:1.3;min-height:28px}
+.bxs.on{background:var(--y)}.bxs:active{translate:3px 3px;box-shadow:0 0 0 var(--ink)}
+.bxst{align-self:flex-start;font-family:var(--mono);font-size:10px;font-weight:700;border:1.5px solid var(--ink);border-radius:6px;padding:2px 7px;background:#eee}
+.bxst.on{background:var(--gl);color:var(--gd)}.bxst.off{background:var(--badl);color:var(--bad)}
+select.inp{appearance:auto}
+.bxlist{max-height:300px;overflow:auto;border:2px solid var(--ink);border-radius:12px;background:#fff;margin-top:8px}
+.bxrow{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1.5px solid #e7e5c4;cursor:pointer}
+.bxrow:last-child{border-bottom:0}.bxrow input{width:20px;height:20px;accent-color:var(--g);flex:none}
+.bxrow .n{flex:1;font-weight:700;font-size:14px;min-width:0;word-break:break-word}
+.bxrow .pr{font-family:var(--mono);font-weight:700;font-size:13px;white-space:nowrap}
+.bxrow.on{background:var(--soft)}.bxrow.off{opacity:.45;cursor:not-allowed}
+.bxsel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bxchip{display:flex;align-items:center;gap:8px;background:var(--soft);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.bxchip select{font-size:12px;border:1.5px solid var(--ink);border-radius:6px;padding:2px 4px;background:#fff;max-width:150px}
+.bxchip button{font-weight:700;font-size:18px;line-height:1;padding:0 2px}
+.bxtot{display:flex;justify-content:space-between;align-items:center;background:#b9d7ff;border:2px solid var(--ink);border-radius:10px;padding:14px;margin:12px 0 8px;font-size:13px}
+.bxtot b{font-family:var(--mono);font-size:22px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--mono);font-size:11px;fill:#6a684f}
+.lg{display:flex;gap:16px;font-size:12px;font-weight:700;margin:0 0 6px;flex-wrap:wrap}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-2px}
+.rst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.rst .card{padding:12px 10px;box-shadow:3px 3px 0 var(--ink)}.rst .card:hover{translate:none;box-shadow:3px 3px 0 var(--ink)}
+.rst .n{font-family:var(--mono);font-weight:700;font-size:17px;margin-top:4px;word-break:break-word}
+.oacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -420,17 +452,45 @@ nav button.on{color:var(--ink);background:var(--y)}
       <button class="qa g" data-in data-go="beli"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Beli nomor</button>
     </div>
 
-    <h2 class="h sec" data-split>Status server</h2>
-    <div class="srvg" data-in>
-      <div class="sv"><span class="mono">Server</span><b>1</b><span class="dl"><span class="dot" id="d1"></span><span id="t1"><span class="sk" style="width:52px;height:12px"></span></span></span></div>
-      <div class="sv"><span class="mono">Server</span><b>2</b><span class="dl"><span class="dot" id="d2"></span><span id="t2"><span class="sk" style="width:52px;height:12px"></span></span></span></div>
-      <div class="sv"><span class="mono">Server</span><b>3</b><span class="dl"><span class="dot" id="d3"></span><span id="t3"><span class="sk" style="width:52px;height:12px"></span></span></span></div>
-    </div>
-    <div class="mut" style="margin:12px 0 4px" data-in>Hijau = stok tersedia · Merah = stok kosong</div>
+    <h2 class="h sec" data-split id="buyTop">Beli nomor OTP</h2>
+    <div class="card" data-in id="buyPanel">
+      <div class="step"><span class="stn">01</span><b>Pilih server</b></div>
+      <div class="bxsrv" id="bxSrv"></div>
 
-    <h2 class="h sec" data-split>Riwayat transaksi</h2>
-    <div class="hist" id="hist"></div>
+      <hr class="dash">
+      <div class="step"><span class="stn">02</span><b>Cari &amp; pilih layanan</b></div>
+      <div class="mono lbl" style="margin-top:12px">Negara</div>
+      <input class="inp" id="bxCq" placeholder="Cari negara…" style="margin-bottom:10px">
+      <select class="inp" id="bxC"><option value="">Memuat…</option></select>
+      <div class="mono lbl">Apps / layanan</div>
+      <input class="inp" id="bxSq" placeholder="Cari layanan (WhatsApp, Telegram…)">
+      <div class="bxlist" id="bxList"><div class="empty">Memuat…</div></div>
+
+      <hr class="dash">
+      <div class="step"><span class="stn">03</span><b>Ringkasan &amp; beli</b></div>
+      <div class="bxsel" id="bxSelBox"></div>
+      <div class="bxtot"><span id="bxCnt">0 layanan</span><b id="bxTot">Rp0</b></div>
+      <div class="mut" style="font-size:12px">Saldo dipotong saat membeli. Jika OTP tidak masuk atau pesanan dibatalkan, saldo kembali otomatis.</div>
+      <div class="err" id="bxErr"></div>
+      <button class="btn g" id="bxBuy" disabled>Pilih layanan dulu</button>
+    </div>
+
+    <h2 class="h sec" data-split>Pesanan 30 hari terakhir</h2>
+    <div class="card" data-in>
+      <div class="lg"><span><i style="background:#14130e"></i>Total <b id="chTotN">0</b></span><span><i style="background:#22c55e"></i>Selesai <b id="chOkN">0</b></span></div>
+      <div id="chOrders"></div>
+    </div>
+    <h2 class="h sec" data-split>Pengeluaran 30 hari terakhir</h2>
+    <div class="card" data-in>
+      <div class="lg"><span><i style="background:#15803d"></i>Total <b id="chSpN">Rp0</b></span></div>
+      <div id="chSpend"></div>
+    </div>
+
+    <h2 class="h sec" data-split id="homeOrdersTop">Order terbaru</h2>
+    <div id="homeOrders" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div style="margin-top:14px"><button class="btn ghost sm" data-go="riwayat">Lihat semua riwayat →</button></div>
   </section>
+
 
   <!-- DEPOSIT -->
   <section id="p-deposit" class="hidden">
@@ -466,26 +526,6 @@ nav button.on{color:var(--ink);background:var(--y)}
     <div class="card" data-in style="margin-top:18px"><b style="font-size:18px">Top up terakhir</b><div class="mut" style="margin:4px 0 12px">Status invoice dan pembayaran terbaru.</div><div class="hist" id="depHist"></div></div>
   </section>
 
-  <!-- BELI OTP -->
-  <section id="p-beli" class="hidden">
-    <h2 class="h pt" data-split>Beli OTP</h2>
-    <p class="pgs" data-in>Pilih server, negara, dan layanan untuk memulai aktivasi nomor virtual.</p>
-    <div class="mono lbl">Server pengiriman</div>
-    <div class="servers" data-in>
-      <button id="sv1" class="on"><span class="dot" id="e1"></span>Server 1</button>
-      <button id="sv2"><span class="dot" id="e2"></span>Server 2</button>
-      <button id="sv3"><span class="dot" id="e3"></span>Server 3</button>
-    </div>
-    <div class="mono lbl">Negara</div>
-    <button class="pick" id="pickC" data-in><span id="pickT"></span><span>▾</span></button>
-    <div class="mono lbl">Cari layanan</div>
-    <input class="inp" id="svq" placeholder="WhatsApp, Telegram, Shopee…">
-    <div class="chips" id="svChips"></div>
-    <div class="svgrid" id="svGrid"></div>
-    <h2 class="h sec" data-split>Pesanan kamu</h2>
-    <div id="activeOrders" style="display:flex;flex-direction:column;gap:14px"></div>
-  </section>
-
   <!-- RIWAYAT -->
   <section id="p-riwayat" class="hidden">
     <span class="tag" data-in>Aktivitas</span>
@@ -495,6 +535,8 @@ nav button.on{color:var(--ink);background:var(--y)}
       <div class="seg"><button id="rtO" class="on">Pesanan</button><button id="rtM">Mutasi saldo</button></div>
       <input class="inp" id="rq" placeholder="Cari riwayat…">
     </div>
+    <div class="rst hidden" id="rStats"></div>
+    <div class="chips hidden" id="rFil"></div>
     <div class="hist" id="rList"></div>
   </section>
 
@@ -734,34 +776,28 @@ async function loadProfile(){
   if(data){prof=data;["#bal","#balD","#sbBal"].forEach(i=>{const e=$(i);if(e)e.textContent=rp(data.balance)});$("#hi").textContent="Halo, "+data.display_name;
    $("#aNm").textContent=data.display_name;$("#aUs").textContent="@"+data.username;$("#av").textContent=data.display_name[0].toUpperCase();$("#mNameV").textContent=data.display_name}
 }
-async function loadHist(){
-  $("#hist").innerHTML=Array.from({length:3},()=>`<div class="item" style="pointer-events:none"><div style="flex:1"><span class="sk" style="width:45%;height:15px"></span><span class="sk" style="width:65%;height:11px;margin-top:8px"></span></div><span class="sk" style="width:70px;height:16px"></span></div>`).join("");
-  const {data}=await sb.from("transactions").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(30);
-  const L=TXL;
-  $("#hist").innerHTML=(data&&data.length)?data.map(t=>`<div class="item"><div><div class="t">${L[t.type]||t.type}${t.meta&&t.meta.service?" · "+esc(t.meta.service):""}${t.meta&&t.meta.country?" · "+esc(t.meta.country):""}</div><div class="d">${new Date(t.created_at).toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}${t.method?" · "+esc(t.method.toUpperCase()):""}</div><span class="badge ${t.status}">${t.status}</span></div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join(""):`<div class="empty">Belum ada transaksi</div>`;
-  animateIn();
-}
+async function loadHist(){loadOrders();loadCharts()}
 async function loadStock(){
   try{stock=await fn("stock")}catch{stock={s1:false,s2:false,s3:false}}
-  [["#d1","s1"],["#d2","s2"],["#d3","s3"],["#e1","s1"],["#e2","s2"],["#e3","s3"]].forEach(([s,k])=>{const d=$(s);d.className="dot "+(stock[k]?"g":"r")});
-  [1,2,3].forEach(n=>{const t=$("#t"+n);if(t)t.textContent=stock["s"+n]?"Stok ada":"Kosong"});
+  [1,2,3].forEach(n=>{const e=$("#bxst"+n);if(e){e.className="bxst "+(stock["s"+n]?"on":"off");e.textContent=stock["s"+n]?"ONLINE":"KOSONG"}});
 }
 
 /* ================= NAVIGASI ================= */
-const PAGES=["home","deposit","beli","riwayat","referral","api","panduan","akun"];
-function go(p){
+const PAGES=["home","deposit","riwayat","referral","api","panduan","akun"];
+function go(p0){
+  const p=p0==="beli"?"home":p0;
   PAGES.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==p));
-  $$("nav button,#side .sb[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p));
+  $$("nav button,#side .sb[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p0));
   lenis.scrollTo(0,{immediate:true});
-  if(p==="home"){loadProfile();loadHist();loadStock();renderBanners();renderMarquee()}
+  if(p==="home"){loadProfile();loadHist();loadStock();renderBanners();renderMarquee();initBuy()}
   if(p==="deposit"){loadProfile();loadDepHist()}
-  if(p==="beli"){loadStock();loadOrders();if(!country&&!belaInit){belaInit=true;initBeli()}}
   if(p==="riwayat")loadRiwayat();
   if(p==="referral")loadReferral();
   if(p==="api")loadApi();
   if(p==="panduan")renderPanduan();
   if(p==="akun"){loadProfile();updNotifRow()}
   setTimeout(animateIn,30);
+  if(p0==="beli")setTimeout(()=>lenis.scrollTo("#buyTop",{offset:-12}),150);
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
 
@@ -815,146 +851,199 @@ function showQris(r){
 }
 function resetDep(){$("#depPay").classList.add("hidden");$("#depForm").classList.remove("hidden");$("#depAmt").value="";depSync();loadDepHist()}
 
-/* ================= BELI OTP ================= */
+/* ================= BELI NOMOR OTP (di beranda) ================= */
 function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.remove("hidden")}
 function closeModal(){$("#modal").classList.add("hidden")}
 $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 
-const POP=/whatsapp|telegram|google|instagram|facebook|shopee|tiktok|gojek|grab|tokopedia|line|wechat/i;
-const CHIPS=[["pop","Populer"],["whatsapp","WhatsApp"],["telegram","Telegram"],["google","Google"],["instagram","Instagram"],["facebook","Facebook"],["shopee","Shopee"],["tiktok","TikTok"]];
 const ICOL=["#ffd43b","#86efac","#fff4b8","#bbf7d0","#fde68a","#d9f7e3"];
-let country=null,svList=[],chip="pop",svTok=0,cl={1:null,2:null,3:null},belaInit=false;
 const icol=n=>ICOL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%ICOL.length];
+const SRV_D={1:"Nomor OTP reguler",2:"Nomor OTP reguler",3:"Nomor OTP reguler"};   // ubah deskripsi tiap server di sini
+let bxInit=false,bxCl={1:null,2:null,3:null},bxC=null,bxSv=[],bxSel=new Map(),bxTok=0;
+function bxReset(){bxInit=false;bxCl={1:null,2:null,3:null};bxC=null;bxSv=[];bxSel.clear()}
 
-function drawChips(){
-  $("#svChips").innerHTML=CHIPS.map(([k,t])=>`<button class="chip ${k===chip?"on":""}" data-k="${k}">${t}</button>`).join("");
-  $$("#svChips .chip").forEach(b=>b.onclick=()=>{chip=b.dataset.k;$("#svq").value="";drawChips();renderServices()});
+function initBuy(){
+  if(bxInit)return;bxInit=true;
+  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("");
+  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b)bxServer(+b.dataset.s)};
+  $("#bxCq").oninput=bxDrawCountries;
+  $("#bxC").onchange=e=>{
+    const c=(bxCl[server]||[]).find(x=>String(x.id)===e.target.value);
+    if(!c)return;bxC=c;bxSel.clear();bxDrawSel();bxServices();
+  };
+  $("#bxSq").oninput=bxDrawList;
+  $("#bxList").onchange=e=>{
+    const cb=e.target.closest("input[data-k]");if(!cb)return;
+    const s=bxSv.find(x=>x.key===cb.dataset.k);if(!s)return;
+    if(cb.checked)bxAdd(s,cb);else{bxSel.delete(s.key);bxRow(s.key);bxDrawSel()}
+  };
+  $("#bxSelBox").onclick=e=>{
+    const r=e.target.closest("[data-rm]");if(!r)return;
+    bxSel.delete(r.dataset.rm);bxRow(r.dataset.rm);bxDrawSel();
+  };
+  $("#bxSelBox").onchange=e=>{
+    const sl=e.target.closest("select[data-k]");if(!sl)return;
+    const it=bxSel.get(sl.dataset.k);if(it){it.i=+sl.value;bxDrawSel()}
+  };
+  $("#bxBuy").onclick=bxConfirm;
+  bxDrawSel();bxServer(server);
 }
-function skelGrid(){
-  $("#svGrid").innerHTML=Array.from({length:6},()=>`<div class="svc sk-card"><span class="sk" style="width:46px;height:46px"></span><span class="sk" style="width:75%;height:16px"></span><span class="sk" style="width:45%;height:10px"></span><div class="sr"><span class="sk" style="width:60px;height:16px"></span><span class="sk" style="width:44px;height:22px"></span></div></div>`).join("");
+function bxServer(n){
+  server=n;$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
+  bxC=null;bxSv=[];bxSel.clear();bxDrawSel();$("#bxErr").textContent="";
+  $("#bxC").innerHTML='<option value="">Memuat…</option>';
+  $("#bxList").innerHTML='<div class="empty">Memuat…</div>';
+  bxCountries();
 }
-function initBeli(){
-  drawChips();
-  $("#svq").oninput=()=>renderServices();
-  [1,2,3].forEach(n=>$("#sv"+n).onclick=()=>setServer(n));
-  setServer(1);
-}
-function setServer(n){
-  server=n;[1,2,3].forEach(m=>$("#sv"+m).classList.toggle("on",m===n));
-  country=null;svList=[];
-  $("#pickT").innerHTML='<span class="sk" style="width:130px;height:18px"></span>';
-  skelGrid();loadCountries();
-}
-async function loadCountries(){
+async function bxCountries(){
   const s=server;
-  try{if(!cl[s])cl[s]=(await fn("countries",{server:s})).rows}
-  catch(x){if(s===server){$("#pickT").textContent="Gagal memuat";$("#svGrid").innerHTML=`<div class="empty" style="grid-column:1/-1">${esc(x.message)}</div>`}return}
+  try{if(!bxCl[s])bxCl[s]=(await fn("countries",{server:s})).rows}
+  catch(x){if(s===server){$("#bxC").innerHTML='<option value="">Gagal memuat</option>';$("#bxList").innerHTML=`<div class="empty">${esc(x.message)}</div>`}return}
   if(s!==server)return;
-  const rows=cl[s];
-  country=rows.find(c=>c.iso==="id")||rows.find(c=>/indonesia/i.test(c.name))||rows[0];
-  if(!country){$("#pickT").textContent="Tidak ada negara";$("#svGrid").innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada negara tersedia</div>';return}
-  drawCountry();loadServices();
+  const rows=bxCl[s];
+  bxC=rows.find(c=>c.iso==="id")||rows.find(c=>/indonesia/i.test(c.name))||rows[0]||null;
+  if(!bxC){$("#bxC").innerHTML='<option value="">Belum ada negara</option>';$("#bxList").innerHTML='<div class="empty">Belum ada negara tersedia</div>';return}
+  bxDrawCountries();bxServices();
 }
-function drawCountry(){$("#pickT").innerHTML=`${fl(country.iso)} ${esc(cname(country))}`}
-$("#pickC").onclick=()=>{
-  if(!cl[server]){toast("Sedang memuat negara…");return}
-  openModal(`<div class="mt">Pilih negara · Server ${server}</div><input class="inp" id="cq" placeholder="Cari negara…" style="margin:12px 0"><div class="clist" id="cl"></div>`);
-  const draw=q=>{
-    q=q.toLowerCase();
-    $("#cl").innerHTML=cl[server].filter(c=>cname(c).toLowerCase().includes(q)||c.name.toLowerCase().includes(q)).map(c=>`<button class="crow ${country&&c.id===country.id?"sel":""}" data-id="${c.id}"><span class="f">${fl(c.iso)}</span><span class="nm">${esc(cname(c))}</span></button>`).join("")||'<div class="empty">Tidak ditemukan</div>';
-    $$("#cl .crow").forEach(b=>b.onclick=()=>{country=cl[server].find(c=>String(c.id)===b.dataset.id);closeModal();drawCountry();loadServices()});
-  };
-  draw("");$("#cq").oninput=e=>draw(e.target.value);
-};
-
-async function loadServices(){
-  const tok=++svTok;skelGrid();
+function bxDrawCountries(){
+  const q=$("#bxCq").value.trim().toLowerCase();
+  const rows=(bxCl[server]||[]).filter(c=>!q||cname(c).toLowerCase().includes(q)||c.name.toLowerCase().includes(q));
+  const has=bxC&&rows.some(c=>c.id===bxC.id);
+  $("#bxC").innerHTML=(has?"":'<option value="">-- Pilih Negara --</option>')+(rows.map(c=>`<option value="${esc(c.id)}" ${bxC&&c.id===bxC.id?"selected":""}>${fl(c.iso)} ${esc(cname(c))}</option>`).join("")||'<option value="">Tidak ditemukan</option>');
+}
+async function bxServices(){
+  const tok=++bxTok;
+  $("#bxList").innerHTML='<div class="empty">Memuat layanan…</div>';
   let rows;
-  try{rows=(await fn("services",{server,country_id:country.id})).rows}
-  catch(x){if(tok===svTok)$("#svGrid").innerHTML=`<div class="empty" style="grid-column:1/-1">${esc(x.message)}</div>`;return}
-  if(tok!==svTok)return;
-  svList=rows;renderServices(true);
-  if(server===1)prefetch(tok);
+  try{rows=(await fn("services",{server,country_id:bxC.id})).rows}
+  catch(x){if(tok===bxTok)$("#bxList").innerHTML=`<div class="empty">${esc(x.message)}</div>`;return}
+  if(tok!==bxTok)return;
+  bxSv=rows;bxDrawList();
 }
-async function prefetch(tok){
-  const todo=svList.filter(s=>POP.test(s.name)).slice(0,8);
-  todo.forEach(s=>{s.pl=true;updateCard(s)});
-  await Promise.all(todo.map(async s=>{
-    try{
-      const o=(await fn("options",{server,country_id:country.id,service:s.key})).rows.filter(x=>x.ok);
-      s.price=o.length?Math.min(...o.map(x=>x.price)):null;s.stock=o.reduce((a,x)=>a+(x.stock||0),0);
-    }catch{}
-    s.pl=false;if(tok===svTok)updateCard(s);
-  }));
+const bxOff=s=>s.price===null||s.stock===0;
+function bxRowHtml(s){
+  const it=bxSel.get(s.key),on=!!it;
+  const pr=it&&it.opts?rp(it.opts[it.i].price):typeof s.price==="number"?rp(s.price):s.price===null?"Habis":"Pilih";
+  return `<label class="bxrow ${on?"on":""} ${bxOff(s)?"off":""}" data-k="${esc(s.key)}"><input type="checkbox" data-k="${esc(s.key)}" ${on?"checked":""} ${bxOff(s)?"disabled":""}><span class="n">${esc(s.name)}</span><span class="pr">${pr}</span></label>`;
 }
-function isOff(s){return s.price===null||s.stock===0}
-function cardInner(s){
-  const pr=s.pl?'<span class="sk" style="width:64px;height:16px"></span>':typeof s.price==="number"?rp(s.price):s.price===null?"Habis":"Lihat harga";
-  const st=typeof s.stock==="number"?Number(s.stock).toLocaleString("id-ID")+" stok":"&nbsp;";
-  return `<div class="ic" style="background:${icol(s.name)}">${esc(s.name[0]||"?").toUpperCase()}</div><b class="sn">${esc(s.name)}</b><span class="mono">${st}</span><div class="sr"><span class="pr">${pr}</span><span class="go">${isOff(s)?"Habis":"Pilih"}</span></div>`;
+function bxDrawList(){
+  const q=$("#bxSq").value.trim().toLowerCase();
+  const r=bxSv.filter(s=>!q||s.name.toLowerCase().includes(q));
+  $("#bxList").innerHTML=r.length?r.map(bxRowHtml).join(""):'<div class="empty">Layanan tidak ditemukan</div>';
 }
-function updateCard(s){
-  const el=$$("#svGrid .svc").find(c=>c.dataset.key===s.key);
-  if(el){el.innerHTML=cardInner(s);el.classList.toggle("off",isOff(s))}
+function bxRow(key){
+  const s=bxSv.find(x=>x.key===key);if(!s)return;
+  const el=$$("#bxList .bxrow").find(r=>r.dataset.k===key);
+  if(el)el.outerHTML=bxRowHtml(s);
 }
-function filtered(){
-  const q=$("#svq").value.trim().toLowerCase();let r=svList;
-  if(q)r=r.filter(s=>s.name.toLowerCase().includes(q));
-  else if(chip==="pop"){const p=r.filter(s=>POP.test(s.name));if(p.length)r=p}
-  else r=r.filter(s=>s.name.toLowerCase().includes(chip));
-  return r;
+async function bxAdd(s,cb){
+  bxSel.set(s.key,{s,loading:true});bxDrawSel();$("#bxErr").textContent="";
+  try{
+    const rows=(await fn("options",{server,country_id:bxC.id,service:s.key})).rows;
+    const ok=rows.filter(r=>r.ok).sort((a,b)=>a.price-b.price);
+    if(!ok.length)throw new Error("Stok "+s.name+" kosong");
+    if(!bxSel.has(s.key))return;
+    bxSel.set(s.key,{s,opts:ok,i:0});
+  }catch(x){bxSel.delete(s.key);toast(x.message)}
+  bxRow(s.key);bxDrawSel();
 }
-function renderServices(anim){
-  const r=filtered();
-  $("#svGrid").innerHTML=r.length?r.map(s=>`<button class="svc ${isOff(s)?"off":""}" data-key="${esc(s.key)}">${cardInner(s)}</button>`).join(""):'<div class="empty" style="grid-column:1/-1">Layanan tidak ditemukan</div>';
-  if(anim&&r.length)gsap.fromTo("#svGrid .svc",{opacity:0,y:22},{opacity:1,y:0,duration:.4,stagger:.04,clearProps:"opacity,transform"});
+function bxDrawSel(){
+  const items=[...bxSel.values()],n=items.length,busy=items.some(i=>i.loading);
+  $("#bxSelBox").innerHTML=items.map(it=>it.loading
+    ?`<span class="bxchip">${esc(it.s.name)} <span class="spin" style="margin:0"></span></span>`
+    :`<span class="bxchip">${esc(it.s.name)} ${it.opts.length>1?`<select data-k="${esc(it.s.key)}">${it.opts.map((o,j)=>`<option value="${j}" ${j===it.i?"selected":""}>${esc(o.label||"Harga")} · ${rp(o.price)}</option>`).join("")}</select>`:rp(it.opts[it.i].price)}<button data-rm="${esc(it.s.key)}" aria-label="Hapus">×</button></span>`).join("");
+  const total=items.reduce((a,i)=>a+(i.loading?0:i.opts[i.i].price),0);
+  $("#bxCnt").textContent=n+" layanan"+(n&&bxC?" · "+cname(bxC):"");$("#bxTot").textContent=rp(total);
+  const b=$("#bxBuy");b.disabled=!n||busy;b.textContent=n?`Beli Nomor OTP × ${n}`:"Pilih layanan dulu";
 }
-$("#svGrid").onclick=e=>{
-  const c=e.target.closest(".svc");if(!c||c.classList.contains("off"))return;
-  const s=svList.find(x=>x.key===c.dataset.key);if(s)openOptions(s);
-};
-
-async function openOptions(s){
-  openModal(`<div class="mt">${esc(s.name)} · ${fl(country.iso)} ${esc(cname(country))}</div><div class="mono" style="margin:6px 0 12px">Pilih harga · Server ${server}</div><div class="clist" id="ol">${skRows(4)}</div>`);
-  let rows;
-  try{rows=(await fn("options",{server,country_id:country.id,service:s.key})).rows}
-  catch(x){$("#ol").innerHTML=`<div class="empty">${esc(x.message)}</div>`;return}
-  const ok=rows.filter(r=>r.ok);
-  if(!ok.length){$("#ol").innerHTML='<div class="empty">Stok kosong</div>';return}
-  if(rows.length===1){confirmBuy(s,ok[0],false);return}
-  $("#ol").innerHTML=rows.map((r,i)=>`<button class="crow ${r.ok?"":"off"}" data-i="${i}" ${r.ok?"":"disabled"}><span class="nm">${esc(r.label)}<div class="st">${r.stock==null?"Tersedia":r.ok?Number(r.stock).toLocaleString("id-ID")+" stok":"Stok kosong"}</div></span><span class="pr">${rp(r.price)}</span></button>`).join("");
-  $$("#ol .crow").forEach(b=>b.onclick=()=>confirmBuy(s,rows[b.dataset.i],true));
-}
-function confirmBuy(s,o,multi){
-  openModal(`<div class="mt">Konfirmasi pembelian</div><div class="card" style="margin:14px 0"><div style="font-size:22px;font-weight:700">${esc(s.name)}</div><div class="mut" style="margin-top:4px">${fl(country.iso)} ${esc(cname(country))} · Server ${server}${multi?" · "+esc(o.label):""}</div><div style="font-size:28px;font-weight:700;margin-top:10px;font-family:var(--mono)">${rp(o.price)}</div></div><div class="mut" style="margin-bottom:12px">Saldo dipotong sekarang. Jika OTP tidak masuk atau dibatalkan, saldo dikembalikan otomatis.</div><div class="err" id="bErr"></div><button class="btn g" id="bGo">Beli nomor</button>`);
+function bxConfirm(){
+  const items=[...bxSel.values()].filter(i=>!i.loading);if(!items.length)return;
+  const total=items.reduce((a,i)=>a+i.opts[i.i].price,0),e=$("#bxErr");e.textContent="";
+  if(prof&&Number(prof.balance)<total){e.textContent="Saldo kurang "+rp(total-prof.balance)+". Top up dulu.";return}
+  openModal(`<div class="mt">Konfirmasi pembelian</div><div class="card" style="margin:14px 0"><div class="mut">${fl(bxC.iso)} ${esc(cname(bxC))} · Server ${server}</div>${items.map(i=>`<div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px"><b>${esc(i.s.name)}</b><span style="font-family:var(--mono);font-weight:700">${rp(i.opts[i.i].price)}</span></div>`).join("")}<hr class="dash" style="margin:12px 0"><div style="display:flex;justify-content:space-between"><span>Total</span><b style="font-family:var(--mono);font-size:22px">${rp(total)}</b></div></div><div class="mut" style="margin-bottom:12px">Saldo dipotong sekarang. Jika OTP tidak masuk atau dibatalkan, saldo dikembalikan otomatis.</div><div class="err" id="bErr"></div><button class="btn g" id="bGo">Beli sekarang</button>`);
   $("#bGo").onclick=async()=>{
-    $("#bGo").disabled=true;$("#bGo").textContent="Memproses…";
-    try{await fn("buy",{server,country_id:country.id,service:s.key,option:o.key,country_name:cname(country),service_name:s.name,iso:country.iso});
-      closeModal();toast("Nomor didapat");loadProfile();loadOrders();loadHist()}
-    catch(x){$("#bErr").textContent=x.message;$("#bGo").disabled=false;$("#bGo").textContent="Beli nomor"}
+    const g=$("#bGo");g.disabled=true;g.textContent="Memproses…";
+    let okN=0;const fails=[];
+    for(const it of items){
+      try{
+        await fn("buy",{server,country_id:bxC.id,service:it.s.key,option:it.opts[it.i].key,country_name:cname(bxC),service_name:it.s.name,iso:bxC.iso});
+        okN++;bxSel.delete(it.s.key);
+      }catch(x){fails.push(it.s.name+": "+x.message)}
+    }
+    closeModal();bxDrawList();bxDrawSel();
+    toast(fails.length?(okN?okN+" berhasil. ":"")+fails[0]:(okN>1?okN+" nomor didapat":"Nomor didapat"));
+    loadProfile();loadOrders();loadCharts();
+    if(okN)setTimeout(()=>lenis.scrollTo("#homeOrdersTop",{offset:-12}),200);
   };
 }
+
+/* ---------- order terbaru + polling OTP ---------- */
 let pollT=null;
 async function loadOrders(){
-  const {data}=await sb.from("orders").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(10);
+  const box=$("#homeOrders");if(!box||!me)return;
+  const {data}=await sb.from("orders").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(12);
   const L={pending:"Menunggu OTP",done:"Selesai",cancel:"Dibatalkan",expired:"Kedaluwarsa",refund:"Refund"};
-  $("#activeOrders").innerHTML=(data||[]).map(o=>`<div class="card order" data-id="${o.id}">
+  const rows=(data||[]).filter((o,i)=>i<5||o.status==="pending");
+  box.innerHTML=rows.map(o=>`<div class="card order" data-id="${o.id}">
     <div class="mut">${fl(o.country)} ${o.service?esc(o.service)+" · ":""}${esc(o.country_name||o.country)} · Server ${o.server} · ${rp(o.price)}</div>
     <div class="num">${esc(o.number||"-")} <button class="chip" data-cp="${esc(o.number||"")}">Salin</button></div>
     ${o.status==="done"?`<div class="otp">${esc(o.otp)}</div><button class="chip" data-cp="${esc(o.otp)}">Salin OTP</button>`
-    :o.status==="pending"?`<div class="mut"><span class="spin"></span>Menunggu OTP… masukkan nomor di aplikasi lalu minta kode.</div><button class="btn ghost sm" style="margin-top:10px" data-cancel="${o.id}">Batalkan & refund</button>`
+    :o.status==="pending"?`<div class="mut"><span class="spin"></span>Menunggu OTP… masukkan nomor di aplikasi lalu minta kode.</div><button class="btn ghost sm" style="margin-top:10px" data-cancel="${o.id}">Batalkan &amp; refund</button>`
     :`<span class="badge ${o.status==="done"?"success":"failed"}">${L[o.status]||o.status}</span>`}
-  </div>`).join("")||`<div class="empty">Belum ada pesanan</div>`;
-  $$("[data-cp]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp);toast("Disalin")});
-  $$("[data-cancel]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await fn("cancel",{id:b.dataset.cancel});toast("Dibatalkan, saldo kembali");loadProfile();loadOrders();loadHist()}catch(x){toast(x.message);b.disabled=false}});
+  </div>`).join("")||`<div class="empty"><div class="ei">📭</div><b style="color:var(--tx)">Belum ada order</b><br>Pilih layanan di atas untuk membeli nomor pertamamu.</div>`;
   animateIn();
   clearInterval(pollT);
   const pend=(data||[]).filter(o=>o.status==="pending");
   if(pend.length)pollT=setInterval(async()=>{
     let changed=false;
     for(const o of pend){try{const s=await fn("order_status",{id:o.id});if(s.status!=="pending")changed=true}catch{}}
-    if(changed){clearInterval(pollT);loadProfile();loadOrders();loadHist()}
+    if(changed){clearInterval(pollT);loadProfile();loadOrders();loadCharts()}
   },4000);
+}
+async function orderActs(e){
+  const c=e.target.closest("[data-cp]");
+  if(c){navigator.clipboard?.writeText(c.dataset.cp);toast("Disalin");return}
+  const x=e.target.closest("[data-cancel]");
+  if(x){
+    x.disabled=true;
+    try{await fn("cancel",{id:x.dataset.cancel});toast("Dibatalkan, saldo kembali");loadProfile();loadOrders();loadCharts();if(!$("#p-riwayat").classList.contains("hidden"))loadRiwayat()}
+    catch(err){toast(err.message);x.disabled=false}
+  }
+}
+$("#homeOrders").onclick=orderActs;$("#rList").onclick=orderActs;
+
+/* ---------- grafik 30 hari ---------- */
+const niceMax=m=>{const p=10**Math.floor(Math.log10(m)),f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p};
+const rpK=n=>n>=1e6?"Rp"+(n/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+"jt":n>=1e3?"Rp"+(n/1e3).toLocaleString("id-ID",{maximumFractionDigits:1})+"rb":"Rp"+n;
+function lineChart(el,days,series,money){
+  const W=640,H=230,L=money?58:34,R=14,T=14,B=30,n=days.length;
+  const mx=Math.max(1,...series.flatMap(x=>x.v));
+  const max=(!money&&mx<=4)?mx:niceMax(money?Math.max(mx,1000):mx),ticks=(!money&&mx<=4)?max:4;
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-v/max);
+  let g="";
+  for(let k=0;k<=ticks;k++){const v=max*k/ticks,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e1deb8" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end">${money?rpK(v):v}</text>`}
+  for(let i=0;i<n;i+=6)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${days[i].toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</text>`;
+  series.forEach(s=>{
+    const pts=s.v.map((v,i)=>X(i)+","+Y(v)).join(" ");
+    if(s.area)g+=`<polygon points="${X(0)},${Y(0)} ${pts} ${X(n-1)},${Y(0)}" fill="${s.c}" opacity=".12"/>`;
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.v.forEach((v,i)=>{if(v>0)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#fff" stroke="${s.c}" stroke-width="2.5"/>`});
+  });
+  el.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+async function loadCharts(){
+  if(!me||!$("#chOrders"))return;
+  const since=new Date();since.setHours(0,0,0,0);since.setDate(since.getDate()-29);
+  const {data}=await sb.from("orders").select("created_at,status,price").eq("user_id",me.id).gte("created_at",since.toISOString()).limit(1000);
+  const days=Array.from({length:30},(_,i)=>{const d=new Date(since);d.setDate(d.getDate()+i);return d});
+  const key=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),idx={};
+  days.forEach((d,i)=>idx[key(d)]=i);
+  const tot=Array(30).fill(0),ok=Array(30).fill(0),sp=Array(30).fill(0);
+  (data||[]).forEach(o=>{const i=idx[key(new Date(o.created_at))];if(i===undefined)return;tot[i]++;if(o.status==="done"){ok[i]++;sp[i]+=Number(o.price)||0}});
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  $("#chTotN").textContent=sum(tot);$("#chOkN").textContent=sum(ok);$("#chSpN").textContent=rp(sum(sp));
+  lineChart($("#chOrders"),days,[{v:tot,c:"#14130e"},{v:ok,c:"#22c55e"}],false);
+  lineChart($("#chSpend"),days,[{v:sp,c:"#15803d",area:true}],true);
 }
 
 /* ================= TOP UP TERAKHIR ================= */
@@ -978,15 +1067,23 @@ async function loadRiwayat(){
   rOrders=o.data||[];rTx=t.data||[];drawRiwayat();
 }
 const fdt=d=>new Date(d).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+let rFil="all";
+const OST=o=>o.status==="done"?"done":o.status==="pending"?"pending":"fail";
+$("#rFil").onclick=e=>{const b=e.target.closest("[data-f]");if(b){rFil=b.dataset.f;drawRiwayat()}};
 function drawRiwayat(){
   if(!rOrders)return;
   const q=$("#rq").value.trim().toLowerCase();
   const OL={pending:"Menunggu OTP",done:"Selesai",cancel:"Dibatalkan",expired:"Kedaluwarsa",refund:"Refund"};
+  const isO=rTab==="o";
+  $("#rStats").classList.toggle("hidden",!isO);$("#rFil").classList.toggle("hidden",!isO);
   let html="";
-  if(rTab==="o"){
-    const r=rOrders.filter(o=>!q||[o.service,o.country_name,o.number,o.status,o.otp].join(" ").toLowerCase().includes(q));
-    html=r.map(o=>`<div class="item"><div style="min-width:0"><div class="t">${esc(o.service||"Nomor")} · ${esc(o.country_name||o.country)}</div><div class="d">${esc(o.number||"-")} · Server ${o.server}</div><div class="d">${fdt(o.created_at)}</div>${o.otp?`<div class="d">OTP: <b style="color:var(--gd);font-family:var(--mono)">${esc(o.otp)}</b></div>`:""}<span class="badge ${o.status==="done"?"success":o.status==="pending"?"pending":"failed"}">${OL[o.status]||o.status}</span></div><div class="amt minus">-${rp(o.price)}</div></div>`).join("");
-    if(!html)html=`<div class="empty"><div class="ei">📭</div><b style="color:var(--tx)">Pesanan tidak ditemukan</b><br>Belum ada data yang sesuai dengan pencarian.</div>`;
+  if(isO){
+    const done=rOrders.filter(o=>o.status==="done");
+    $("#rStats").innerHTML=`<div class="card"><span class="mono">Total order</span><div class="n">${rOrders.length}</div></div><div class="card"><span class="mono">Berhasil</span><div class="n">${done.length}</div></div><div class="card"><span class="mono">Pengeluaran</span><div class="n">${rp(done.reduce((a,o)=>a+(Number(o.price)||0),0))}</div></div>`;
+    $("#rFil").innerHTML=[["all","Semua"],["done","Berhasil"],["pending","Menunggu"],["fail","Batal/Gagal"]].map(([k,t])=>`<button class="chip ${k===rFil?"on":""}" data-f="${k}">${t}</button>`).join("");
+    const r=rOrders.filter(o=>(rFil==="all"||OST(o)===rFil)&&(!q||[o.service,o.country_name,o.number,o.status,o.otp].join(" ").toLowerCase().includes(q)));
+    html=r.map(o=>`<div class="item"><div style="min-width:0;flex:1"><div class="t">${fl(o.country)} ${esc(o.service||"Nomor")} · ${esc(o.country_name||o.country)}</div><div class="d">${esc(o.number||"-")} · Server ${o.server}</div><div class="d">${fdt(o.created_at)}</div>${o.otp?`<div class="d">OTP: <b style="color:var(--gd);font-family:var(--mono)">${esc(o.otp)}</b></div>`:""}<span class="badge ${o.status==="done"?"success":o.status==="pending"?"pending":"failed"}">${OL[o.status]||o.status}</span><div class="oacts">${o.number?`<button class="chip" data-cp="${esc(o.number)}">Salin nomor</button>`:""}${o.otp?`<button class="chip" data-cp="${esc(o.otp)}">Salin OTP</button>`:""}${o.status==="pending"?`<button class="chip" data-cancel="${o.id}">Batalkan</button>`:""}</div></div><div class="amt minus">-${rp(o.price)}</div></div>`).join("");
+    if(!html)html=`<div class="empty"><div class="ei">📭</div><b style="color:var(--tx)">Pesanan tidak ditemukan</b><br>Belum ada data yang sesuai.</div>`;
   }else{
     const r=rTx.filter(t=>!q||[TXL[t.type],t.type,t.method,t.status,t.meta&&t.meta.service,t.meta&&t.meta.country,t.meta&&t.meta.note].join(" ").toLowerCase().includes(q));
     html=r.map(t=>`<div class="item"><div style="min-width:0"><div class="t">${esc(TXL[t.type]||t.type)}${t.meta&&t.meta.service?" · "+esc(t.meta.service):""}${t.meta&&t.meta.country?" · "+esc(t.meta.country):""}</div><div class="d">${fdt(t.created_at)}${t.method?" · "+esc(t.method.toUpperCase()):""}${t.meta&&t.meta.note?" · "+esc(t.meta.note):""}</div><span class="badge ${t.status}">${t.status}</span></div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join("");
@@ -1115,7 +1212,7 @@ $("#mPass").onclick=()=>{
     const {error}=await sb.auth.updateUser({password:n});if(error)return $("#pe").textContent=error.message;
     closeModal();toast("Sandi diganti")};
 };
-async function logout(){await sb.auth.signOut();me=prof=null;country=null;belaInit=false;cl={1:null,2:null,3:null};clearInterval(pollT);clearInterval(depTimer);$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");$("#aPass").value=""}
+async function logout(){await sb.auth.signOut();me=prof=null;bxReset();clearInterval(pollT);clearInterval(depTimer);$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");$("#aPass").value=""}
 $("#mOut").onclick=logout;
 $("#sbOut").onclick=logout;
 $("#mSwitch").onclick=logout;
