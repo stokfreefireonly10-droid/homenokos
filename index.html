@@ -307,9 +307,18 @@ select.inp{appearance:auto}
 .bxrow .n{flex:1;font-weight:700;font-size:14px;min-width:0;word-break:break-word}
 .bxrow .pr{font-family:var(--mono);font-weight:700;font-size:13px;white-space:nowrap}
 .bxrow.on{background:var(--soft)}.bxrow.off{opacity:.45;cursor:not-allowed}
-.bxsel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bxsel{display:flex;flex-direction:column;gap:10px;margin:12px 0}
 .bxchip{display:flex;align-items:center;gap:8px;background:var(--soft);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
-.bxchip select{font-size:12px;border:1.5px solid var(--ink);border-radius:6px;padding:2px 4px;background:#fff;max-width:150px}
+.bxchip.multi{display:block;padding:10px}
+.bxchip .bxh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bxchip .bxh span{min-width:0;word-break:break-word}
+.bxopts{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 3px 4px 2px}
+.bxopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:9px;padding:9px 10px;font-weight:700;font-size:13px}
+.bxopt .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);flex:none;background:#fff}
+.bxopt .ol{flex:1;min-width:0;word-break:break-word}
+.bxopt .op{font-family:var(--mono);white-space:nowrap}
+.bxopt.on{background:var(--gl);box-shadow:2px 2px 0 var(--ink)}
+.bxopt.on .rd{background:var(--g);box-shadow:inset 0 0 0 3px #fff}
 .bxchip button{font-weight:700;font-size:18px;line-height:1;padding:0 2px}
 .bxtot{display:flex;justify-content:space-between;align-items:center;background:#b9d7ff;border:2px solid var(--ink);border-radius:10px;padding:14px;margin:12px 0 8px;font-size:13px}
 .bxtot b{font-family:var(--mono);font-size:22px}
@@ -985,12 +994,10 @@ function initBuy(){
     if(cb.checked)bxAdd(s,cb);else{bxSel.delete(s.key);bxRow(s.key);bxDrawSel()}
   };
   $("#bxSelBox").onclick=e=>{
+    const o=e.target.closest("[data-opt]");
+    if(o){const it=bxSel.get(o.dataset.k);if(it){const sc=o.closest(".bxopts"),top=sc?sc.scrollTop:0;it.i=+o.dataset.opt;bxDrawSel();const n=$("#bxSelBox").querySelector(`.bxopts[data-k="${CSS.escape(o.dataset.k)}"]`);if(n)n.scrollTop=top}return}
     const r=e.target.closest("[data-rm]");if(!r)return;
     bxSel.delete(r.dataset.rm);bxRow(r.dataset.rm);bxDrawSel();
-  };
-  $("#bxSelBox").onchange=e=>{
-    const sl=e.target.closest("select[data-k]");if(!sl)return;
-    const it=bxSel.get(sl.dataset.k);if(it){it.i=+sl.value;bxDrawSel()}
   };
   $("#bxBuy").onclick=bxConfirm;
   bxDrawSel();bxServer(server);
@@ -1058,7 +1065,9 @@ function bxDrawSel(){
   const items=[...bxSel.values()],n=items.length,busy=items.some(i=>i.loading);
   $("#bxSelBox").innerHTML=items.map(it=>it.loading
     ?`<span class="bxchip">${esc(it.s.name)} <span class="spin" style="margin:0"></span></span>`
-    :`<span class="bxchip">${esc(it.s.name)} ${it.opts.length>1?`<select data-k="${esc(it.s.key)}">${it.opts.map((o,j)=>`<option value="${j}" ${j===it.i?"selected":""}>${esc(o.label||"Harga")} · ${rp(o.price)}</option>`).join("")}</select>`:rp(it.opts[it.i].price)}<button data-rm="${esc(it.s.key)}" aria-label="Hapus">×</button></span>`).join("");
+    :it.opts.length>1
+      ?`<div class="bxchip multi"><div class="bxh"><span>${esc(it.s.name)} · pilih nomor (${it.opts.length})</span><button data-rm="${esc(it.s.key)}" aria-label="Hapus">×</button></div><div class="bxopts" data-k="${esc(it.s.key)}">${it.opts.map((o,j)=>`<button type="button" class="bxopt ${j===it.i?"on":""}" data-k="${esc(it.s.key)}" data-opt="${j}"><span class="rd"></span><span class="ol">${esc(o.label||"Harga")}</span><span class="op">${rp(o.price)}</span></button>`).join("")}</div></div>`
+      :`<span class="bxchip">${esc(it.s.name)} ${rp(it.opts[it.i].price)}<button data-rm="${esc(it.s.key)}" aria-label="Hapus">×</button></span>`).join("");
   const total=items.reduce((a,i)=>a+(i.loading?0:i.opts[i.i].price),0);
   $("#bxCnt").textContent=n+" layanan"+(n&&bxC?" · "+cname(bxC):"");$("#bxTot").textContent=rp(total);
   const b=$("#bxBuy");b.disabled=!n||busy;b.textContent=n?`Beli Nomor OTP × ${n}`:"Pilih layanan dulu";
