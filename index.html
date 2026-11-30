@@ -1339,7 +1339,7 @@ async function loadReferral(){
   $("#refInfo").textContent=r.enabled?`Ajak teman daftar pakai kodemu. Saat teman melakukan deposit pertama minimal ${rp(r.min_deposit||0)}, kamu dapat bonus ${rp(r.bonus_referrer||0)}${r.bonus_new>0?` dan temanmu dapat ${rp(r.bonus_new)}`:""}.`:"Program referral sedang tidak aktif.";
   const {data,error}=await sb.rpc("my_referral");
   if(error||!data){toast(error?error.message:"Gagal memuat");return}
-  refLinkTxt=location.origin+location.pathname+"?ref="+data.code;
+  refLinkTxt=((cfg.site&&/^https?:\/\//i.test(cfg.site.url||""))?cfg.site.url.replace(/\/+$/,""):"https://www.homenokos.my.id")+"/?ref="+encodeURIComponent(data.code);
   $("#refCode").textContent=data.code;$("#refLink").textContent=refLinkTxt;
   $("#refN").textContent=Number(data.count).toLocaleString("id-ID");$("#refE").textContent=rp(data.earned);
   $("#refRows").innerHTML=(data.rows&&data.rows.length)?data.rows.map(x=>`<div class="item"><div><div class="t">${esc(x.display_name)}</div><div class="d">Daftar ${fdt(x.created_at)}</div></div><span class="badge ${x.rewarded?"success":"pending"}">${x.rewarded?"Bonus cair":"Belum deposit"}</span></div>`).join(""):`<div class="empty"><div class="ei">🎁</div><b style="color:var(--tx)">Belum ada teman</b><br>Bagikan link undanganmu.</div>`;
