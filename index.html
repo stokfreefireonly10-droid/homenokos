@@ -27,7 +27,7 @@ body{margin:0;font-family:var(--head);color:var(--tx);min-height:100vh;backgroun
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 input,select{font:inherit;color:var(--tx)}
 a{color:inherit}
-.wrap{max-width:520px;margin:0 auto;padding:18px 16px 120px}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
 .hidden{display:none!important}
 .mono{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--mut)}
 .lbl{margin:20px 0 8px}
@@ -173,9 +173,9 @@ a{color:inherit}
 .crow .f{font-size:24px}.crow .nm{flex:1;font-weight:700;font-size:14px}.crow .pr{font-weight:700;font-size:14px;font-family:var(--mono)}
 .crow .st{font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}.crow.off{opacity:.45;box-shadow:none}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--mono);font-size:8.5px;letter-spacing:.02em;line-height:1.1;text-transform:uppercase;color:var(--mut);font-weight:700}
+nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--ink);background:var(--y)}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-90px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:99;font-size:14px;font-weight:700;transition:transform .3s;max-width:90%;box-shadow:4px 4px 0 var(--g)}
 #toast.show{transform:translateX(-50%) translateY(0)}
