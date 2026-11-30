@@ -9,7 +9,7 @@
 <meta name="description" content="HomeNokos: beli nokos dan nomor virtual OTP WhatsApp, Telegram, Shopee, dan banyak aplikasi lain. Deposit QRIS, OTP masuk otomatis, saldo refund jika gagal.">
 <meta name="keywords" content="nokos, nomor virtual, nomor virtual whatsapp, jasa otp, beli nomor otp, nokos whatsapp, HomeNokos">
 <meta property="og:title" content="HomeNokos - Nomor Virtual WhatsApp & OTP"><meta property="og:description" content="Beli nokos dan nomor virtual OTP instan dan terpercaya."><meta property="og:image" content="https://homenokosv.vercel.app/icon.png"><meta property="og:type" content="website">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1081,8 +1081,8 @@ function bxReset(){bxInit=false;bxCl={1:null,2:null,3:null};bxC=null;bxSv=[];bxS
 
 function initBuy(){
   if(bxInit)return;bxInit=true;
-  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("");
-  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b)bxServer(+b.dataset.s)};
+  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("")+'<button class="bxs" data-s="email"><b>Email</b><span class="d">Email siap pakai</span><span class="bxst on">READY</span></button>';
+  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b){b.dataset.s==="email"?emOpen():bxServer(+b.dataset.s)}};
   $("#bxCq").oninput=bxDrawCountries;
   $("#csBtn").onclick=e=>{e.stopPropagation();csToggle()};
   $("#csList").onclick=e=>{
@@ -1107,7 +1107,7 @@ function initBuy(){
   $("#bxBuy").onclick=bxConfirm;
   bxDrawSel();bxServer(server);
 }
-function bxServer(n){
+function bxServer(n){if(window.emClose)emClose();
   server=n;$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
   bxC=null;bxSv=[];bxSel.clear();bxDrawSel();$("#bxErr").textContent="";
   csLabel(null,"Memuat…");$("#csList").innerHTML="";csToggle(false);
@@ -1339,7 +1339,7 @@ async function loadReferral(){
   $("#refInfo").textContent=r.enabled?`Ajak teman daftar pakai kodemu. Saat teman melakukan deposit pertama minimal ${rp(r.min_deposit||0)}, kamu dapat bonus ${rp(r.bonus_referrer||0)}${r.bonus_new>0?` dan temanmu dapat ${rp(r.bonus_new)}`:""}.`:"Program referral sedang tidak aktif.";
   const {data,error}=await sb.rpc("my_referral");
   if(error||!data){toast(error?error.message:"Gagal memuat");return}
-  refLinkTxt=((cfg.site&&/^https?:\/\//i.test(cfg.site.url||""))?cfg.site.url.replace(/\/+$/,""):"https://www.homenokos.my.id")+"/?ref="+encodeURIComponent(data.code);
+  refLinkTxt=location.origin+location.pathname+"?ref="+data.code;
   $("#refCode").textContent=data.code;$("#refLink").textContent=refLinkTxt;
   $("#refN").textContent=Number(data.count).toLocaleString("id-ID");$("#refE").textContent=rp(data.earned);
   $("#refRows").innerHTML=(data.rows&&data.rows.length)?data.rows.map(x=>`<div class="item"><div><div class="t">${esc(x.display_name)}</div><div class="d">Daftar ${fdt(x.created_at)}</div></div><span class="badge ${x.rewarded?"success":"pending"}">${x.rewarded?"Bonus cair":"Belum deposit"}</span></div>`).join(""):`<div class="empty"><div class="ei">🎁</div><b style="color:var(--tx)">Belum ada teman</b><br>Bagikan link undanganmu.</div>`;
@@ -1758,5 +1758,110 @@ async function boot(){
 {const q=new URLSearchParams(location.search).get("ref");if(q){$("#aRef").value=q.toUpperCase();setMode(true)}}
 boot();
 </script>
+<script>
+/* ===== HomeNokos extra: Premium, Email, Promosi, Ambil Nokos ===== */
+const FN2_URL=SB_URL+"/functions/v1/homenokos-extra";
+async function fn2(action,data={}){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(FN2_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY)},body:JSON.stringify({action,...data})});
+  const j=await r.json().catch(()=>({error:"Respons tidak valid"}));
+  if(!r.ok||j.error)throw new Error(j.error||"Gagal");return j;
+}
+(()=>{
+const css=document.createElement("style");css.textContent=`.emh{display:none!important}.xg{display:flex;flex-direction:column;gap:12px}.xchip{display:flex;flex-wrap:wrap;gap:8px}
+.xchip button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}.xchip button.on{background:var(--y)}
+.xb{font-family:var(--mono);font-size:10px;font-weight:700;border:1.5px solid var(--ink);border-radius:6px;padding:2px 7px;background:#eee}.xb.ok{background:var(--gl);color:var(--gd)}.xb.no{background:var(--badl);color:var(--bad)}
+.xcr{background:#f7f7f2;border:2px dashed var(--ink);border-radius:10px;padding:10px;font-family:var(--mono);font-size:13px;word-break:break-all;margin-top:8px}
+.xrule li{margin:6px 0;font-size:14px}.xrule{padding-left:18px;margin:8px 0}`;document.head.appendChild(css);
+const IC={p:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',m:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',g:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3z"/>'};
+const mkb=(g,t,k,c)=>{const b=document.createElement("button");b.dataset.go=g;if(c)b.className=c;b.innerHTML=`<svg viewBox="0 0 24 24">${IC[k]}</svg>${t}`;return b};
+const nv=$("nav>div");nv.insertBefore(mkb("premium","Premium","p"),nv.children[3]);
+const dw=$('#drawer [data-go="peringkat"]'),sd=$('#side [data-go="peringkat"]');
+[["premium","Premium","p"],["promosi","Promosi","m"],["ambil","Ambil Nokos","g"]].forEach(a=>{dw.before(mkb(a[0],a[1],a[2],"dwi"));sd.before(mkb(a[0],a[1],a[2],"sb"))});
+const host=$("#p-akun").parentNode;
+host.insertAdjacentHTML("beforeend",`
+<section id="p-premium" class="hidden"><span class="tag">App Premium</span><h2 class="h pt" style="margin-top:10px">Premium</h2>
+<p class="pgs">Beli akun app premium (Spotify, streaming, dll). Saldo dipotong otomatis, data akun muncul setelah order sukses.</p>
+<div class="rtools"><div class="seg"><button id="pmT1" class="on">Produk</button><button id="pmT2">Pesanan</button><button id="pmT3">Peringkat</button></div></div>
+<div class="xg" id="pmBody"></div></section>
+<section id="p-promosi" class="hidden"><span class="tag">Hadiah</span><h2 class="h pt" style="margin-top:10px">Promosi</h2>
+<p class="pgs">Promosikan HomeNokos di sosial media, dapatkan saldo atau nokos gratis.</p>
+<div class="card"><div class="step"><span class="stn">01</span><b>Pilih platform</b></div><div class="xchip" id="prPl" style="margin-top:12px"></div>
+<hr class="dash"><div class="step"><span class="stn">02</span><b>Pilih hadiah</b></div>
+<div class="xchip" id="prKind" style="margin-top:12px"><button data-k="saldo" class="on">Saldo HomeNokos</button><button data-k="nokos">Nokos</button></div>
+<div class="xg" id="prTier" style="margin-top:12px"></div><div class="mut" id="prNote" style="margin-top:8px"></div>
+<hr class="dash"><div class="step"><span class="stn">03</span><b>Klaim hadiah</b></div>
+<div class="mono lbl" style="margin-top:12px">Masukkan link video</div><input class="inp" id="prLink" placeholder="https://..."><div class="mono lbl">Screenshot bukti</div><input class="inp" id="prFile" type="file" accept="image/*">
+<div class="err" id="prErr"></div><button class="btn g" id="prGo">Kirim klaim, tunggu admin</button></div>
+<div class="card" style="margin-top:16px"><b>Syarat video (wajib dibaca)</b><ul class="xrule"><li>Dilarang pelecehan, SARA, judi, pornografi, atau konten yang tidak sesuai.</li><li>Dilarang menipu atau menyebarkan informasi palsu tentang HomeNokos.</li><li>Promosi boleh memakai <b>animasi</b> atau <b>cerita</b>.</li><li><b>Wajib:</b> rekam layar 5 menit yang menjelaskan semua fitur HomeNokos.</li><li>Link video harus publik dan satu link hanya bisa diklaim sekali.</li></ul></div>
+<h2 class="h sec">Klaim saya</h2><div class="hist" id="prList"></div></section>
+<section id="p-ambil" class="hidden"><span class="tag">Hadiah</span><h2 class="h pt" style="margin-top:10px">Ambil Nokos</h2>
+<p class="pgs">Nokos hadiah promosi yang sudah disetujui admin muncul di sini.</p><div class="hist" id="amList"></div></section>`);
+PAGES.push("premium","promosi","ambil");
+const _go=go;go=function(p){_go(p);if(p==="premium")pmTab(pmT);if(p==="promosi")prLoad();if(p==="ambil")amLoad()};
+const view=n=>Number(n).toLocaleString("id-ID"),cp=t=>`<button class="btn ghost sm" style="width:auto;margin-top:8px" onclick="navigator.clipboard.writeText('${esc(t)}');toast('Disalin')">Salin</button>`;
+/* ---- premium ---- */
+let pmT=1;
+window.pmTab=async t=>{pmT=t;[1,2,3].forEach(i=>$("#pmT"+i).classList.toggle("on",i===t));const b=$("#pmBody");b.innerHTML=skRows(4);
+ try{
+  if(t===1){const r=(await fn2("premium_products")).rows;b.innerHTML=r.length?r.map(p=>`<div class="item"><div style="flex:1;min-width:0"><b>${esc(p.product_name)}</b><div class="mut" style="font-size:12px">${esc((p.description||"").slice(0,110))}</div><span class="xb ${p.stock>0?"ok":"no"}">${p.stock>0?"Stok "+p.stock:"Habis"}</span></div><div style="text-align:right"><b>${rp(p.price)}</b><button class="btn g sm" style="margin-top:8px" data-pb="${esc(p.product_id)}" data-n="${esc(p.product_name)}" data-p="${p.price}" ${p.stock>0?"":"disabled"}>Beli</button></div></div>`).join(""):'<div class="empty">Belum ada produk</div>'}
+  if(t===2){const r=(await fn2("premium_history")).rows;b.innerHTML=r.length?r.map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.product_name)}</b><span class="xb ${o.status==="SUCCESS"?"ok":o.status==="PROCESS"?"":"no"}">${esc(o.status)}</span></div><div class="mut">${rp(o.price)} · ${new Date(o.created_at).toLocaleString("id-ID")}</div>${o.status==="SUCCESS"?`<div class="xcr">${o.username?"Username: "+esc(o.username)+"<br>":""}${o.password?"Password: "+esc(o.password)+"<br>":""}${o.serial_key?"Serial: "+esc(o.serial_key)+"<br>":""}${o.expired?"Expired: "+esc(o.expired):""}</div>`:o.status==="PROCESS"?'<div class="mut" style="margin-top:8px">Sedang diproses supplier…</div>'+`<button class="btn ghost sm" style="width:auto;margin-top:8px" data-pc="${o.id}">Cek status</button>`:""}</div>`).join(""):'<div class="empty">Belum ada pesanan premium</div>'}
+  if(t===3){const {data,error}=await sb.rpc("premium_rank");if(error)throw error;b.innerHTML=data.length?data.map((r,i)=>`<div class="item"><b>#${i+1} ${esc(r.name)}</b><span>${r.total} pesanan</span></div>`).join(""):'<div class="empty">Belum ada peringkat</div>'}
+ }catch(e){b.innerHTML=`<div class="empty">${esc(e.message)}</div>`}};
+["pmT1","pmT2","pmT3"].forEach((id,i)=>$("#"+id).onclick=()=>pmTab(i+1));
+$("#pmBody").onclick=async e=>{
+ const c=e.target.closest("[data-pc]");if(c){try{await fn2("premium_order",{id:+c.dataset.pc});pmTab(2);loadProfile()}catch(x){toast(x.message)}return}
+ const b=e.target.closest("[data-pb]");if(!b)return;
+ if(!confirm("Beli "+b.dataset.n+" seharga "+rp(b.dataset.p)+"?"))return;b.disabled=true;
+ try{const {order}=await fn2("premium_buy",{product_id:b.dataset.pb});toast("Order dibuat");loadProfile();pmTab(2);pmPoll(order.id)}catch(x){toast(x.message);b.disabled=false}};
+function pmPoll(id,n=0){if(n>30)return;setTimeout(async()=>{try{const {order}=await fn2("premium_order",{id});if(order.status==="PROCESS")return pmPoll(id,n+1);loadProfile();if(pmT===2&&!$("#p-premium").classList.contains("hidden"))pmTab(2)}catch{}},4000)}
+/* ---- email (digabung di pilihan server) ---- */
+$("#bxSrv").after(Object.assign(document.createElement("div"),{id:"emBox",className:"hidden"}));
+window.emOpen=()=>{[...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="emBox")c.classList.add("emh")});$("#emBox").classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="email"));emLoad()};
+window.emClose=()=>{const e=$("#emBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
+async function emLoad(){const b=$("#emBox");b.innerHTML='<hr class="dash"><div class="step"><span class="stn">02</span><b>Pilih email</b></div>'+skRows(2);
+ const [l,m]=await Promise.all([sb.rpc("email_list"),sb.rpc("email_mine")]);
+ const r=l.data||[],mine=m.data||[];
+ b.innerHTML='<hr class="dash"><div class="step"><span class="stn">02</span><b>Pilih email</b></div><div class="xg" style="margin-top:12px">'+(r.length?r.map(p=>`<div class="item"><div style="flex:1"><b>${esc(p.name)}</b><br><span class="xb ${p.stock>0?"ok":"no"}">${p.stock>0?"Stok "+p.stock:"Habis"}</span></div><div style="text-align:right"><b>${rp(p.price)}</b><button class="btn g sm" style="margin-top:8px" data-eb="${p.id}" data-n="${esc(p.name)}" data-p="${p.price}" ${p.stock>0?"":"disabled"}>Beli</button></div></div>`).join(""):'<div class="empty">Belum ada email dijual</div>')+'</div><div id="emRes"></div>'+(mine.length?'<hr class="dash"><b>Email saya</b><div class="xg" style="margin-top:10px">'+mine.map(x=>`<div class="xcr">${esc(x.name)}<br>${esc(x.email)}<br>${esc(x.password)}</div>`).join("")+"</div>":"");
+ b.onclick=async e=>{const t=e.target.closest("[data-eb]");if(!t||!confirm("Beli "+t.dataset.n+" seharga "+rp(t.dataset.p)+"?"))return;t.disabled=true;
+  const {data,error}=await sb.rpc("email_buy",{p_pid:+t.dataset.eb});if(error){toast(error.message);t.disabled=false;return}
+  toast("Berhasil");loadProfile();await emLoad();$("#emRes").innerHTML=`<div class="card" style="margin-top:12px"><b>Email berhasil dibeli</b><div class="xcr">Email: ${esc(data.email)}<br>Password: ${esc(data.password)}</div></div>`}}
+const sv=$("#bxSrv");
+/* ---- promosi ---- */
+const PL=["TikTok","Instagram","YouTube","Twitter/X","WhatsApp","Telegram","Facebook","Lainnya"];let pl=null,pk="saldo",tiers=[],tid=null;
+$("#prPl").innerHTML=PL.map(p=>`<button data-p="${p}">${p}</button>`).join("");
+$("#prPl").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;pl=b.dataset.p;$$("#prPl button").forEach(x=>x.classList.toggle("on",x===b))};
+$("#prKind").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;pk=b.dataset.k;tid=null;$$("#prKind button").forEach(x=>x.classList.toggle("on",x===b));prTiers()};
+function prTiers(){const l=tiers.filter(t=>t.kind===pk);if(!tid&&l[0])tid=l[0].id;
+ $("#prTier").innerHTML=l.map(t=>`<label class="item" style="cursor:pointer"><span><input type="radio" name="tr" value="${t.id}" ${t.id===tid?"checked":""}> <b>${pk==="saldo"?"Saldo "+rp(t.amount):"1 Nokos"}</b></span><span class="mut">${view(t.views)} penonton</span></label>`).join("")||'<div class="empty">Belum ada hadiah</div>';
+ $("#prNote").textContent=pk==="saldo"?"Saldo dicairkan bertahap: tiap 1.000 penonton cair Rp1.000. Tunggu 10.000 penonton untuk hadiah terbesar. Angka mengikuti pengaturan admin.":"Syarat wajib "+view((l[0]||{views:1000}).views)+" penonton per nokos (ditentukan admin). Nokos diambil di menu Ambil Nokos."}
+$("#prTier").onchange=e=>{tid=+e.target.value};
+async function prLoad(){
+ if(!tiers.length){const {data}=await sb.from("promo_tiers").select("*").eq("active",true).order("views");tiers=data||[]}prTiers();
+ const {data}=await sb.from("promo_claims").select("*").order("id",{ascending:false}).limit(30);
+ const L={pending:["Menunggu admin",""],paid:["Cair","ok"],approved:["Disetujui","ok"],rejected:["Ditolak","no"]};
+ $("#prList").innerHTML=(data||[]).map(c=>`<div class="item"><div style="min-width:0"><b>${esc(c.platform)} · ${c.kind==="saldo"?"Saldo":"Nokos"}</b><div class="mut" style="font-size:12px;word-break:break-all">${esc(c.link)}</div>${c.note?`<div class="mut" style="font-size:12px">Catatan: ${esc(c.note)}</div>`:""}</div><span class="xb ${L[c.status][1]}">${L[c.status][0]}${c.status==="paid"?" "+rp(c.reward):""}</span></div>`).join("")||'<div class="empty">Belum ada klaim</div>'}
+$("#prGo").onclick=async()=>{const er=$("#prErr");er.textContent="";const f=$("#prFile").files[0],link=$("#prLink").value.trim();
+ if(!pl)return er.textContent="Pilih platform dulu";if(!tid)return er.textContent="Pilih hadiah dulu";if(!/^https?:\/\//i.test(link))return er.textContent="Masukkan link video yang valid";if(!f)return er.textContent="Screenshot bukti wajib";
+ if(f.size>5e6)return er.textContent="Screenshot maksimal 5 MB";
+ if(!confirm("Pastikan video sudah memenuhi syarat dan ada rekam layar 5 menit. Kirim klaim?"))return;
+ $("#prGo").disabled=true;
+ try{const path=me.id+"/"+Date.now()+"."+(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const up=await sb.storage.from("promo-proof").upload(path,f);if(up.error)throw up.error;
+  const url=sb.storage.from("promo-proof").getPublicUrl(path).data.publicUrl;
+  const {error}=await sb.rpc("promo_submit",{p_platform:pl,p_kind:pk,p_tier:tid,p_link:link,p_proof:url});if(error)throw error;
+  toast("Klaim terkirim, tunggu admin");$("#prLink").value="";$("#prFile").value="";prLoad()}
+ catch(x){er.textContent=x.message}$("#prGo").disabled=false};
+/* ---- ambil nokos ---- */
+async function amLoad(){const {data}=await sb.from("nokos_vouchers").select("*").order("id",{ascending:false}).limit(30);
+ $("#amList").innerHTML=(data||[]).map(v=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>Nokos hadiah #${v.id}</b><span class="xb ${v.status==="done"?"ok":""}">${{available:"Siap diambil",requested:"Menunggu admin",done:"Selesai"}[v.status]}</span></div>
+ ${v.status==="available"?`<button class="btn g sm" style="margin-top:10px" data-am="${v.id}">Ambil nokos</button><div class="hidden" id="amx${v.id}"><div class="mut" style="margin-top:10px"><b>Ambil nokos</b> — syarat wajib ${view(v.views)} penonton/nokos (diambil dari admin).</div><input class="inp" id="amap${v.id}" placeholder="Aplikasi, mis. WhatsApp" style="margin-top:8px"><button class="btn sm" style="margin-top:8px" data-ac="${v.id}">Konfirmasi ambil</button></div>`:""}
+ ${v.status==="requested"?`<div class="mut" style="margin-top:8px">Aplikasi: ${esc(v.app)} · admin sedang menyiapkan nomor</div>`:""}${v.status==="done"?`<div class="xcr">${esc(v.result)}</div>`:""}</div>`).join("")||'<div class="empty">Belum ada nokos hadiah. Ikut Promosi dulu.</div>'}
+$("#amList").onclick=async e=>{const a=e.target.closest("[data-am]");if(a){$("#amx"+a.dataset.am).classList.toggle("hidden");return}
+ const c=e.target.closest("[data-ac]");if(!c)return;const app=$("#amap"+c.dataset.ac).value.trim();if(!app)return toast("Isi aplikasinya");
+ const {error}=await sb.rpc("nokos_request",{p_id:+c.dataset.ac,p_app:app});toast(error?error.message:"Permintaan dikirim ke admin");amLoad()};
+})();
+</script>
+
 </body>
 </html>

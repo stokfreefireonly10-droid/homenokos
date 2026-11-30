@@ -549,5 +549,51 @@ $("#dfSave").onclick=async()=>{
 
 enter();
 </script>
+<script>
+/* ===== Admin extra: Promosi, Nokos hadiah, Email, Premium ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="promo">Promosi</button><button data-tab="extra">Premium &amp; Email</button>');
+$("#t-set").after(Object.assign(document.createElement("section"),{id:"t-promo",className:"hidden",innerHTML:`
+<div class="card"><b>Klaim promosi</b><div class="row" style="margin:10px 0"><button class="btn ghost sm" data-ps="pending">Menunggu</button><button class="btn ghost sm" data-ps="paid">Cair</button><button class="btn ghost sm" data-ps="approved">Disetujui</button><button class="btn ghost sm" data-ps="rejected">Ditolak</button></div><div id="pcList"></div></div>
+<div class="card" style="margin-top:14px"><b>Permintaan ambil nokos</b><div id="pnList" style="margin-top:10px"></div></div>
+<div class="card" style="margin-top:14px"><b>Hadiah &amp; syarat penonton</b><div class="mut">Saldo: jumlah cair per target penonton. Nokos: syarat penonton per nokos.</div><div id="ptList" style="margin-top:10px"></div>
+<div class="row"><button class="btn ghost sm" id="ptAdd">+ Tambah hadiah</button><button class="btn g sm" id="ptSave">Simpan hadiah</button></div></div>`}));
+$("#t-promo").after(Object.assign(document.createElement("section"),{id:"t-extra",className:"hidden",innerHTML:`
+<div class="card"><b>Markup app premium (%)</b><div class="mut">Harga jual = harga supplier zakzznokos + markup.</div><input class="inp" id="pmMk" inputmode="numeric" placeholder="10"><button class="btn g sm" id="pmMkSave">Simpan markup</button></div>
+<div class="card" style="margin-top:14px"><b>Produk email</b><div id="epList" style="margin-top:10px"></div>
+<input class="inp" id="epNm" placeholder="Nama (mis. Gmail Fresh)" style="margin-top:10px"><input class="inp" id="epPr" inputmode="numeric" placeholder="Harga (Rp)"><button class="btn g sm" id="epAdd">Tambah produk email</button></div>
+<div class="card" style="margin-top:14px"><b>Tambah stok email</b><select class="inp" id="esPr"></select><textarea class="inp" id="esTx" rows="6" placeholder="email|password (satu per baris)"></textarea><button class="btn g sm" id="esAdd">Tambah stok</button></div>`}));
+let ps="pending",tr=[];
+const ex=async(p)=>{const {data,error}=await p;if(error){toast(error.message);throw error}return data};
+async function pcLoad(){const d=await ex(sb.rpc("admin_promo_list",{p_status:ps}));
+ $$("[data-ps]").forEach(b=>b.classList.toggle("on",b.dataset.ps===ps));
+ $("#pcList").innerHTML=d.map(c=>`<div class="card" style="margin-bottom:10px"><b>@${esc(c.username)}</b> · ${esc(c.platform)} · ${c.kind==="saldo"?"Saldo "+rp(c.tier_amount||0):"Nokos"} · ${c.views||0} penonton<br><a href="${esc(c.link)}" target="_blank" rel="noopener">Video</a> · <a href="${esc(c.proof_url)}" target="_blank" rel="noopener">Screenshot</a>${c.note?"<br>Catatan: "+esc(c.note):""}
+ ${ps==="pending"?`<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${c.id}">Setujui</button><button class="btn red sm" data-no="${c.id}">Tolak</button></div>`:""}</div>`).join("")||'<div class="mut">Kosong</div>'}
+async function pnLoad(){const d=await ex(sb.rpc("admin_nokos_list"));
+ $("#pnList").innerHTML=d.map(v=>`<div class="card" style="margin-bottom:10px"><b>@${esc(v.username)}</b> minta nokos: ${esc(v.app)}<input class="inp" id="pn${v.id}" placeholder="Nomor / info OTP untuk user" style="margin-top:8px"><button class="btn g sm" data-pd="${v.id}">Kirim &amp; selesai</button></div>`).join("")||'<div class="mut">Tidak ada permintaan</div>'}
+async function ptLoad(){tr=await ex(sb.from("promo_tiers").select("*").order("id"));ptDraw()}
+function ptDraw(){$("#ptList").innerHTML=tr.map((t,i)=>`<div class="row" style="margin-bottom:8px"><select class="inp" data-i="${i}" data-f="kind"><option value="saldo" ${t.kind==="saldo"?"selected":""}>Saldo</option><option value="nokos" ${t.kind==="nokos"?"selected":""}>Nokos</option></select><input class="inp" data-i="${i}" data-f="views" value="${t.views}" inputmode="numeric" placeholder="penonton"><input class="inp" data-i="${i}" data-f="amount" value="${t.amount}" inputmode="numeric" placeholder="Rp"><label><input type="checkbox" data-i="${i}" data-f="active" ${t.active?"checked":""}> aktif</label></div>`).join("")}
+$("#ptList").oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;tr[i][f]=f==="active"?e.target.checked:f==="kind"?e.target.value:+e.target.value||0};
+$("#ptAdd").onclick=()=>{tr.push({kind:"saldo",views:1000,amount:1000,active:true});ptDraw()};
+$("#ptSave").onclick=async()=>{await ex(sb.from("promo_tiers").upsert(tr.map(t=>({...t}))));toast("Hadiah disimpan");ptLoad()};
+$("#t-promo").onclick=async e=>{const t=e.target,g=a=>t.closest("["+a+"]")?.getAttribute(a);
+ if(g("data-ps")){ps=g("data-ps");pcLoad()}
+ if(g("data-ok")){const n=prompt("Catatan (opsional)")??"";await ex(sb.rpc("admin_promo_review",{p_id:+g("data-ok"),p_ok:true,p_note:n}));toast("Disetujui");pcLoad();pnLoad()}
+ if(g("data-no")){const n=prompt("Alasan penolakan");if(n===null)return;await ex(sb.rpc("admin_promo_review",{p_id:+g("data-no"),p_ok:false,p_note:n}));toast("Ditolak");pcLoad()}
+ if(g("data-pd")){const id=g("data-pd"),v=$("#pn"+id).value.trim();if(!v)return toast("Isi nomor/info");await ex(sb.rpc("admin_nokos_done",{p_id:+id,p_result:v}));toast("Selesai");pnLoad()}};
+async function exLoad(){const m=await ex(sb.from("extra_settings").select("value").eq("key","premium_markup").maybeSingle());$("#pmMk").value=m?.value??10;
+ const p=await ex(sb.from("email_products").select("*").order("id")),s=await ex(sb.from("email_stock").select("product_id").is("sold_to",null));
+ $("#epList").innerHTML=p.map(x=>`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span>${esc(x.name)} · ${rp(x.price)} · stok ${s.filter(r=>r.product_id===x.id).length}</span><button class="btn red sm" data-ed="${x.id}">Hapus</button></div>`).join("")||'<div class="mut">Belum ada</div>';
+ $("#esPr").innerHTML=p.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}
+$("#pmMkSave").onclick=async()=>{await ex(sb.from("extra_settings").upsert({key:"premium_markup",value:Math.max(0,+$("#pmMk").value||0)}));toast("Markup disimpan")};
+$("#epAdd").onclick=async()=>{const n=$("#epNm").value.trim(),p=+$("#epPr").value;if(!n||!p)return toast("Isi nama dan harga");await ex(sb.from("email_products").insert({name:n,price:p}));$("#epNm").value=$("#epPr").value="";exLoad()};
+$("#esAdd").onclick=async()=>{const pid=+$("#esPr").value,rows=$("#esTx").value.split("\n").map(l=>l.trim().split("|")).filter(a=>a[0]&&a[1]).map(a=>({product_id:pid,email:a[0].trim(),password:a.slice(1).join("|").trim()}));if(!pid||!rows.length)return toast("Format: email|password");await ex(sb.from("email_stock").insert(rows));$("#esTx").value="";toast(rows.length+" email ditambah");exLoad()};
+$("#epList").onclick=async e=>{const b=e.target.closest("[data-ed]");if(!b||!confirm("Hapus produk dan stoknya?"))return;await ex(sb.from("email_products").delete().eq("id",+b.dataset.ed));exLoad()};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
+ $("#t-promo").classList.toggle("hidden",t!=="promo");$("#t-extra").classList.toggle("hidden",t!=="extra");
+ if(t==="promo"){pcLoad();pnLoad();ptLoad()}if(t==="extra")exLoad()});
+})();
+</script>
+
 </body>
 </html>
