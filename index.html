@@ -1863,5 +1863,10 @@ $("#amList").onclick=async e=>{const a=e.target.closest("[data-am]");if(a){$("#a
 })();
 </script>
 
+<script>
+(()=>{const a=$("#p-akun");if(!a)return;
+a.insertAdjacentHTML("beforeend",`<div class="card" style="margin-top:16px"><b>Bot Telegram Email</b><p class="mut">Hubungkan akunmu agar bisa beli email di bot Telegram memakai saldo HomeNokos.</p><button class="btn g sm" id="tgMk">Buat kode hubungkan</button><div id="tgCode"></div></div>`);
+$("#tgMk").onclick=async()=>{const {data,error}=await sb.rpc("tg_make_code");$("#tgCode").innerHTML=error?`<div class="err">${esc(error.message)}</div>`:`<div class="xcr">Kirim ke bot:<br>/hubungkan ${esc(data)}</div><div class="mut" style="margin-top:6px">Berlaku 10 menit.</div>`}})();
+</script>
 </body>
 </html>
