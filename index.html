@@ -359,6 +359,36 @@ select.inp{appearance:auto}
 .rk.r1{background:var(--y)}.rk.r2{background:#e5e7eb}.rk.r3{background:#fdba74}
 .item.me{background:var(--gl)}
 @media(min-width:900px){.hamb,.drawer,.dmask{display:none!important}}
+
+/* ---------- pilihan negara (dropdown custom) ---------- */
+.cs{position:relative;margin-bottom:14px}
+.cs-btn{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:13px 14px;font-size:16px;font-family:var(--head);font-weight:700;text-align:left;box-shadow:3px 3px 0 var(--ink);transition:translate .12s,box-shadow .12s,background .15s}
+.cs-btn:active{translate:2px 2px;box-shadow:1px 1px 0 var(--ink)}
+.cs.open .cs-btn{background:var(--y);box-shadow:4px 4px 0 var(--ink)}
+.cs-fl{font-size:22px;line-height:1;flex:none}
+.cs-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-ar{width:20px;height:20px;flex:none;stroke:var(--ink);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.cs.open .cs-ar{transform:rotate(180deg)}
+.cs-pop{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:10px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top center;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .22s}
+.cs.open .cs-pop{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.cs-pop .inp{margin-bottom:8px;padding:11px 12px;font-size:15px}
+.cs-list{position:relative;max-height:min(44vh,300px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding:2px 4px 4px 2px}
+.cs-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;transition:background .12s}
+.cs-opt:hover{background:var(--soft)}
+.cs-opt.sel{background:var(--y)}
+.cs-opt .f{font-size:22px;line-height:1;flex:none}.cs-opt .n{flex:1;min-width:0}
+.cs-opt .ck{opacity:0;font-size:15px}.cs-opt.sel .ck{opacity:1}
+.cs-empty{padding:16px;text-align:center;color:var(--mut);font-size:14px}
+
+/* ---------- aksi cepat (grid 4 kolom) ---------- */
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:12px 4px 10px;min-height:86px;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:11px;line-height:1.15;text-align:center;text-decoration:none;color:var(--ink);transition:translate .15s,box-shadow .15s}
+.qb:hover{translate:-1px -1px;box-shadow:4px 4px 0 var(--ink)}
+.qb:active{translate:3px 3px;box-shadow:0 0 0 var(--ink)}
+.qb svg{width:20px;height:20px;padding:6px;box-sizing:content-box;background:var(--y);border:2px solid var(--ink);border-radius:9px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qb.g svg{background:var(--g)}
+.qb span{display:block;word-break:break-word}
+@media(min-width:900px){.qg{gap:14px}.qb{min-height:98px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -511,9 +541,18 @@ select.inp{appearance:auto}
     </div>
 
     <h2 class="h sec" data-split>Aksi cepat</h2>
-    <div class="row2">
-      <button class="qa" data-in data-go="deposit"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M12 13v3M10.5 14.5h3"/></svg>Deposit</button>
-      <button class="qa g" data-in data-go="beli"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Beli nomor</button>
+    <div class="qg" id="qg" data-in>
+      <button class="qb g" data-go="beli"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Beli Nomor</span></button>
+      <button class="qb g" data-go="deposit"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M12 13v3M10.5 14.5h3"/></svg><span>Top Up Saldo</span></button>
+      <button class="qb" id="qaOrd"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Riwayat Order</span></button>
+      <button class="qb" id="qaMut"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Riwayat Saldo</span></button>
+      <button class="qb" data-go="referral"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3z"/></svg><span>Referral Bonus</span></button>
+      <button class="qb" data-go="peringkat"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Peringkat</span></button>
+      <button class="qb" data-go="panduan"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg><span>Panduan &amp; Tips</span></button>
+      <button class="qb" data-go="api"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span>Developer API</span></button>
+      <a class="qb" href="https://t.me/noksbadak_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/></svg><span>Bot Telegram</span></a>
+      <a class="qb" href="https://t.me/BilzTzy44" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg><span>Bantuan Admin</span></a>
+      <button class="qb" data-go="akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Pengaturan</span></button>
     </div>
 
     <h2 class="h sec" data-split>Pesanan 30 hari terakhir</h2>
@@ -545,8 +584,13 @@ select.inp{appearance:auto}
       <hr class="dash">
       <div class="step"><span class="stn">02</span><b>Cari &amp; pilih layanan</b></div>
       <div class="mono lbl" style="margin-top:12px">Negara</div>
-      <input class="inp" id="bxCq" placeholder="Cari negara…" style="margin-bottom:10px">
-      <select class="inp" id="bxC"><option value="">Memuat…</option></select>
+      <div class="cs" id="cs">
+        <button type="button" class="cs-btn" id="csBtn" aria-haspopup="listbox" aria-expanded="false"><span class="cs-fl" id="csFl">🌏</span><span class="cs-nm" id="csNm">Memuat…</span><svg class="cs-ar" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="cs-pop" id="csPop">
+          <input class="inp" id="bxCq" placeholder="Cari negara…" autocomplete="off">
+          <div class="cs-list" id="csList" role="listbox" data-lenis-prevent></div>
+        </div>
+      </div>
       <div class="mono lbl">Apps / layanan</div>
       <input class="inp" id="bxSq" placeholder="Cari layanan (WhatsApp, Telegram…)">
       <div class="bxlist" id="bxList"><div class="empty">Memuat…</div></div>
@@ -934,6 +978,19 @@ $("#dwOut").onclick=()=>{closeDrawer();logout()};
 function openRiwayat(t){rTab=t;$("#rtO").classList.toggle("on",t==="o");$("#rtM").classList.toggle("on",t==="m");go("riwayat")}
 $("#dwOrd").onclick=()=>openRiwayat("o");$("#dwMut").onclick=()=>openRiwayat("m");
 
+/* ---------- aksi cepat: tombol riwayat + isi baris terakhir supaya grid selalu penuh ---------- */
+$("#qaOrd").onclick=()=>openRiwayat("o");$("#qaMut").onclick=()=>openRiwayat("m");
+function fillQA(){
+  const g=$("#qg");if(!g)return;
+  const k=[...g.children],cols=4,r=k.length%cols;
+  k.forEach(x=>x.style.gridColumn="");
+  if(!r)return;
+  if(r===1)k[k.length-1].style.gridColumn="span 4";
+  else if(r===2){k[k.length-1].style.gridColumn="span 2";k[k.length-2].style.gridColumn="span 2"}
+  else k[k.length-1].style.gridColumn="span 2";
+}
+fillQA();
+
 /* ---------- peringkat ---------- */
 let lbKind="orders";
 $("#lbO").onclick=()=>{lbKind="orders";loadLb()};$("#lbD").onclick=()=>{lbKind="deposit";loadLb()};
@@ -1027,9 +1084,13 @@ function initBuy(){
   $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("");
   $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b)bxServer(+b.dataset.s)};
   $("#bxCq").oninput=bxDrawCountries;
-  $("#bxC").onchange=e=>{
-    const c=(bxCl[server]||[]).find(x=>String(x.id)===e.target.value);
-    if(!c)return;bxC=c;bxSel.clear();bxDrawSel();bxServices();
+  $("#csBtn").onclick=e=>{e.stopPropagation();csToggle()};
+  $("#csList").onclick=e=>{
+    const o=e.target.closest("[data-cid]");if(!o)return;
+    const c=(bxCl[server]||[]).find(x=>String(x.id)===o.dataset.cid);
+    csToggle(false);
+    if(!c||(bxC&&c.id===bxC.id))return;
+    bxC=c;bxSel.clear();bxDrawSel();bxDrawCountries();bxServices();
   };
   $("#bxSq").oninput=bxDrawList;
   $("#bxList").onchange=e=>{
@@ -1049,25 +1110,39 @@ function initBuy(){
 function bxServer(n){
   server=n;$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
   bxC=null;bxSv=[];bxSel.clear();bxDrawSel();$("#bxErr").textContent="";
-  $("#bxC").innerHTML='<option value="">Memuat…</option>';
+  csLabel(null,"Memuat…");$("#csList").innerHTML="";csToggle(false);
   $("#bxList").innerHTML='<div class="empty">Memuat…</div>';
   bxCountries();
 }
 async function bxCountries(){
   const s=server;
   try{if(!bxCl[s])bxCl[s]=(await fn("countries",{server:s})).rows}
-  catch(x){if(s===server){$("#bxC").innerHTML='<option value="">Gagal memuat</option>';$("#bxList").innerHTML=`<div class="empty">${esc(x.message)}</div>`}return}
+  catch(x){if(s===server){csLabel(null,"Gagal memuat");$("#bxList").innerHTML=`<div class="empty">${esc(x.message)}</div>`}return}
   if(s!==server)return;
   const rows=bxCl[s];
   bxC=rows.find(c=>c.iso==="id")||rows.find(c=>/indonesia/i.test(c.name))||rows[0]||null;
-  if(!bxC){$("#bxC").innerHTML='<option value="">Belum ada negara</option>';$("#bxList").innerHTML='<div class="empty">Belum ada negara tersedia</div>';return}
+  if(!bxC){csLabel(null,"Belum ada negara");$("#bxList").innerHTML='<div class="empty">Belum ada negara tersedia</div>';return}
   bxDrawCountries();bxServices();
 }
+function csLabel(c,t){$("#csFl").textContent=c?fl(c.iso):"🌏";$("#csNm").textContent=c?cname(c):t}
+function csToggle(f){
+  const el=$("#cs"),o=typeof f==="boolean"?f:!el.classList.contains("open");
+  el.classList.toggle("open",o);$("#csBtn").setAttribute("aria-expanded",o);
+  if(o){
+    const r=el.getBoundingClientRect();
+    if(r.bottom+390>innerHeight-70){try{lenis.scrollTo(window.scrollY+r.top-90,{duration:.5})}catch(e){}}
+    const l=$("#csList"),sel=l.querySelector(".sel");
+    if(sel)setTimeout(()=>{l.scrollTop=Math.max(0,sel.offsetTop-l.clientHeight/2+sel.offsetHeight/2)},40);
+    if(window.matchMedia("(hover:hover)").matches)setTimeout(()=>$("#bxCq").focus({preventScroll:true}),120);
+  }
+}
+document.addEventListener("click",e=>{if(!e.target.closest("#cs"))csToggle(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")csToggle(false)});
 function bxDrawCountries(){
   const q=$("#bxCq").value.trim().toLowerCase();
   const rows=(bxCl[server]||[]).filter(c=>!q||cname(c).toLowerCase().includes(q)||c.name.toLowerCase().includes(q));
-  const has=bxC&&rows.some(c=>c.id===bxC.id);
-  $("#bxC").innerHTML=(has?"":'<option value="">-- Pilih Negara --</option>')+(rows.map(c=>`<option value="${esc(c.id)}" ${bxC&&c.id===bxC.id?"selected":""}>${fl(c.iso)} ${esc(cname(c))}</option>`).join("")||'<option value="">Tidak ditemukan</option>');
+  csLabel(bxC,"Pilih negara");
+  $("#csList").innerHTML=rows.map(c=>{const on=bxC&&c.id===bxC.id;return `<button type="button" role="option" aria-selected="${on?"true":"false"}" class="cs-opt${on?" sel":""}" data-cid="${esc(c.id)}"><span class="f">${fl(c.iso)}</span><span class="n">${esc(cname(c))}</span><span class="ck">✓</span></button>`}).join("")||'<div class="cs-empty">Tidak ditemukan</div>';
 }
 async function bxServices(){
   const tok=++bxTok;
