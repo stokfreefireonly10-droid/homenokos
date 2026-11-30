@@ -619,10 +619,10 @@ select.inp{appearance:auto}
       <div>
         <div class="card" data-in id="depForm">
           <div class="step"><span class="stn">01</span><b>Pilih nominal</b></div>
-          <div class="mut">Minimal Rp10.000 · maksimal Rp1.000.000 per transaksi.</div>
+          <div class="mut">Minimal Rp5.000 · maksimal Rp1.000.000 per transaksi.</div>
           <div class="chipgrid" id="chips"></div>
           <div class="mono">Nominal lainnya</div>
-          <div class="rpin"><span>Rp</span><input id="depAmt" inputmode="numeric" placeholder="10000"></div>
+          <div class="rpin"><span>Rp</span><input id="depAmt" inputmode="numeric" placeholder="5000"></div>
           <hr class="dash">
           <div class="step"><span class="stn">02</span><b>Metode pembayaran</b></div>
           <div class="methods">
@@ -780,7 +780,7 @@ const SB_KEY = "sb_publishable_wDKHXflmblerZxf8FRaGFw_7XXlOj5f";     // publisha
 const FN_URL = SB_URL + "/functions/v1/homenokos";                    // Edge Function (API key supplier ada di sini, bukan di HTML)
 const DANA_NO = "081377013771";
 const ADMIN_TG = "https://t.me/BilzTzy44";
-const MIN_DEP = 10000, MAX_DEP = 1000000;
+const MIN_DEP = 5000, MAX_DEP = 1000000;
 const VAPID_PUBLIC = "BCmWyYzLAT7UjH_uFM7SQL68lXpkl1v6qHJMJ0eag1tzPiJD4XV9qd5UyGCcwFvZxAajrHCB0AJWo3XTMStK7VU"; // kunci publik notifikasi
 
 const flag = c => String.fromCodePoint(...[...c.toUpperCase()].map(x => 127397 + x.charCodeAt(0)));
@@ -1010,7 +1010,7 @@ async function loadLb(){
 
 /* ================= DEPOSIT ================= */
 let method="qris",depTimer=null;
-[10000,25000,50000,100000,250000,500000].forEach(v=>{const b=document.createElement("button");b.className="dchip";b.textContent=rp(v);b.onclick=()=>{$("#depAmt").value=v;depSync()};$("#chips").append(b)});
+[5000,10000,25000,50000,100000,500000].forEach(v=>{const b=document.createElement("button");b.className="dchip";b.textContent=rp(v);b.onclick=()=>{$("#depAmt").value=v;depSync()};$("#chips").append(b)});
 /* biaya deposit (pajak) diatur admin: settings.deposit_fee = {admin, gateway} */
 function depFee(){
   const f=(cfg&&cfg.deposit_fee)||{};
@@ -1475,7 +1475,7 @@ $("#mSwitch").onclick=logout;
 /* ================= LANDING, PANDUAN, TIPS ================= */
 const HOW=[
   ["Daftar akun","Buat akun gratis dengan email, atau lanjut dengan Google. Verifikasi kode 6 angka yang dikirim ke emailmu."],
-  ["Top up saldo","Deposit lewat QRIS (saldo masuk otomatis) atau DANA manual. Minimal Rp10.000."],
+  ["Top up saldo","Deposit lewat QRIS (saldo masuk otomatis) atau DANA manual. Minimal Rp5.000."],
   ["Pilih layanan","Pilih server, negara, dan aplikasi yang butuh verifikasi, lalu tekan Beli nomor."],
   ["Terima OTP","Masukkan nomor di aplikasi tujuan, minta kode, dan OTP muncul otomatis di sini."]
 ];
