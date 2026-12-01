@@ -141,6 +141,9 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
       <label class="chk"><input type="checkbox" id="thRays"> Sinar anime di kartu saldo &amp; header</label>
       <label class="chk"><input type="checkbox" id="thPet"> Hiasan jatuh di layar</label>
       <div class="row"><select class="inp" id="thPk"><option value="leaf">Daun hijau</option><option value="sakura">Kelopak sakura</option><option value="star">Bintang</option><option value="heart">Hati</option><option value="snow">Salju</option></select><select class="inp" id="thAm"><option value="low">Sedikit</option><option value="normal">Sedang</option><option value="high">Banyak</option></select></div>
+      <div class="mono" style="margin:14px 0 6px;text-transform:none;letter-spacing:0">Halaman Deposit &amp; QRIS</div>
+      <label class="chk"><input type="checkbox" id="thDepClean"> Matikan hiasan jatuh, kilau &amp; animasi di halaman Deposit</label>
+      <label class="chk"><input type="checkbox" id="thQrSq"> Bingkai QRIS selalu kotak (tidak membulat)</label>
       <div class="mono" style="margin:14px 0 8px">Pratinjau</div>
       <div id="thPrev"></div>
       <div class="row" style="margin-top:14px"><button class="btn g sm" id="thSave">Simpan tema</button><button class="btn ghost sm" id="thReset">Kembalikan ke bawaan (Daun)</button></div>
@@ -643,14 +646,14 @@ const V={
  senja:{bg:"#fff3e6",ink:"#5b2a3b",tx:"#4a2231",y:"#ffb36b",y2:"#ffd5a8",g:"#4fd0a5",g2:"#8fe7c9",glow:"rgba(255,150,80,.5)"},
  klasik:{bg:"#fffef6",ink:"#14130e",tx:"#14130e",y:"#ffd43b",y2:"#ffe680",g:"#22c55e",g2:"#6ee79a",glow:"rgba(0,0,0,.2)"}
 };
-const DEF={variant:"daun",shape:"round",btn:"gradient",font:true,petals:true,petal:"leaf",amount:"normal",sparkle:true,dots:true,rays:true,custom:{bg:"#fff0f6",primary:"#ff9ec7",accent:"#4fd6b0",ink:"#4a2c5e"}};
+const DEF={variant:"daun",shape:"round",btn:"gradient",font:true,petals:true,petal:"leaf",amount:"normal",sparkle:true,dots:true,rays:true,depClean:true,qrSquare:true,custom:{bg:"#fff0f6",primary:"#ff9ec7",accent:"#4fd6b0",ink:"#4a2c5e"}};
 const hx=h=>{h=String(h||"").replace("#","");const n=parseInt(h,16);return h.length===6&&!isNaN(n)?[n>>16&255,n>>8&255,n&255]:[255,158,199]};
 const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return "#"+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,"0")).join("")};
 const pal=t=>{if(t.variant!=="custom")return V[t.variant]||V.sakura;const c=t.custom;return{bg:c.bg,ink:c.ink,tx:c.ink,y:c.primary,y2:mix(c.primary,"#ffffff",.45),g:c.accent,g2:mix(c.accent,"#ffffff",.4),glow:"rgba("+hx(c.primary).join(",")+",.5)"}};
 let T=JSON.parse(JSON.stringify(DEF)),news=[],ready=false;
-const rd=()=>({variant:$("#thVar").value,shape:$("#thShape").value,btn:$("#thBt").value,font:$("#thFont").checked,sparkle:$("#thSpk").checked,dots:$("#thDots").checked,rays:$("#thRays").checked,petals:$("#thPet").checked,petal:$("#thPk").value,amount:$("#thAm").value,custom:{primary:$("#thC1").value,accent:$("#thC2").value,ink:$("#thC3").value,bg:$("#thC4").value}});
+const rd=()=>({variant:$("#thVar").value,shape:$("#thShape").value,btn:$("#thBt").value,font:$("#thFont").checked,sparkle:$("#thSpk").checked,dots:$("#thDots").checked,rays:$("#thRays").checked,depClean:$("#thDepClean").checked,qrSquare:$("#thQrSq").checked,petals:$("#thPet").checked,petal:$("#thPk").value,amount:$("#thAm").value,custom:{primary:$("#thC1").value,accent:$("#thC2").value,ink:$("#thC3").value,bg:$("#thC4").value}});
 function thDraw(){
- const t=T;$("#thVar").value=t.variant;$("#thShape").value=t.shape;$("#thBt").value=t.btn;$("#thFont").checked=!!t.font;$("#thSpk").checked=!!t.sparkle;$("#thDots").checked=!!t.dots;$("#thRays").checked=!!t.rays;$("#thPet").checked=!!t.petals;$("#thPk").value=t.petal;$("#thAm").value=t.amount;
+ const t=T;$("#thVar").value=t.variant;$("#thShape").value=t.shape;$("#thBt").value=t.btn;$("#thFont").checked=!!t.font;$("#thSpk").checked=!!t.sparkle;$("#thDots").checked=!!t.dots;$("#thRays").checked=!!t.rays;$("#thDepClean").checked=t.depClean!==false;$("#thQrSq").checked=t.qrSquare!==false;$("#thPet").checked=!!t.petals;$("#thPk").value=t.petal;$("#thAm").value=t.amount;
  const c=Object.assign({},DEF.custom,t.custom||{});$("#thC1").value=c.primary;$("#thC2").value=c.accent;$("#thC3").value=c.ink;$("#thC4").value=c.bg;thPrev()}
 function thPrev(){
  const t=rd(),p=pal(t);$("#thCust").classList.toggle("hidden",t.variant!=="custom");$("#thPk").disabled=$("#thAm").disabled=!t.petals;
@@ -662,7 +665,7 @@ function thPrev(){
   if(mode==="glow")return base+`background:${bg};border:2px solid ${bd};box-shadow:0 8px 22px -6px ${p.glow}`;
   return base+`background:linear-gradient(180deg,${gr},${bg});border:2px solid ${bd};box-shadow:0 8px 20px -4px ${p.glow},inset 0 2px 0 rgba(255,255,255,.75)`};
  $("#thPrev").innerHTML=`<div style="background:${p.bg};border:2px solid ${p.ink};border-radius:${rc};padding:16px;color:${p.tx}"><div style="font-weight:700;font-size:18px;margin-bottom:12px">HomeNokos ${t.variant==="klasik"?"":"✦"}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><span style="${bs(p.y,p.y2)}">Tombol utama</span><span style="${bs(p.g,p.g2)}">Tombol aksen</span><span style="${bs("#ffffff","#ffffff")}">Biasa</span></div></div>`}
-["#thVar","#thShape","#thBt","#thFont","#thSpk","#thDots","#thRays","#thPet","#thPk","#thAm","#thC1","#thC2","#thC3","#thC4"].forEach(i=>$(i).addEventListener("input",thPrev));
+["#thVar","#thShape","#thBt","#thFont","#thSpk","#thDots","#thRays","#thDepClean","#thQrSq","#thPet","#thPk","#thAm","#thC1","#thC2","#thC3","#thC4"].forEach(i=>$(i).addEventListener("input",thPrev));
 $("#thSave").onclick=async()=>{try{T=rd();await rpc("admin_set_config",{p_key:"theme",p_value:T});toast("Tema disimpan. User melihatnya saat memuat ulang.")}catch{}};
 $("#thReset").onclick=()=>{T=JSON.parse(JSON.stringify(DEF));thDraw();toast("Dikembalikan ke bawaan (Daun). Tekan Simpan tema.")};
 

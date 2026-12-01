@@ -127,6 +127,16 @@ a{color:inherit}
 .qrbox img{background:#fff;padding:12px;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);max-width:260px;width:100%}
 .copy{display:inline-flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:8px 12px;font-weight:700;font-family:var(--mono)}
 
+/* ---------- deposit bersih & bingkai QRIS kotak (diatur admin) ---------- */
+#depPay img{background:#fff;padding:16px;image-rendering:pixelated;image-rendering:crisp-edges;filter:none!important;opacity:1!important;scale:1!important;display:block;margin:0 auto}
+html[data-qs="1"] #depPay img,html[data-qs="1"] .qrbox img{border-radius:0!important}
+html[data-dc="1"][data-pg="deposit"] #fxc,html[data-dc="1"][data-pg="deposit"] .fxs{display:none!important}
+html[data-dc="1"][data-pg="deposit"] #p-deposit *,html[data-dc="1"][data-pg="deposit"] #p-deposit *::before,html[data-dc="1"][data-pg="deposit"] #p-deposit *::after{animation:none!important;transition:none!important}
+html[data-dc="1"][data-pg="deposit"] #p-deposit .spin{display:none}
+html[data-dc="1"][data-pg="deposit"] #p-deposit .meth .ck{border-radius:4px}
+html[data-dc="1"][data-pg="deposit"] #p-deposit .card.dark::after{display:none}
+html[data-dc="1"][data-pg="deposit"] #p-deposit :is(.card,.btn,.chip,.dchip,.meth,.meth i,.stn,.rpin,.totrow,.copy,.pay button){border-radius:8px!important}
+
 /* ---------- beli OTP ---------- */
 .servers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .servers button{background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px 6px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;transition:translate .12s,box-shadow .12s}
@@ -459,7 +469,7 @@ const V={
  matcha:{bg:"#f1fbef",sq:"#dcf3d6",ink:"#23503a",soft:"#e2f6db",tx:"#1d4330",mut:"#5f8a6f",y:"#9be28a",y2:"#c8f2bd",g:"#37c5a0",g2:"#80e0c6",aur1:"rgba(155,226,138,.45)",aur2:"rgba(120,215,200,.35)",glow:"rgba(90,200,110,.5)"},
  senja:{bg:"#fff3e6",sq:"#ffe1c4",ink:"#5b2a3b",soft:"#ffe5cc",tx:"#4a2231",mut:"#9a6a62",y:"#ffb36b",y2:"#ffd5a8",g:"#4fd0a5",g2:"#8fe7c9",aur1:"rgba(255,170,110,.45)",aur2:"rgba(255,140,170,.35)",glow:"rgba(255,150,80,.5)"}
 };
-const DEF={variant:"daun",shape:"round",btn:"gradient",font:true,petals:true,petal:"leaf",amount:"normal",sparkle:true,dots:true,rays:true,custom:{bg:"#fff0f6",primary:"#ff9ec7",accent:"#4fd6b0",ink:"#4a2c5e"}};
+const DEF={variant:"daun",shape:"round",btn:"gradient",font:true,petals:true,petal:"leaf",amount:"normal",sparkle:true,dots:true,rays:true,depClean:true,qrSquare:true,custom:{bg:"#fff0f6",primary:"#ff9ec7",accent:"#4fd6b0",ink:"#4a2c5e"}};
 const VARS=["bg","sq","ink","soft","tx","mut","y","y2","g","g2","aur1","aur2","glow"];
 const hex=h=>{h=String(h||"").replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h,16);return isNaN(n)||h.length!==6?[255,158,199]:[n>>16&255,n>>8&255,n&255]};
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return "#"+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,"0")).join("")};
@@ -492,15 +502,22 @@ function fxStart(t,p){
  ps=Array.from({length:n},()=>mk(cv.width,cv.height,false));
  if(!raf)raf=requestAnimationFrame(tick)}
 /* ---- kilau saat disentuh ---- */
-let spOn=false;
+let spOn=false,pg="";
 const HIT=".btn,.chip,.qa,.qb,.hamb,.bell,nav button,.sb,.dwi,.pay button,.crow,.a-tabs button,.seg button,.xchip button";
 function burst(x,y){for(let i=0;i<8;i++){const d=document.createElement("i");d.className="fxs";d.textContent=i%2?"✦":"✧";d.style.left=x+"px";d.style.top=y+"px";d.style.fontSize=(10+Math.random()*10)+"px";document.body.appendChild(d);
  const a=Math.PI*2*i/8+Math.random()*.6,r=24+Math.random()*30;
  d.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r}px)) scale(1.1) rotate(90deg)`,opacity:0}],{duration:620,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}}
-addEventListener("pointerdown",e=>{if(spOn&&e.target.closest&&e.target.closest(HIT)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)burst(e.clientX,e.clientY)},true);
+addEventListener("pointerdown",e=>{if(spOn&&!(T&&T.depClean&&pg==="deposit")&&e.target.closest&&e.target.closest(HIT)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)burst(e.clientX,e.clientY)},true);
 function fontLoad(){if(fontOn)return;fontOn=true;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Mochiy+Pop+One&display=swap";document.head.appendChild(l)}
+function fxSync(){
+ const t=T;if(!t||t.variant==="klasik")return;
+ const h=document.documentElement;h.dataset.pg=pg;
+ const off=!!t.depClean&&pg==="deposit";
+ if(t.petals&&!off)fxStart(t,palette(t));else fxStop()}
+function page(p){pg=p||"";document.documentElement.dataset.pg=pg;fxSync()}
 function apply(cfgT,fromServer){
  const t=Object.assign({},DEF,cfgT||{});T=t;const h=document.documentElement;
+ h.dataset.dc=t.depClean?"1":"0";h.dataset.qs=t.qrSquare?"1":"0";
  if(fromServer&&cfgT){try{localStorage.setItem("hn_theme",JSON.stringify(cfgT))}catch(e){}}
  VARS.forEach(k=>h.style.removeProperty("--"+k));
  if(t.variant==="klasik"){["th","sp","bt","fn","ht","rays"].forEach(a=>h.removeAttribute("data-"+a));spOn=false;fxStop();return}
@@ -509,11 +526,11 @@ function apply(cfgT,fromServer){
  if(t.font)fontLoad();
  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=p.y;
  spOn=!!t.sparkle;
- const go=()=>{if(t.petals)fxStart(t,p);else fxStop()};
+ const go=()=>{if(t.petals&&!(t.depClean&&pg==="deposit"))fxStart(t,p);else fxStop()};
  if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 let cached=null;try{cached=JSON.parse(localStorage.getItem("hn_theme")||"null")}catch(e){}
 apply(cached);
-return{apply,V,DEF,palette,get cur(){return T}}})();
+return{apply,page,V,DEF,palette,get cur(){return T}}})();
 </script>
 </head>
 <body>
@@ -1077,6 +1094,7 @@ function go(p0){
   PAGES.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==p));
   $$("nav button,#side .sb[data-go],#drawer .dwi[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p0));
   lenis.scrollTo(0,{immediate:true});
+  if(window.HNTheme)HNTheme.page(p);
   if(p==="home"){loadProfile();loadCharts();renderBanners();renderMarquee()}
   if(p==="beli"){loadProfile();loadOrders();loadStock();initBuy()}
   if(p==="deposit"){loadProfile();loadDepHist();depSync()}
@@ -1177,7 +1195,7 @@ function showQris(r){
   $("#depForm").classList.add("hidden");const b=$("#depPay");b.classList.remove("hidden");
   let img="";
   if(r.image) img=`<img alt="QRIS" src="${esc(r.image)}">`;
-  else if(r.qr){const q=qrcode(0,"M");q.addData(r.qr);q.make();img=`<img alt="QRIS" src="${q.createDataURL(8,2)}">`}
+  else if(r.qr){const q=qrcode(0,"M");q.addData(r.qr);q.make();const cell=10,mg=4,n=q.getModuleCount()+mg*2,box=Math.max(200,Math.min(300,($("#depPay").clientWidth||300)-70)),sc=Math.max(1,Math.floor(box/n));img=`<img alt="QRIS" src="${q.createDataURL(cell,mg)}" style="width:${n*sc}px;max-width:100%;height:auto">`}
   const link=r.pay_url?`<a class="btn ghost sm" style="display:block;text-decoration:none;text-align:center;margin-top:14px" href="${esc(r.pay_url)}" target="_blank" rel="noopener">Buka halaman bayar</a>`:"";
   const tot=r.total||r.amount;
   b.innerHTML=`<div style="font-weight:700;font-size:20px">Scan QRIS</div><div class="mut" style="margin:6px 0 12px">Bayar <b style="color:var(--tx)">${rp(tot)}</b>${tot>r.amount?` (deposit ${rp(r.amount)} + biaya ${rp(tot-r.amount)})`:""}. Saldo masuk otomatis ${rp(r.amount)}.</div>${img}${link}<div class="mut" style="margin:14px 0"><span class="spin"></span><span id="depSt">Menunggu pembayaran…</span></div><button class="btn ghost sm" id="depBack">Batal</button>`;
