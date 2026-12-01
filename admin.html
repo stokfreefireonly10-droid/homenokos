@@ -118,6 +118,41 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
 
   <!-- PENGATURAN -->
   <section id="t-set" class="hidden">
+    <h2 class="h">Tema anime</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px;text-transform:none;letter-spacing:0">Berlaku untuk semua user. Background gambar/video diatur di kartu "Background website" di bawah, dan tetap tampil di atas tema.</div>
+      <label class="lbl" for="thVar" style="margin-top:0">Varian tema</label>
+      <select class="inp" id="thVar"><option value="daun">🍃 Daun (kuning + hijau, warna asli HomeNokos)</option><option value="sakura">🌸 Sakura (pink)</option><option value="yozora">🌌 Yozora (biru malam)</option><option value="matcha">🍵 Matcha (hijau)</option><option value="senja">🌇 Senja (oranye)</option><option value="custom">🎨 Kustom (pilih warna sendiri)</option><option value="klasik">Klasik (tampilan lama)</option></select>
+      <div id="thCust" class="hidden">
+        <div class="grid" style="margin-top:12px">
+          <div><label class="lbl" style="margin-top:0">Warna utama (tombol)</label><input type="color" class="inp" id="thC1" style="height:46px;padding:4px"></div>
+          <div><label class="lbl" style="margin-top:0">Warna aksen</label><input type="color" class="inp" id="thC2" style="height:46px;padding:4px"></div>
+          <div><label class="lbl">Warna teks &amp; garis</label><input type="color" class="inp" id="thC3" style="height:46px;padding:4px"></div>
+          <div><label class="lbl">Warna latar</label><input type="color" class="inp" id="thC4" style="height:46px;padding:4px"></div>
+        </div>
+      </div>
+      <label class="lbl" for="thShape">Bentuk tombol &amp; kartu</label>
+      <select class="inp" id="thShape"><option value="round">Lembut (sudut membulat)</option><option value="pill">Kapsul (tombol bulat penuh)</option><option value="sharp">Kotak (sudut tajam)</option></select>
+      <label class="lbl" for="thBt">Gaya tombol &amp; kartu</label>
+      <select class="inp" id="thBt"><option value="gradient">Gradien berkilau (glossy)</option><option value="glow">Cahaya lembut (glow)</option><option value="offset">Kartun (bayangan tegas)</option></select>
+      <label class="chk"><input type="checkbox" id="thFont"> Font anime (huruf bulat lucu)</label>
+      <label class="chk"><input type="checkbox" id="thSpk"> Kilau bintang saat tombol disentuh</label>
+      <label class="chk"><input type="checkbox" id="thDots"> Pola titik manga di latar</label>
+      <label class="chk"><input type="checkbox" id="thRays"> Sinar anime di kartu saldo &amp; header</label>
+      <label class="chk"><input type="checkbox" id="thPet"> Hiasan jatuh di layar</label>
+      <div class="row"><select class="inp" id="thPk"><option value="leaf">Daun hijau</option><option value="sakura">Kelopak sakura</option><option value="star">Bintang</option><option value="heart">Hati</option><option value="snow">Salju</option></select><select class="inp" id="thAm"><option value="low">Sedikit</option><option value="normal">Sedang</option><option value="high">Banyak</option></select></div>
+      <div class="mono" style="margin:14px 0 8px">Pratinjau</div>
+      <div id="thPrev"></div>
+      <div class="row" style="margin-top:14px"><button class="btn g sm" id="thSave">Simpan tema</button><button class="btn ghost sm" id="thReset">Kembalikan ke bawaan (Daun)</button></div>
+    </div>
+
+    <h2 class="h" style="margin-top:22px">Lonceng pengumuman</h2>
+    <div class="card">
+      <div class="mono" style="margin-bottom:10px;text-transform:none;letter-spacing:0">Tampil saat user menekan ikon lonceng 🔔 di pojok kanan atas website. Titik merah muncul untuk pengumuman yang belum dibaca.</div>
+      <div id="nwList"></div>
+      <div class="row"><button class="btn ghost sm" id="nwAdd">+ Tambah pengumuman</button><button class="btn g sm" id="nwSave">Simpan pengumuman</button></div>
+    </div>
+
     <h2 class="h">Banner beranda</h2>
     <div class="card">
       <div class="mono" style="margin-bottom:10px">Tampil sebagai slider di beranda website</div>
@@ -596,5 +631,66 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");i
 })();
 </script>
 
+
+<script>
+/* ===== Admin: tema anime + lonceng pengumuman ===== */
+(()=>{
+const V={
+ daun:{bg:"#fffef6",ink:"#14130e",tx:"#14130e",y:"#ffd43b",y2:"#ffe680",g:"#22c55e",g2:"#6ee79a",glow:"rgba(214,165,0,.45)"},
+ sakura:{bg:"#fff0f6",ink:"#4a2c5e",tx:"#3a2250",y:"#ff9ec7",y2:"#ffc9e0",g:"#4fd6b0",g2:"#92ecd1",glow:"rgba(255,120,180,.5)"},
+ yozora:{bg:"#eef1ff",ink:"#2a2f6b",tx:"#232757",y:"#8fa8ff",y2:"#c0ceff",g:"#5fd3c4",g2:"#9ee9df",glow:"rgba(110,140,255,.5)"},
+ matcha:{bg:"#f1fbef",ink:"#23503a",tx:"#1d4330",y:"#9be28a",y2:"#c8f2bd",g:"#37c5a0",g2:"#80e0c6",glow:"rgba(90,200,110,.5)"},
+ senja:{bg:"#fff3e6",ink:"#5b2a3b",tx:"#4a2231",y:"#ffb36b",y2:"#ffd5a8",g:"#4fd0a5",g2:"#8fe7c9",glow:"rgba(255,150,80,.5)"},
+ klasik:{bg:"#fffef6",ink:"#14130e",tx:"#14130e",y:"#ffd43b",y2:"#ffe680",g:"#22c55e",g2:"#6ee79a",glow:"rgba(0,0,0,.2)"}
+};
+const DEF={variant:"daun",shape:"round",btn:"gradient",font:true,petals:true,petal:"leaf",amount:"normal",sparkle:true,dots:true,rays:true,custom:{bg:"#fff0f6",primary:"#ff9ec7",accent:"#4fd6b0",ink:"#4a2c5e"}};
+const hx=h=>{h=String(h||"").replace("#","");const n=parseInt(h,16);return h.length===6&&!isNaN(n)?[n>>16&255,n>>8&255,n&255]:[255,158,199]};
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return "#"+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,"0")).join("")};
+const pal=t=>{if(t.variant!=="custom")return V[t.variant]||V.sakura;const c=t.custom;return{bg:c.bg,ink:c.ink,tx:c.ink,y:c.primary,y2:mix(c.primary,"#ffffff",.45),g:c.accent,g2:mix(c.accent,"#ffffff",.4),glow:"rgba("+hx(c.primary).join(",")+",.5)"}};
+let T=JSON.parse(JSON.stringify(DEF)),news=[],ready=false;
+const rd=()=>({variant:$("#thVar").value,shape:$("#thShape").value,btn:$("#thBt").value,font:$("#thFont").checked,sparkle:$("#thSpk").checked,dots:$("#thDots").checked,rays:$("#thRays").checked,petals:$("#thPet").checked,petal:$("#thPk").value,amount:$("#thAm").value,custom:{primary:$("#thC1").value,accent:$("#thC2").value,ink:$("#thC3").value,bg:$("#thC4").value}});
+function thDraw(){
+ const t=T;$("#thVar").value=t.variant;$("#thShape").value=t.shape;$("#thBt").value=t.btn;$("#thFont").checked=!!t.font;$("#thSpk").checked=!!t.sparkle;$("#thDots").checked=!!t.dots;$("#thRays").checked=!!t.rays;$("#thPet").checked=!!t.petals;$("#thPk").value=t.petal;$("#thAm").value=t.amount;
+ const c=Object.assign({},DEF.custom,t.custom||{});$("#thC1").value=c.primary;$("#thC2").value=c.accent;$("#thC3").value=c.ink;$("#thC4").value=c.bg;thPrev()}
+function thPrev(){
+ const t=rd(),p=pal(t);$("#thCust").classList.toggle("hidden",t.variant!=="custom");$("#thPk").disabled=$("#thAm").disabled=!t.petals;
+ const rb=t.variant==="klasik"?"12px":{round:"14px",pill:"999px",sharp:"6px"}[t.shape],rc=t.variant==="klasik"?"16px":{round:"22px",pill:"26px",sharp:"10px"}[t.shape];
+ const mode=t.variant==="klasik"?"offset":t.btn;
+ const bs=(bg,gr)=>{const base=`display:inline-block;padding:10px 16px;font-weight:700;border-radius:${rb};color:${p.ink};`;
+  if(mode==="offset")return base+`background:${bg};border:2px solid ${p.ink};box-shadow:3px 3px 0 ${p.ink}`;
+  const bd=mix(p.ink,"#ffffff",.55);
+  if(mode==="glow")return base+`background:${bg};border:2px solid ${bd};box-shadow:0 8px 22px -6px ${p.glow}`;
+  return base+`background:linear-gradient(180deg,${gr},${bg});border:2px solid ${bd};box-shadow:0 8px 20px -4px ${p.glow},inset 0 2px 0 rgba(255,255,255,.75)`};
+ $("#thPrev").innerHTML=`<div style="background:${p.bg};border:2px solid ${p.ink};border-radius:${rc};padding:16px;color:${p.tx}"><div style="font-weight:700;font-size:18px;margin-bottom:12px">HomeNokos ${t.variant==="klasik"?"":"✦"}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><span style="${bs(p.y,p.y2)}">Tombol utama</span><span style="${bs(p.g,p.g2)}">Tombol aksen</span><span style="${bs("#ffffff","#ffffff")}">Biasa</span></div></div>`}
+["#thVar","#thShape","#thBt","#thFont","#thSpk","#thDots","#thRays","#thPet","#thPk","#thAm","#thC1","#thC2","#thC3","#thC4"].forEach(i=>$(i).addEventListener("input",thPrev));
+$("#thSave").onclick=async()=>{try{T=rd();await rpc("admin_set_config",{p_key:"theme",p_value:T});toast("Tema disimpan. User melihatnya saat memuat ulang.")}catch{}};
+$("#thReset").onclick=()=>{T=JSON.parse(JSON.stringify(DEF));thDraw();toast("Dikembalikan ke bawaan (Daun). Tekan Simpan tema.")};
+
+const nwDraw=()=>{$("#nwList").innerHTML=news.length?news.map((n,i)=>`<div class="bcard">
+  <div class="row"><b>Pengumuman ${i+1}</b><label class="chk" style="margin:0 0 0 auto"><input type="checkbox" data-i="${i}" data-k="active" ${n.active!==false?"checked":""}> Tampil</label><button class="btn red sm" data-del="${i}">Hapus</button></div>
+  <label class="lbl">Judul</label><input class="inp" data-i="${i}" data-k="title" value="${esc(n.title)}" maxlength="80">
+  <label class="lbl">Isi</label><textarea class="inp" rows="3" data-i="${i}" data-k="text" maxlength="600">${esc(n.text)}</textarea>
+  <label class="lbl">Link tombol "Buka" (opsional, https://…)</label><input class="inp" data-i="${i}" data-k="link" value="${esc(n.link)}">
+  <div class="row" style="margin-top:10px"><span class="mono" style="text-transform:none;letter-spacing:0">${n.ts?"Dibuat "+fdt(n.ts):""}</span><button class="btn ghost sm" data-bump="${i}" style="margin-left:auto">Tandai sebagai baru</button></div>
+ </div>`).join(""):'<div class="empty">Belum ada pengumuman</div>'};
+$("#nwList").oninput=e=>{const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined)return;news[i][k]=t.type==="checkbox"?t.checked:t.value};
+$("#nwList").onclick=e=>{const d=e.target.closest("[data-del]"),b=e.target.closest("[data-bump]");
+ if(d){news.splice(+d.dataset.del,1);nwDraw()}
+ if(b){news[+b.dataset.bump].ts=Date.now();nwDraw();toast("Ditandai baru. Tekan Simpan pengumuman.")}};
+$("#nwAdd").onclick=()=>{if(news.length>=20)return toast("Maksimal 20 pengumuman");news.unshift({title:"",text:"",link:"",active:true,ts:Date.now()});nwDraw()};
+$("#nwSave").onclick=async()=>{
+ if(news.some(n=>n.link&&!/^https?:\/\//i.test(n.link)))return toast("Link harus diawali http:// atau https://");
+ try{await rpc("admin_set_config",{p_key:"news",p_value:news.filter(n=>n.title||n.text)});toast("Pengumuman disimpan")}catch{}};
+
+async function acLoad(){
+ if(ready)return;ready=true;
+ const {data,error}=await sb.from("app_config").select("*");
+ if(error){toast("Jalankan 04_anime_pending.sql dulu ("+error.message+")");ready=false;thDraw();return}
+ const c={};(data||[]).forEach(r=>c[r.key]=r.value);
+ T=Object.assign(JSON.parse(JSON.stringify(DEF)),c.theme||{});news=Array.isArray(c.news)?c.news:[];thDraw();nwDraw()}
+thDraw();nwDraw();
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="set")acLoad()});
+})();
+</script>
 </body>
 </html>
