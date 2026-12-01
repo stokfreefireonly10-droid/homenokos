@@ -2234,7 +2234,7 @@ function smDrawP(){const l=smSpl.filter(x=>!smQp||x.name.toLowerCase().includes(
 async function smPickC(id){
   if(id===smC)return;const t=++smTok;smC=id;smOp="";smSel.clear();smOps=[];smSv=[];smArmReset();smDrawC();
   $("#smOw").classList.remove("hidden");$("#smSw").classList.remove("hidden");$("#smOl").innerHTML='<span class="mut">Memuat…</span>';$("#smSl").innerHTML='<div class="mut">Memuat layanan…</div>';$("#smCh").innerHTML="";smDrawSum();
-  try{const [o,v]=await Promise.all([dm("s3_operators",{country_id:id}),dm("s3_services",{country_id:id})]);if(t!==smTok)return;smOps=o.operators||[];smSv=(v.services||[]).sort((a,b)=>a.name.localeCompare(b.name));if(smOps.length===1)smOp=smOps[0]}
+  try{const [o,v]=await Promise.all([dm("s3_operators",{country_id:id}),dm("s3_services",{country_id:id})]);if(t!==smTok)return;smOps=(o.operators&&o.operators.length)?o.operators:["random"];smSv=(v.services||[]).sort((a,b)=>a.name.localeCompare(b.name));smOp=smOps.includes("random")?"random":smOps[0]}
   catch(x){if(t!==smTok)return;toast(x.message)}
   smDrawO();smDrawS();smDrawSum();
 }
