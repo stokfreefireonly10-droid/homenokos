@@ -692,5 +692,9 @@ thDraw();nwDraw();
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="set")acLoad()});
 })();
 </script>
+<script>
+/* sesi login dipakai bersama semua tab di domain yang sama: bila berubah (keluar / ganti akun), cek ulang dan kembali ke form login */
+sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"||ev==="SIGNED_IN"||ev==="USER_UPDATED")setTimeout(enter,0)});
+</script>
 </body>
 </html>
