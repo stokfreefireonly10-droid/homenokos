@@ -1239,8 +1239,8 @@ function bxReset(){bxInit=false;bxCl={1:null,2:null,3:null};bxC=null;bxSv=[];bxS
 
 function initBuy(){
   if(bxInit)return;bxInit=true;
-  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("")+'<button class="bxs" data-s="email"><b>Email</b><span class="d">Email siap pakai</span><span class="bxst on">READY</span></button><button class="bxs" data-s="domain"><b>Email Domain</b><span class="d">Pilih domain sendiri</span><span class="bxst on">READY</span></button>';
-  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b){b.dataset.s==="email"?emOpen():b.dataset.s==="domain"?dmOpen():bxServer(+b.dataset.s)}};
+  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("")+'<button class="bxs" data-s="email"><b>Email</b><span class="d">Email siap pakai</span><span class="bxst on">READY</span></button><button class="bxs" data-s="domain"><b>Email Domain</b><span class="d">Pilih domain sendiri</span><span class="bxst on">READY</span></button><button class="bxs" data-s="sms"><b>OTP Nokos</b><span class="d">Reguler &amp; Spesial</span><span class="bxst on">READY</span></button>';
+  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b){b.dataset.s==="email"?emOpen():b.dataset.s==="domain"?dmOpen():b.dataset.s==="sms"?smOpen():bxServer(+b.dataset.s)}};
   $("#bxCq").oninput=bxDrawCountries;
   $("#csBtn").onclick=e=>{e.stopPropagation();csToggle()};
   $("#csList").onclick=e=>{
@@ -1265,7 +1265,7 @@ function initBuy(){
   $("#bxBuy").onclick=bxConfirm;
   bxDrawSel();bxServer(server);
 }
-function bxServer(n){if(window.emClose)emClose();if(window.dmClose)dmClose();
+function bxServer(n){if(window.emClose)emClose();if(window.dmClose)dmClose();if(window.smClose)smClose();
   server=n;$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
   bxC=null;bxSv=[];bxSel.clear();bxDrawSel();$("#bxErr").textContent="";
   csLabel(null,"Memuat…");$("#csList").innerHTML="";csToggle(false);
@@ -1990,7 +1990,7 @@ function pmPoll(id,n=0){if(n>30)return;setTimeout(async()=>{try{const {order}=aw
 /* ---- email: layanan → negara → email (seperti beli nomor) ---- */
 $("#bxSrv").after(Object.assign(document.createElement("div"),{id:"emBox",className:"hidden"}));
 let emRows=[],emSv=null,emCt=null,emMine=[],emNew=null,emT=null;
-window.emOpen=()=>{if(window.dmClose)dmClose();[...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="emBox")c.classList.add("emh")});$("#emBox").classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="email"));emLoad();clearInterval(emT);emT=setInterval(emPoll,8000)};
+window.emOpen=()=>{if(window.dmClose)dmClose();if(window.smClose)smClose();[...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="emBox")c.classList.add("emh")});$("#emBox").classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="email"));emLoad();clearInterval(emT);emT=setInterval(emPoll,8000)};
 window.emClose=()=>{clearInterval(emT);const e=$("#emBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
 const emThread=x=>(x.msgs||[]).map(m=>`<div class="mut" style="margin-top:6px"><b>${m.dir==="buyer"?"Kamu":"Penjual"}:</b> ${esc(m.body)}</div>`).join("")||'<div class="mut" style="margin-top:6px">Belum ada pesan.</div>';
 const emCard=x=>{const dn=!!x.done_at;return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(x.name)}</b> <span class="mut">· ${esc(x.service||"Gmail")} · ${esc(x.country||"Indonesia")}</span></div>${dn?'<span class="xb ok">Selesai</span>':""}</div>
@@ -2059,7 +2059,7 @@ const DM_RE=/^[a-z0-9]([a-z0-9-]*\.)+[a-z]{2,}$/;
 const DM_ST={pending:["Menunggu email masuk",""],otp_received:["Pesan masuk","ok"],success:["Selesai","ok"],cancelled:["Dibatalkan / kedaluwarsa","no"]};
 window.dmClose=()=>{clearInterval(dmT);clearInterval(dmCd);const e=$("#dmBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
 window.dmOpen=()=>{
-  if(window.emClose)emClose();
+  if(window.emClose)emClose();if(window.smClose)smClose();
   [...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="dmBox")c.classList.add("emh")});
   const b=$("#dmBox");b.classList.remove("hidden");$$("#bxSrv .bxs").forEach(x=>x.classList.toggle("on",x.dataset.s==="domain"));
   if(!b.dataset.ok){b.dataset.ok="1";
@@ -2169,6 +2169,148 @@ async function dmOrdClick(e){
     if(act==="reorder"){b.disabled=true;await dm("reorder",{ref});toast("Menunggu pesan baru (20 menit)");await dmMineLoad();return}
     if(act==="finish"){b.disabled=true;await dm("finish",{ref});toast("Ditandai selesai");await dmMineLoad();return}
   }catch(x){delete dmCan[ref];toast(x.message);dmDrawOrd(true)}
+}
+
+/* ---- OTP Reguler & Spesial (API NokosMurah Server 3 lewat edge function; tanpa popup) ---- */
+(()=>{const c=document.createElement("style");c.textContent=`.smtabs{display:flex;gap:8px;margin:14px 0 4px}.smtabs button{flex:1;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}.smtabs button.on{background:#7c5cff;color:#fff;border-color:#7c5cff}#smOl button.on{background:#7c5cff;color:#fff}.smscr{max-height:270px;overflow:auto}`;document.head.appendChild(c)})();
+$("#dmBox").after(Object.assign(document.createElement("div"),{id:"smBox",className:"hidden"}));
+let smTab="reguler",smCs=[],smC=0,smOps=[],smOp="",smSv=[],smSel=new Set(),smSpl=[],smSp=0,smQty=1,smMine=[],smT=null,smArm=0,smArmT=null,smCan={},smBusy=false,smOn=true,smLastJ="",smQc="",smQs="",smQp="",smTok=0;
+const SM_ST={pending:["Menunggu OTP",""],otp_received:["OTP masuk","ok"],success:["Selesai","ok"],cancelled:["Dibatalkan / gagal","no"]};
+window.smClose=()=>{clearInterval(smT);const e=$("#smBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
+window.smOpen=()=>{
+  if(window.emClose)emClose();if(window.dmClose)dmClose();
+  [...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="smBox")c.classList.add("emh")});
+  const b=$("#smBox");b.classList.remove("hidden");$$("#bxSrv .bxs").forEach(x=>x.classList.toggle("on",x.dataset.s==="sms"));
+  if(!b.dataset.ok){b.dataset.ok="1";
+    b.innerHTML=`<hr class="dash"><div class="smtabs" id="smTabs"><button data-t="reguler" class="on">Reguler</button><button data-t="special">⭐ Spesial</button></div>
+<div id="smReg">
+<div class="step" style="margin-top:14px"><span class="stn">02</span><b>Negara</b></div>
+<input class="inp" id="smCq" placeholder="Cari negara..." autocapitalize="none" autocomplete="off" style="margin-top:12px">
+<div id="smCl" style="margin-top:10px"><div class="mut">Memuat negara…</div></div>
+<div id="smOw" class="hidden"><div class="step" style="margin-top:18px"><span class="stn">03</span><b>Operator</b></div><div class="xchip" id="smOl" style="margin-top:10px"></div></div>
+<div id="smSw" class="hidden"><div class="step" style="margin-top:18px"><span class="stn">04</span><b>Apps / Layanan</b></div>
+<input class="inp" id="smSq" placeholder="Cari layanan (WhatsApp, Telegram...)" autocapitalize="none" autocomplete="off" style="margin-top:12px">
+<div id="smSl" style="margin-top:10px"></div><div class="xchip" id="smCh" style="margin-top:10px"></div></div>
+</div>
+<div id="smSpec" class="hidden"><div class="step" style="margin-top:14px"><span class="stn">02</span><b>Layanan spesial ⭐</b></div>
+<input class="inp" id="smPq" placeholder="Cari layanan spesial..." autocapitalize="none" autocomplete="off" style="margin-top:12px">
+<div id="smPl" style="margin-top:10px"><div class="mut">Memuat layanan…</div></div></div>
+<div class="step" style="margin-top:18px"><span class="stn">05</span><b>Ringkasan &amp; beli</b></div>
+<div id="smSum" style="margin-top:12px"></div>
+<div class="mut" style="margin-top:8px">Kalau OTP tidak masuk, saldo kembali otomatis. Pembatalan baru bisa setelah 2 menit.</div>
+<div id="smOrd" style="margin-top:18px"></div>`;
+    $("#smTabs").onclick=e=>{const x=e.target.closest("[data-t]");if(!x)return;smTab=x.dataset.t;smArmReset();smTabDraw();if(smTab==="special"&&!smSpl.length)smLoadSpec()};
+    $("#smCq").oninput=e=>{smQc=e.target.value.trim().toLowerCase();smDrawC()};
+    $("#smSq").oninput=e=>{smQs=e.target.value.trim().toLowerCase();smDrawS()};
+    $("#smPq").oninput=e=>{smQp=e.target.value.trim().toLowerCase();smDrawP()};
+    $("#smCl").onclick=e=>{const r=e.target.closest("[data-id]");if(r)smPickC(+r.dataset.id)};
+    $("#smOl").onclick=e=>{const r=e.target.closest("[data-op]");if(!r)return;smOp=r.dataset.op;smArmReset();smDrawO();smDrawSum()};
+    $("#smSl").onclick=e=>{const r=e.target.closest("[data-id]");if(!r)return;const n=+r.dataset.id;smSel.has(n)?smSel.delete(n):smSel.add(n);smArmReset();smDrawS();smDrawSum()};
+    $("#smCh").onclick=e=>{const r=e.target.closest("[data-id]");if(!r)return;smSel.delete(+r.dataset.id);smArmReset();smDrawS();smDrawSum()};
+    $("#smPl").onclick=e=>{const r=e.target.closest("[data-id]");if(!r)return;smSp=+r.dataset.id;smArmReset();smDrawP();smDrawSum()};
+    $("#smSum").onclick=e=>{
+      const q=e.target.closest("[data-q]");if(q){smQty=Math.min(3,Math.max(1,smQty+ +q.dataset.q));smArmReset();smDrawSum();return}
+      if(e.target.closest("#smBuy"))smBuyTap()};
+    $("#smOrd").onclick=smOrdClick;
+    dm("s3_meta").then(j=>{smOn=j.enabled;smCs=j.countries||[];smDrawC();smDrawSum()}).catch(x=>{$("#smCl").innerHTML='<div class="empty">'+esc(x.message)+"</div>"});
+    smTabDraw();
+  }
+  smMineLoad();clearInterval(smT);smT=setInterval(smPoll,5000);
+};
+const smRow=(id,name,price,on,rad)=>`<div class="dmrow ${on?"on":""}" data-id="${id}"><span class="dmck" style="${rad?"border-radius:50%":""}">${on?"✓":""}</span><b style="flex:1;word-break:break-word">${esc(name)}</b>${price!=null?`<b>${rp(price)}</b>`:""}</div>`;
+const smList=(arr,fn,max)=>arr.length?'<div class="dmlist smscr">'+arr.slice(0,max||80).map(fn).join("")+"</div>":'<div class="empty">Tidak ditemukan</div>';
+function smTabDraw(){
+  $$("#smTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===smTab));
+  $("#smReg").classList.toggle("hidden",smTab!=="reguler");$("#smSpec").classList.toggle("hidden",smTab!=="special");smDrawSum();
+}
+function smDrawC(){const l=smCs.filter(c=>!smQc||c.name.toLowerCase().includes(smQc));$("#smCl").innerHTML=smCs.length?smList(l,c=>smRow(c.id,c.name,null,c.id===smC,true)):'<div class="mut">Memuat negara…</div>'}
+function smDrawO(){$("#smOl").innerHTML=smOps.map(o=>`<button data-op="${esc(o)}" class="${o===smOp?"on":""}">${esc(o)}</button>`).join("")||'<span class="mut">Operator tidak tersedia</span>'}
+function smDrawS(){
+  const l=smSv.filter(x=>!smQs||x.name.toLowerCase().includes(smQs));
+  $("#smSl").innerHTML=smSv.length?smList(l,x=>smRow(x.id,x.name,x.price,smSel.has(x.id))):'<div class="mut">Memuat layanan…</div>';
+  $("#smCh").innerHTML=[...smSel].map(i=>smSv.find(x=>x.id===i)).filter(Boolean).map(x=>`<button data-id="${x.id}">${esc(x.name)} ${rp(x.price)} ×</button>`).join("");
+}
+function smDrawP(){const l=smSpl.filter(x=>!smQp||x.name.toLowerCase().includes(smQp));$("#smPl").innerHTML=smSpl.length?smList(l,x=>smRow(x.id,x.name,x.price,x.id===smSp,true)):'<div class="mut">Memuat layanan…</div>'}
+async function smPickC(id){
+  if(id===smC)return;const t=++smTok;smC=id;smOp="";smSel.clear();smOps=[];smSv=[];smArmReset();smDrawC();
+  $("#smOw").classList.remove("hidden");$("#smSw").classList.remove("hidden");$("#smOl").innerHTML='<span class="mut">Memuat…</span>';$("#smSl").innerHTML='<div class="mut">Memuat layanan…</div>';$("#smCh").innerHTML="";smDrawSum();
+  try{const [o,v]=await Promise.all([dm("s3_operators",{country_id:id}),dm("s3_services",{country_id:id})]);if(t!==smTok)return;smOps=o.operators||[];smSv=(v.services||[]).sort((a,b)=>a.name.localeCompare(b.name));if(smOps.length===1)smOp=smOps[0]}
+  catch(x){if(t!==smTok)return;toast(x.message)}
+  smDrawO();smDrawS();smDrawSum();
+}
+async function smLoadSpec(){try{const j=await dm("s3_special");smSpl=(j.services||[]).sort((a,b)=>a.name.localeCompare(b.name));smDrawP()}catch(x){$("#smPl").innerHTML='<div class="empty">'+esc(x.message)+"</div>"}}
+function smArmReset(){smArm=0;clearTimeout(smArmT)}
+function smTotal(){
+  if(smTab==="special"){const x=smSpl.find(i=>i.id===smSp);return x?x.price*smQty:0}
+  return [...smSel].reduce((t,i)=>t+(smSv.find(x=>x.id===i)?.price||0),0)*smQty;
+}
+function smReady(){return smTab==="special"?!!smSp:!!(smC&&smOp&&smSel.size)}
+function smDrawSum(){
+  const e=$("#smSum");if(!e)return;
+  if(!smOn){e.innerHTML='<div class="empty">OTP sedang ditutup admin</div>';return}
+  const tot=smTotal(),n=smSel.size,sp=smTab==="special";
+  const info=sp?(smSp?"Harga yang dikenakan":"Pilih satu layanan spesial"):(n?n+" layanan dipilih":"Pilih negara, operator, lalu layanan");
+  e.innerHTML=`<div class="item" style="display:block"><div class="dmq"><div class="qb2"><span class="mut">Jumlah</span><button data-q="-1" aria-label="Kurangi">−</button><b style="min-width:22px;text-align:center">${smQty}</b><button data-q="1" aria-label="Tambah">+</button></div><div style="text-align:right"><div class="mut">Total Harga</div><b style="font-size:24px">${rp(tot)}</b></div></div><div class="mut" style="margin-top:8px">${info}</div></div>
+<button class="btn g" id="smBuy" style="width:100%;margin-top:12px" ${smReady()&&!smBusy?"":"disabled"}>${smBusy?"Memproses…":smArm?"Ketuk lagi untuk membeli · "+rp(tot):"Beli Nomor OTP"+(sp?" (Spesial)":"")+" × "+smQty}</button>`;
+}
+function smBuyTap(){
+  if(smBusy||!smReady())return;
+  if(!smArm){smArm=1;smDrawSum();clearTimeout(smArmT);smArmT=setTimeout(()=>{smArm=0;smDrawSum()},6000);return}
+  smArmReset();smBuy();
+}
+async function smBuy(){
+  smBusy=true;smDrawSum();
+  try{const p=smTab==="special"?{mode:"special",service_id:smSp,qty:smQty}:{mode:"reguler",country_id:smC,operator:smOp,service_ids:[...smSel],qty:smQty};
+    const j=await dm("s3_buy",p);toast(j.bought<j.requested?"Berhasil "+j.bought+" dari "+j.requested+(j.note?" · "+j.note:""):"Nomor berhasil dibeli");
+    loadProfile();await smMineLoad();const n=$("#smOrd");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})}
+  catch(x){toast(x.message)}
+  smBusy=false;smDrawSum();
+}
+async function smMineLoad(){try{const j=await dm("s3_mine");smMine=j.orders||[];smDrawOrd(true)}catch(x){}}
+const smActive=o=>o.status==="pending"||o.status==="otp_received";
+function smCard(o){
+  const st=SM_ST[o.status]||[o.status,""],cn=smCan[o.order_id];
+  const otps=Array.isArray(o.otps)?o.otps:[];
+  let h=`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(o.service||"OTP")}</b>${o.special?' <span class="mut">⭐ Spesial</span>':""}</div><span class="xb ${st[1]}">${st[0]}</span></div>
+<div class="xcr">${o.phone?esc(o.phone):"Menyiapkan nomor…"}</div>`;
+  if(o.status==="pending")h+=`<div class="mut" style="margin-top:8px">Menunggu OTP · kode muncul otomatis di sini</div>`;
+  if(o.otp)h+=`<div style="margin-top:10px"><div class="mut">Kode OTP terbaru</div><div class="dmcode">${esc(o.otp)}</div></div>`;
+  if(otps.length>1)h+=otps.map(x=>`<div class="mut" style="margin-top:6px">• ${esc(x.code||x.otp||x)}</div>`).join("");
+  if(o.status==="cancelled")h+=`<div class="mut" style="margin-top:8px">${o.refund_done?"Saldo kembali "+rp(o.refunded):"Memproses pengembalian saldo…"}</div>`;
+  const b=[];
+  if(o.phone)b.push(`<button data-cpy="${esc(o.phone)}">Salin nomor</button>`);
+  if(o.otp)b.push(`<button data-cpy="${esc(o.otp)}">Salin kode</button>`);
+  if(smActive(o))b.push(`<button data-act="resend" data-id="${o.order_id}">Kirim ulang</button>`);
+  if(o.status==="otp_received")b.push(`<button data-act="finish" data-id="${o.order_id}">✅ Selesai</button>`);
+  if(o.status==="pending"&&!cn)b.push(`<button data-act="cprev" data-id="${o.order_id}">Batalkan</button>`);
+  if(b.length)h+=`<div class="xchip" style="margin-top:10px">${b.join("")}</div>`;
+  if(cn)h+=`<div class="mut" style="margin-top:10px">${cn.busy?"Memproses…":"Saldo kembali sampai "+rp(o.price)+" kalau dibatalkan sekarang."}</div><div class="xchip" style="margin-top:8px"><button data-act="cyes" data-id="${o.order_id}" ${cn.busy?"disabled":""}>Ya, batalkan</button><button data-act="cno" data-id="${o.order_id}" ${cn.busy?"disabled":""}>Tidak</button></div>`;
+  return h+"</div>";
+}
+function smDrawOrd(force){
+  const e=$("#smOrd");if(!e)return;
+  const j=JSON.stringify([smMine,smCan]);if(!force&&j===smLastJ)return;smLastJ=j;
+  const l=[...smMine].sort((a,b)=>(smActive(b)-smActive(a))||(b.id-a.id)).slice(0,10);
+  e.innerHTML=l.length?'<b>Nomor OTP saya</b><div style="margin-top:10px">'+l.map(smCard).join("")+"</div>":"";
+}
+async function smPoll(){
+  if($("#smBox").classList.contains("hidden")||$("#p-beli").classList.contains("hidden")||document.hidden)return;
+  const act=smMine.filter(smActive).slice(0,5);if(!act.length)return;
+  let ch=false;
+  for(const o of act){try{const j=await dm("s3_check",{order_id:o.order_id});const i=smMine.findIndex(m=>m.order_id===o.order_id);if(i>-1&&JSON.stringify(smMine[i])!==JSON.stringify(j.order)){if(j.order.status==="cancelled")loadProfile();smMine[i]=j.order;ch=true}}catch(x){}}
+  if(ch)smDrawOrd();
+}
+async function smOrdClick(e){
+  const cb=e.target.closest("[data-cpy]");if(cb){navigator.clipboard?.writeText(cb.dataset.cpy);toast("Disalin");return}
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const id=+b.dataset.id,act=b.dataset.act;
+  try{
+    if(act==="cprev"){smCan[id]={};smDrawOrd();return}
+    if(act==="cno"){delete smCan[id];smDrawOrd();return}
+    if(act==="cyes"){smCan[id]={busy:true};smDrawOrd();const j=await dm("s3_cancel",{order_id:id});delete smCan[id];toast("Dibatalkan, saldo kembali "+rp(j.refunded));loadProfile();await smMineLoad();return}
+    if(act==="resend"){b.disabled=true;await dm("s3_resend",{order_id:id});toast("Permintaan kirim ulang dikirim");return}
+    if(act==="finish"){b.disabled=true;await dm("s3_finish",{order_id:id});toast("Ditandai selesai");await smMineLoad();return}
+  }catch(x){delete smCan[id];toast(x.message);smDrawOrd(true)}
 }
 /* ---- promosi ---- */
 const PL=["TikTok","Instagram","YouTube","Twitter/X","WhatsApp","Telegram","Facebook","Lainnya"];let pl=null,pk="saldo",tiers=[],tid=null;
