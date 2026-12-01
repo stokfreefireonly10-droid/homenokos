@@ -1224,8 +1224,8 @@ function bxReset(){bxInit=false;bxCl={1:null,2:null,3:null};bxC=null;bxSv=[];bxS
 
 function initBuy(){
   if(bxInit)return;bxInit=true;
-  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("")+'<button class="bxs" data-s="email"><b>Email</b><span class="d">Email siap pakai</span><span class="bxst on">READY</span></button>';
-  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b){b.dataset.s==="email"?emOpen():bxServer(+b.dataset.s)}};
+  $("#bxSrv").innerHTML=[1,2,3].map(n=>`<button class="bxs ${n===server?"on":""}" data-s="${n}"><b>Server ${n}</b><span class="d">${esc(SRV_D[n])}</span><span class="bxst" id="bxst${n}">…</span></button>`).join("")+'<button class="bxs" data-s="email"><b>Email</b><span class="d">Email siap pakai</span><span class="bxst on">READY</span></button><button class="bxs" data-s="domain"><b>Email Domain</b><span class="d">Pilih domain sendiri</span><span class="bxst on">READY</span></button>';
+  $("#bxSrv").onclick=e=>{const b=e.target.closest("[data-s]");if(b){b.dataset.s==="email"?emOpen():b.dataset.s==="domain"?dmOpen():bxServer(+b.dataset.s)}};
   $("#bxCq").oninput=bxDrawCountries;
   $("#csBtn").onclick=e=>{e.stopPropagation();csToggle()};
   $("#csList").onclick=e=>{
@@ -1250,7 +1250,7 @@ function initBuy(){
   $("#bxBuy").onclick=bxConfirm;
   bxDrawSel();bxServer(server);
 }
-function bxServer(n){if(window.emClose)emClose();
+function bxServer(n){if(window.emClose)emClose();if(window.dmClose)dmClose();
   server=n;$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
   bxC=null;bxSv=[];bxSel.clear();bxDrawSel();$("#bxErr").textContent="";
   csLabel(null,"Memuat…");$("#csList").innerHTML="";csToggle(false);
@@ -1975,7 +1975,7 @@ function pmPoll(id,n=0){if(n>30)return;setTimeout(async()=>{try{const {order}=aw
 /* ---- email: layanan → negara → email (seperti beli nomor) ---- */
 $("#bxSrv").after(Object.assign(document.createElement("div"),{id:"emBox",className:"hidden"}));
 let emRows=[],emSv=null,emCt=null,emMine=[],emNew=null,emT=null;
-window.emOpen=()=>{[...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="emBox")c.classList.add("emh")});$("#emBox").classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="email"));emLoad();clearInterval(emT);emT=setInterval(emPoll,8000)};
+window.emOpen=()=>{if(window.dmClose)dmClose();[...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="emBox")c.classList.add("emh")});$("#emBox").classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="email"));emLoad();clearInterval(emT);emT=setInterval(emPoll,8000)};
 window.emClose=()=>{clearInterval(emT);const e=$("#emBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
 const emThread=x=>(x.msgs||[]).map(m=>`<div class="mut" style="margin-top:6px"><b>${m.dir==="buyer"?"Kamu":"Penjual"}:</b> ${esc(m.body)}</div>`).join("")||'<div class="mut" style="margin-top:6px">Belum ada pesan.</div>';
 const emCard=x=>{const dn=!!x.done_at;return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(x.name)}</b> <span class="mut">· ${esc(x.service||"Gmail")} · ${esc(x.country||"Indonesia")}</span></div>${dn?'<span class="xb ok">Selesai</span>':""}</div>
@@ -2028,6 +2028,133 @@ $("#emBox").onclick=async e=>{
  const {data,error}=await sb.rpc("email_buy",{p_pid:+t.dataset.eb});if(error){toast(error.message);t.disabled=false;return}
  toast("Berhasil");loadProfile();emNew=data.id;await emLoad();const n=$("#emNew");if(n)n.scrollIntoView({behavior:"smooth",block:"center"})};
 const sv=$("#bxSrv");
+
+/* ---- Email Domain (API NokosMurah lewat edge function homenokos-domain; tanpa popup) ---- */
+const FN_DM=SB_URL+"/functions/v1/homenokos-domain";
+async function dm(action,data={}){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(FN_DM,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY)},body:JSON.stringify({action,...data})});
+  const j=await r.json().catch(()=>({error:"Respons tidak valid"}));
+  if(!r.ok||j.error)throw new Error(j.error||"Gagal");return j;
+}
+(()=>{const c=document.createElement("style");c.textContent=`.dmrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,.25);cursor:pointer}.dmrow:last-child{border-bottom:0}.dmrow.on{background:rgba(124,92,255,.14)}.dmrow.off{opacity:.45;cursor:not-allowed}.dmck{width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;flex:none;font-size:14px;line-height:1;background:#fff;color:#fff}.dmrow.on .dmck{background:#7c5cff;border-color:#7c5cff}.dmlist{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.dmq{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.dmq .qb2{display:flex;align-items:center;gap:12px}.dmq .qb2 button{width:40px;height:40px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:700;cursor:pointer}.dmcode{font-family:var(--mono);font-size:26px;font-weight:800;letter-spacing:4px;word-break:break-all}`;document.head.appendChild(c)})();
+$("#emBox").after(Object.assign(document.createElement("div"),{id:"dmBox",className:"hidden"}));
+let dmSite="",dmDom=[],dmSel=new Set(),dmQty=1,dmQ="",dmMine=[],dmT=null,dmCd=null,dmArm=0,dmArmT=null,dmCan={},dmBusy=false,dmTok=0,dmOn=true,dmNewRefs=[],dmLastJ="",dmSiteT=null;
+const DM_RE=/^[a-z0-9]([a-z0-9-]*\.)+[a-z]{2,}$/;
+const DM_ST={pending:["Menunggu email masuk",""],otp_received:["Pesan masuk","ok"],success:["Selesai","ok"],cancelled:["Dibatalkan / kedaluwarsa","no"]};
+window.dmClose=()=>{clearInterval(dmT);clearInterval(dmCd);const e=$("#dmBox");if(!e)return;e.classList.add("hidden");$$("#buyPanel .emh").forEach(c=>c.classList.remove("emh"))};
+window.dmOpen=()=>{
+  if(window.emClose)emClose();
+  [...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c.id!=="dmBox")c.classList.add("emh")});
+  const b=$("#dmBox");b.classList.remove("hidden");$$("#bxSrv .bxs").forEach(x=>x.classList.toggle("on",x.dataset.s==="domain"));
+  if(!b.dataset.ok){b.dataset.ok="1";
+    b.innerHTML=`<hr class="dash"><div class="step"><span class="stn">02</span><b>Website target</b></div>
+<input class="inp" id="dmSite" placeholder="Ketik domain, mis. shopee.co.id atau instagram.com" autocapitalize="none" autocomplete="off" spellcheck="false" style="margin-top:12px">
+<div class="mut" style="margin-top:8px">Bisa website apa saja. Daftar populer di bawah hanya pintasan, bukan batasan.</div>
+<div class="xchip" id="dmSites" style="margin-top:10px"></div>
+<div class="step" style="margin-top:18px"><span class="stn">03</span><b>Pilih domain email</b></div>
+<input class="inp" id="dmQ" placeholder="Cari domain..." autocapitalize="none" autocomplete="off" style="margin-top:12px">
+<div id="dmDom" style="margin-top:10px"><div class="mut">Isi website target dulu.</div></div>
+<div class="step" style="margin-top:18px"><span class="stn">04</span><b>Ringkasan &amp; beli</b></div>
+<div id="dmSum" style="margin-top:12px"></div>
+<div class="mut" style="margin-top:8px">Waktu tunggu 20 menit. Kalau dibatalkan atau tidak ada email masuk, saldo dikembalikan dikurangi biaya batal (tergantung domain).</div>
+<div id="dmOrd" style="margin-top:18px"></div>`;
+    $("#dmSite").oninput=e=>{dmSite=e.target.value.trim().toLowerCase();clearTimeout(dmSiteT);dmSiteT=setTimeout(dmLoadDom,600)};
+    $("#dmQ").oninput=e=>{dmQ=e.target.value.trim().toLowerCase();dmDrawDom()};
+    $("#dmSites").onclick=e=>{const x=e.target.closest("[data-site]");if(!x)return;$("#dmSite").value=dmSite=x.dataset.site;dmLoadDom()};
+    $("#dmDom").onclick=e=>{const r=e.target.closest("[data-d]");if(!r||r.classList.contains("off"))return;const n=r.dataset.d;dmSel.has(n)?dmSel.delete(n):dmSel.add(n);dmArmReset();dmDrawDom();dmDrawSum()};
+    $("#dmSum").onclick=e=>{
+      const q=e.target.closest("[data-q]");if(q){dmQty=Math.min(5,Math.max(1,dmQty+ +q.dataset.q));dmArmReset();dmDrawSum();return}
+      if(e.target.closest("#dmBuy"))dmBuyTap()};
+    $("#dmOrd").onclick=dmOrdClick;
+    dm("sites").then(j=>{dmOn=j.enabled;$("#dmSites").innerHTML=(j.sites||[]).slice(0,12).map(s=>`<button data-site="${esc(s.site)}">${esc(s.name||s.site)}</button>`).join("");dmDrawSum()}).catch(x=>toast(x.message));
+    dmDrawSum();
+  }
+  dmMineLoad();clearInterval(dmT);dmT=setInterval(dmPoll,5000);clearInterval(dmCd);dmCd=setInterval(dmTick,1000);
+};
+async function dmLoadDom(){
+  const t=++dmTok;dmSel.clear();dmDom=[];dmArmReset();dmDrawSum();
+  if(!DM_RE.test(dmSite)){$("#dmDom").innerHTML='<div class="mut">'+(dmSite?"Format website belum benar, contoh: shopee.co.id":"Isi website target dulu.")+"</div>";return}
+  $("#dmDom").innerHTML='<div class="mut">Memuat domain…</div>';
+  try{const j=await dm("domains",{site:dmSite});if(t!==dmTok)return;dmDom=j.domains||[]}
+  catch(x){if(t!==dmTok)return;$("#dmDom").innerHTML='<div class="empty">'+esc(x.message)+"</div>";return}
+  dmDrawDom();
+}
+function dmDrawDom(){
+  if(!dmDom.length){if(DM_RE.test(dmSite))$("#dmDom").innerHTML='<div class="empty">Belum ada domain tersedia untuk website ini</div>';return}
+  const l=dmDom.filter(d=>!dmQ||d.name.includes(dmQ));
+  $("#dmDom").innerHTML=l.length?'<div class="dmlist">'+l.map(d=>`<div class="dmrow ${dmSel.has(d.name)?"on":""} ${d.available?"":"off"}" data-d="${esc(d.name)}"><span class="dmck">${dmSel.has(d.name)?"✓":""}</span><b style="flex:1;word-break:break-all">${esc(d.name)}</b><span class="mut">(${d.stock})</span><b>${rp(d.price)}</b></div>`).join("")+"</div>":'<div class="empty">Domain tidak ditemukan</div>';
+}
+const dmPrice=()=>{const s=dmDom.filter(d=>dmSel.has(d.name));return s.length?Math.max(...s.map(d=>d.price)):0};
+function dmArmReset(){dmArm=0;clearTimeout(dmArmT)}
+function dmDrawSum(){
+  const e=$("#dmSum");if(!e)return;
+  if(!dmOn){e.innerHTML='<div class="empty">Email domain sedang ditutup admin</div>';return}
+  const p=dmPrice(),tot=p*dmQty,n=dmSel.size;
+  e.innerHTML=`<div class="item" style="display:block"><div class="dmq"><div class="qb2"><span class="mut">Jumlah</span><button data-q="-1" aria-label="Kurangi">−</button><b style="min-width:22px;text-align:center">${dmQty}</b><button data-q="1" aria-label="Tambah">+</button></div><div style="text-align:right"><div class="mut">Total Harga</div><b style="font-size:24px">${rp(tot)}</b></div></div>
+<div class="mut" style="margin-top:8px">${n?n+" domain dipilih"+(n>1?" · sistem memilih yang tersedia, biaya mengikuti domain termahal":""):"Pilih minimal satu domain email"}</div></div>
+<button class="btn g" id="dmBuy" style="width:100%;margin-top:12px" ${n&&!dmBusy?"":"disabled"}>${dmBusy?"Memproses…":dmArm?"Ketuk lagi untuk membeli · "+rp(tot):"Beli Email"}</button>`;
+}
+function dmBuyTap(){
+  if(dmBusy||!dmSel.size)return;
+  if(!dmArm){dmArm=1;dmDrawSum();clearTimeout(dmArmT);dmArmT=setTimeout(()=>{dmArm=0;dmDrawSum()},6000);return}
+  dmArmReset();dmBuy();
+}
+async function dmBuy(){
+  dmBusy=true;dmDrawSum();
+  try{const j=await dm("buy",{site:dmSite,domains:[...dmSel],qty:dmQty});
+    dmNewRefs=j.refs||[];toast(j.bought<j.requested?"Berhasil "+j.bought+" dari "+j.requested+(j.note?" · "+j.note:""):"Email berhasil dibeli");
+    loadProfile();await dmMineLoad();const n=$("#dmOrd");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})}
+  catch(x){toast(x.message)}
+  dmBusy=false;dmDrawSum();
+}
+async function dmMineLoad(){try{const j=await dm("mine");dmMine=j.orders||[];dmDrawOrd(true)}catch(x){}}
+const dmActive=o=>o.status==="pending"||o.status==="otp_received";
+function dmLeft(o){const t=o.wait_expires_at?new Date(o.wait_expires_at).getTime()-Date.now():0;if(t<=0)return"00:00";const s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function dmMsgs(o){const m=Array.isArray(o.messages)?o.messages:[];return m.map(x=>{const t=typeof x==="string"?x:(x.code||x.otp||x.body||x.text||x.subject||JSON.stringify(x));return`<div class="mut" style="margin-top:6px;word-break:break-all">• ${esc(t)}</div>`}).join("")}
+function dmCard(o){
+  const st=DM_ST[o.status]||[o.status,""],cn=dmCan[o.ref];
+  let h=`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(o.site)}</b> <span class="mut">· ${esc(o.domain||"")}</span></div><span class="xb ${st[1]}">${st[0]}</span></div>
+<div class="xcr">${o.email?esc(o.email):"Menyiapkan email…"}</div>`;
+  if(o.status==="pending")h+=`<div class="mut" style="margin-top:8px">Sisa waktu tunggu <b data-cd="${esc(o.ref)}">${dmLeft(o)}</b> · pesan muncul otomatis di sini</div>`;
+  if(o.otp)h+=`<div style="margin-top:10px"><div class="mut">Kode terbaru</div><div class="dmcode">${esc(o.otp)}</div></div>`;
+  if(o.status!=="pending"&&o.status!=="cancelled")h+=dmMsgs(o);
+  if(o.status==="cancelled")h+=`<div class="mut" style="margin-top:8px">${o.refund_done?"Saldo kembali "+rp(o.refunded):"Memproses pengembalian saldo…"}</div>`;
+  const b=[];
+  if(o.email)b.push(`<button data-cpy="${esc(o.email)}">Salin email</button>`);
+  if(o.otp)b.push(`<button data-cpy="${esc(o.otp)}">Salin kode</button>`);
+  if(o.status==="otp_received"){b.push(`<button data-act="reorder" data-ref="${esc(o.ref)}">Minta pesan baru</button>`,`<button data-act="finish" data-ref="${esc(o.ref)}">✅ Selesai</button>`)}
+  if(o.status==="pending"&&!cn)b.push(`<button data-act="cprev" data-ref="${esc(o.ref)}">Batalkan</button>`);
+  if(b.length)h+=`<div class="xchip" style="margin-top:10px">${b.join("")}</div>`;
+  if(cn)h+=`<div class="mut" style="margin-top:10px">${cn.busy?"Memproses…":"Saldo kembali "+rp(cn.refund)+" kalau dibatalkan sekarang."}</div><div class="xchip" style="margin-top:8px"><button data-act="cyes" data-ref="${esc(o.ref)}" ${cn.busy?"disabled":""}>Ya, batalkan</button><button data-act="cno" data-ref="${esc(o.ref)}" ${cn.busy?"disabled":""}>Tidak</button></div>`;
+  return h+"</div>";
+}
+function dmDrawOrd(force){
+  const e=$("#dmOrd");if(!e)return;
+  const j=JSON.stringify([dmMine,dmCan]);if(!force&&j===dmLastJ)return;dmLastJ=j;
+  const l=[...dmMine].sort((a,b)=>(dmActive(b)-dmActive(a))||(b.id-a.id)).slice(0,10);
+  e.innerHTML=l.length?'<b>Email domain saya</b><div style="margin-top:10px">'+l.map(dmCard).join("")+"</div>":"";
+}
+function dmTick(){$$("#dmBox [data-cd]").forEach(x=>{const o=dmMine.find(m=>m.ref===x.dataset.cd);if(o)x.textContent=dmLeft(o)})}
+async function dmPoll(){
+  if($("#dmBox").classList.contains("hidden")||$("#p-beli").classList.contains("hidden")||document.hidden)return;
+  const act=dmMine.filter(dmActive).slice(0,5);if(!act.length)return;
+  let ch=false;
+  for(const o of act){try{const j=await dm("check",{ref:o.ref});const i=dmMine.findIndex(m=>m.ref===o.ref);if(i>-1&&JSON.stringify(dmMine[i])!==JSON.stringify(j.order)){if(j.order.status==="cancelled")loadProfile();dmMine[i]=j.order;ch=true}}catch(x){}}
+  if(ch)dmDrawOrd();
+}
+async function dmOrdClick(e){
+  const cb=e.target.closest("[data-cpy]");if(cb){navigator.clipboard?.writeText(cb.dataset.cpy);toast("Disalin");return}
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const ref=b.dataset.ref,act=b.dataset.act;
+  try{
+    if(act==="cprev"){dmCan[ref]={refund:0,busy:true};dmDrawOrd();const j=await dm("cancel_preview",{ref});dmCan[ref]={refund:j.refund};dmDrawOrd();return}
+    if(act==="cno"){delete dmCan[ref];dmDrawOrd();return}
+    if(act==="cyes"){dmCan[ref]={...dmCan[ref],busy:true};dmDrawOrd();const j=await dm("cancel",{ref});delete dmCan[ref];toast("Dibatalkan, saldo kembali "+rp(j.refunded));loadProfile();await dmMineLoad();return}
+    if(act==="reorder"){b.disabled=true;await dm("reorder",{ref});toast("Menunggu pesan baru (20 menit)");await dmMineLoad();return}
+    if(act==="finish"){b.disabled=true;await dm("finish",{ref});toast("Ditandai selesai");await dmMineLoad();return}
+  }catch(x){delete dmCan[ref];toast(x.message);dmDrawOrd(true)}
+}
 /* ---- promosi ---- */
 const PL=["TikTok","Instagram","YouTube","Twitter/X","WhatsApp","Telegram","Facebook","Lainnya"];let pl=null,pk="saldo",tiers=[],tid=null;
 $("#prPl").innerHTML=PL.map(p=>`<button data-p="${p}">${p}</button>`).join("");
