@@ -607,6 +607,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
     <div class="a-f"><label class="a-l" for="aPass">Kata sandi</label><div class="pw"><input class="inp" id="aPass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"><button type="button" class="eye" id="aEye" aria-label="Lihat sandi"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="a-f hidden" id="fConf"><label class="a-l" for="aPass2">Konfirmasi kata sandi</label><input class="inp" id="aPass2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"></div>
     <div class="a-f hidden" id="fRef"><label class="a-l" for="aRef">Kode referral (opsional)</label><input class="inp" id="aRef" autocapitalize="characters" placeholder="Contoh: AB12CD3"></div>
+    <div id="aCap" style="margin:4px 0 10px"></div>
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">Masuk</button>
     <div class="gdiv">atau</div>
@@ -1002,7 +1003,9 @@ function showVerify(email){
 }
 $("#vBack").onclick=()=>{clearInterval(resendT);$("#aVerify").classList.add("hidden");$("#aMain").classList.remove("hidden");setMode(regMode)};
 $("#vResend").onclick=async()=>{
-  const {error}=await sb.auth.resend({type:"signup",email:pendingEmail});
+  const ct=CAP_KEY?await capFresh():"";
+  if(CAP_KEY&&!ct){$("#vErr").textContent="Verifikasi keamanan belum selesai. Kembali ke halaman masuk, lalu coba lagi.";return}
+  const {error}=await sb.auth.resend({type:"signup",email:pendingEmail,options:CAP_KEY?{captchaToken:ct}:{}});
   if(error){$("#vErr").textContent=/rate|second|too many/i.test(error.message)?"Terlalu sering. Tunggu sebentar lalu coba lagi.":error.message;return}
   $("#vErr").textContent="";toast("Kode baru dikirim");startCooldown(60);
 };
@@ -1020,6 +1023,16 @@ $("#vGo").onclick=async()=>{
   $("#vGo").disabled=false;
 };
 
+/* ---------- hCaptcha (captcha login & daftar) ---------- */
+const CAP_KEY="35ee2ea2-483a-4b40-9724-7d2e71909f38";   // <-- tempel Site Key hCaptcha di sini (yang publik). Kosong = captcha mati
+let capId=null,capTok="";
+if(CAP_KEY){const sc=document.createElement("script");sc.src="https://js.hcaptcha.com/1/api.js?render=explicit";sc.async=true;sc.onload=()=>capInit();document.head.appendChild(sc)}
+function capInit(){if(!CAP_KEY||capId!==null||!window.hcaptcha||!$("#aCap"))return;capId=hcaptcha.render("aCap",{sitekey:CAP_KEY,theme:"light",callback:t=>{capTok=t},"expired-callback":()=>{capTok=""},"error-callback":()=>{capTok=""}})}
+const capOpt=()=>CAP_KEY?{captchaToken:capTok}:{};
+function capReset(){capTok="";if(capId!==null&&window.hcaptcha)hcaptcha.reset(capId)}
+async function capFresh(){if(!CAP_KEY)return"";capReset();for(let i=0;i<48&&!capTok;i++)await new Promise(r=>setTimeout(r,250));return capTok}
+const capNeed=e=>{if(CAP_KEY&&!capTok){e.textContent="Selesaikan verifikasi keamanan dulu";return true}return false};
+
 /* ---------- daftar dan masuk ---------- */
 $("#aGo").onclick=async()=>{
   const e=$("#aErr");e.textContent="";
@@ -1030,28 +1043,30 @@ $("#aGo").onclick=async()=>{
     if(!/^[a-z0-9_]{3,20}$/.test(id))return e.textContent="Username 3-20 karakter: huruf kecil, angka, _";
     if(p.length<6)return e.textContent="Kata sandi minimal 6 karakter";
     if(p!==p2)return e.textContent="Konfirmasi kata sandi tidak sama";
+    if(capNeed(e))return;
     $("#aGo").disabled=true;
     try{
-      const {data,error}=await sb.auth.signUp({email:em,password:p,options:{data:{username:id,display_name:id,ref:$("#aRef").value.trim().toUpperCase()}}});
+      const {data,error}=await sb.auth.signUp({email:em,password:p,options:{...capOpt(),data:{username:id,display_name:id,ref:$("#aRef").value.trim().toUpperCase()}}});
       if(error)throw error;
       if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw new Error("already registered");
       if(data.session){await boot()}else{showVerify(em)}
     }catch(x){e.textContent=/already|registered/i.test(x.message)?"Email sudah terdaftar. Silakan masuk.":/database error|username|duplicate|unique/i.test(x.message)?"Username sudah dipakai":/rate|second|too many/i.test(x.message)?"Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.":x.message}
-    $("#aGo").disabled=false;return;
+    capReset();$("#aGo").disabled=false;return;
   }
   if(!id)return e.textContent="Isi email atau username";
   if(p.length<6)return e.textContent="Kata sandi minimal 6 karakter";
   const em=id.includes("@")?id:mail(id);
+  if(capNeed(e))return;
   $("#aGo").disabled=true;
   try{
-    const {error}=await sb.auth.signInWithPassword({email:em,password:p});
+    const {error}=await sb.auth.signInWithPassword({email:em,password:p,options:capOpt()});
     if(error)throw error;
     await boot();
   }catch(x){
-    if(/not confirmed/i.test(x.message)){await sb.auth.resend({type:"signup",email:em}).catch(()=>{});showVerify(em)}
+    if(/not confirmed/i.test(x.message)){await sb.auth.resend({type:"signup",email:em,options:CAP_KEY?{captchaToken:await capFresh()}:{}}).catch(()=>{});showVerify(em)}
     else e.textContent=/Invalid login/i.test(x.message)?(id.includes("@")?"Email atau sandi salah":"Username atau sandi salah. Kalau daftar dengan email, masuk memakai email."):x.message;
   }
-  $("#aGo").disabled=false;
+  capReset();$("#aGo").disabled=false;
 };
 
 /* ================= DATA BERANDA ================= */
