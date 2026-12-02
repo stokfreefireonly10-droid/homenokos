@@ -972,6 +972,20 @@ function animateIn(){
   ScrollTrigger.refresh();
 }
 
+/* ===== Hover & tekan (GSAP) ===== */
+(function(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const SEL=".card,.crow,.qa,.qb,.item,.order,.btn,.chip,.pay button";
+  const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const lift=(el,y,sc)=>gsap.to(el,{y,scale:sc,duration:.35,ease:"power3.out",overwrite:"auto"});
+  if(fine){
+    document.addEventListener("pointerover",e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||el.contains(e.relatedTarget)||el.closest("#modal,#notifGate,nav"))return;lift(el,-4,1.015)});
+    document.addEventListener("pointerout",e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||el.contains(e.relatedTarget))return;lift(el,0,1)});
+  }
+  document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".btn,.chip,.qa,.qb,.crow,nav button");if(el)gsap.to(el,{scale:.95,duration:.12,ease:"power2.out",overwrite:"auto"})});
+  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{gsap.to(".btn,.chip,.qa,.qb,.crow,nav button",{scale:1,duration:.45,ease:"elastic.out(1,.5)",overwrite:"auto"})}));
+})();
+
 /* ================= AUTH ================= */
 let regMode=false,pendingEmail="",resendT=null;
 function setMode(r){
