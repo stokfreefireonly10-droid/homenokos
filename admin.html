@@ -712,5 +712,38 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");i
 /* sesi login dipakai bersama semua tab di domain yang sama: bila berubah (keluar / ganti akun), cek ulang dan kembali ke form login */
 sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"||ev==="SIGNED_IN"||ev==="USER_UPDATED")setTimeout(enter,0)});
 </script>
+<script>
+/* ===== Hubungkan ke situs Gmail Fresh: tandai Gmail terjual -> saldo user cair ===== */
+(()=>{
+const GF_URL="https://vmobtidohxtsosmayyui.supabase.co",GF_KEY="sb_publishable_jD7JEPYuaMzPYgWv59s1YA_W7gcI2Hn";
+const gf=supabase.createClient(GF_URL,GF_KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:"gf-none"}});
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="gf">Gmail Fresh</button>');
+($("#t-extra")||$("#t-set")).after(Object.assign(document.createElement("section"),{id:"t-gf",className:"hidden",innerHTML:`
+<div class="card"><b>Tandai Gmail terjual (situs Gmail Fresh)</b>
+<div class="mut" style="margin:6px 0 10px">Tempel alamat Gmail yang sudah laku di HomeNokos. Penjualnya di situs Gmail Fresh otomatis menerima saldo.</div>
+<label class="lbl">Kunci rahasia</label>
+<input class="inp" id="gfKey" type="password" placeholder="Kunci dari admin Gmail Fresh, Pengaturan, Hubungkan ke HomeNokos">
+<button class="btn ghost sm" id="gfSaveKey" style="margin-top:8px">Simpan kunci di browser ini</button>
+<label class="lbl" style="margin-top:14px">Daftar Gmail (satu per baris)</label>
+<textarea class="inp" id="gfTx" rows="6" placeholder="nama1@gmail.com&#10;nama2@gmail.com"></textarea>
+<button class="btn g sm" id="gfGo" style="margin-top:10px">Tandai terjual</button>
+<div class="mut" id="gfRes" style="margin-top:10px"></div></div>`}));
+try{$("#gfKey").value=localStorage.getItem("gf_key")||""}catch(e){}
+$("#gfSaveKey").onclick=()=>{try{localStorage.setItem("gf_key",$("#gfKey").value.trim());toast("Kunci disimpan")}catch(e){toast("Gagal menyimpan")}};
+$("#gfGo").onclick=async()=>{
+ const key=$("#gfKey").value.trim();
+ const list=[...new Set($("#gfTx").value.split(/[\s,;]+/).map(x=>x.split("|")[0].trim().toLowerCase()).filter(x=>x.includes("@")))];
+ if(!key)return toast("Isi kunci rahasia");
+ if(!list.length)return toast("Isi minimal satu Gmail");
+ $("#gfGo").disabled=true;$("#gfRes").textContent="Memproses...";
+ const {data,error}=await gf.rpc("sold_by_email",{p_secret:key,p_emails:list});
+ $("#gfGo").disabled=false;
+ if(error){$("#gfRes").textContent="Gagal: "+error.message;return toast(error.message)}
+ $("#gfRes").textContent=data+" dari "+list.length+" Gmail ditandai terjual. Saldo penjual sudah cair."+(data<list.length?" Sisanya tidak ditemukan, belum dikirim di situs Gmail Fresh, atau sudah terjual.":"");
+ toast("Selesai");
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)$("#t-gf").classList.toggle("hidden",b.dataset.tab!=="gf")});
+})();
+</script>
 </body>
 </html>
