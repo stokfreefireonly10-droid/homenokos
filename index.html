@@ -1243,7 +1243,7 @@ function resetDep(){$("#depPay").classList.add("hidden");$("#depForm").classList
 
 /* ================= BELI NOMOR OTP (di beranda) ================= */
 function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.remove("hidden")}
-function closeModal(){$("#modal").classList.add("hidden")}
+function closeModal(){$("#modal").classList.add("hidden");if(window.lvAfter){const f=window.lvAfter;window.lvAfter=null;f()}}
 $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 
 const ICOL=["#ffd43b","#86efac","#fff4b8","#bbf7d0","#fde68a","#d9f7e3"];
@@ -1642,7 +1642,7 @@ $("#mPass").onclick=()=>{
     const {error}=await sb.auth.updateUser({password:n});if(error)return $("#pe").textContent=error.message;
     closeModal();toast("Sandi diganti")};
 };
-async function logout(){await sb.auth.signOut();me=prof=null;bxReset();clearInterval(pollT);clearInterval(depTimer);$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");$("#aPass").value="";closeDrawer();applyBg()}
+async function logout(){try{Object.keys(sessionStorage).filter(k=>k.startsWith("lvPop")).forEach(k=>sessionStorage.removeItem(k))}catch(e){}await sb.auth.signOut();me=prof=null;bxReset();clearInterval(pollT);clearInterval(depTimer);$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");$("#aPass").value="";closeDrawer();applyBg()}
 $("#mOut").onclick=logout;
 $("#sbOut").onclick=logout;
 $("#mSwitch").onclick=logout;
@@ -1928,7 +1928,29 @@ async function boot(){
   me=session.user;$("#auth").classList.add("hidden");$("#land").classList.add("hidden");$("#app").classList.remove("hidden");
   await loadCfg();applyBg();renderBanners();renderMarquee();
   go("home");
-  notifCheck();
+  lvPopup(session.user.id).then(shown=>{if(!shown)notifCheck();else window.lvAfter=notifCheck});
+}
+/* ---- popup level HomeNokos (muncul sekali setelah login/daftar) ---- */
+const LV_ICON=["🥉","🥈","🥇","💠","💎","👑","🔥","⚡","🌟","🏆"];
+async function lvPopup(uid){
+  const key="lvPop"+uid;
+  try{if(sessionStorage.getItem(key))return false}catch(e){}
+  try{
+    const m=await fn("my_membership");
+    if(!m||!Array.isArray(m.levels)||!m.levels.length)return false;
+    try{sessionStorage.setItem(key,"1")}catch(e){}
+    const L=m.levels,icon=i=>MB_ICON[L[i].name]||LV_ICON[Math.min(i,LV_ICON.length-1)];
+    const curI=Math.max(0,L.findIndex(l=>l.name===m.level));
+    const rows=L.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<tr style="${i===curI?"background:var(--y);font-weight:700":""}"><td style="padding:9px 6px">${icon(i)} ${esc(l.name)}${i===curI?" <small>(kamu)</small>":""}</td><td style="padding:9px 6px;font-family:var(--mono);font-size:12.5px">${l.min>0?"≥ "+rp(l.min):"Rp0"}</td><td style="padding:9px 6px;font-weight:700">${l.discount}%</td></tr>`).join("");
+    const nxt=m.next?`Kurang <b>${rp(m.next.remaining)}</b> lagi menuju level <b>${esc(m.next.name)}</b>.`:"Kamu sudah di level tertinggi 🎉";
+    openModal(`<div style="text-align:center"><div style="font-size:44px">${icon(curI)}</div><div class="mt" style="margin:6px 0 2px">Level kamu: ${esc(m.level)}</div><p class="mut" style="margin:0 0 12px">Diskon beli nomor ${m.discount}% · Total deposit ${rp(m.total_deposit)}</p></div>
+<div style="font-weight:700;margin:6px 0">Daftar level HomeNokos</div>
+<div style="border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff"><table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left"><thead><tr style="background:var(--bg);border-bottom:2px solid var(--ink)"><th style="padding:8px 6px">Level</th><th style="padding:8px 6px">Total deposit</th><th style="padding:8px 6px">Diskon</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="mut" style="margin:12px 0">${nxt} Level naik otomatis dari total deposit berhasil, diskon berlaku di semua pembelian nomor.</p>
+<button class="btn g" id="lvOk" style="width:100%">Mengerti</button>`);
+    $("#lvOk").onclick=closeModal;
+    return true;
+  }catch(e){return false}
 }
 {const q=new URLSearchParams(location.search).get("ref");if(q){$("#aRef").value=q.toUpperCase();setMode(true)}}
 boot();
