@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://homenokosv.vercel.app/sitemap.xml
+Sitemap: https://www.homenokos.my.id/sitemap.xml
