@@ -2547,9 +2547,9 @@ async function msLoad(){
     const rows=(await fn("mission_list")).rows;
     box.innerHTML=rows.length?rows.map(m=>{
       const pc=Math.min(100,Math.round(100*m.progress/m.target)),ok=m.progress>=m.target;
-      const fmt=v=>m.kind==="deposit_total"?rp(v):v;
-      return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.title)}</b><span class="xb">${PL[m.period]||m.period}</span></div>
-<div class="msn"><i style="width:${pc}%"></i></div><div class="mut">${fmt(Math.min(m.progress,m.target))} / ${fmt(m.target)} · Hadiah <b style="color:var(--tx)">${rp(m.reward)}</b></div>
+      const money=m.kind==="deposit_total"||m.kind==="spend_total",fmt=v=>money?rp(v):v,KL={buy_count:"📞 Beli nomor",spend_total:"🛒 Belanja nomor",deposit_total:"💳 Deposit",deposit_count:"🔁 Deposit berulang"},unit=m.kind==="buy_count"?" nomor":m.kind==="deposit_count"?" kali":"";
+      return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.title)}</b><span class="xb">${PL[m.period]||m.period}</span></div><div class="mut" style="font-size:12px;margin-top:2px">${KL[m.kind]||""}</div>
+<div class="msn"><i style="width:${pc}%"></i></div><div class="mut">${fmt(Math.min(m.progress,m.target))} / ${fmt(m.target)}${unit} · Hadiah <b style="color:var(--tx)">${rp(m.reward)}</b></div>
 <button class="btn ${ok&&!m.claimed?"g":"ghost"} sm" style="margin-top:10px" data-mc="${m.id}" ${ok&&!m.claimed?"":"disabled"}>${m.claimed?"Sudah diklaim ✓":ok?"Klaim hadiah":"Belum selesai"}</button></div>`}).join(""):'<div class="empty"><div class="ei">🎯</div>Belum ada misi saat ini. Cek lagi nanti ya!</div>';
   }catch(x){box.innerHTML=`<div class="empty">${esc(x.message)}</div>`}
 }
