@@ -248,6 +248,40 @@ h2.h{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:6px 0 14px}
 
 <div id="modal" class="mask hidden"><div class="sheet" id="sheet"></div></div>
 
+<style>
+#hnd{position:fixed;inset:0;z-index:95;background:rgba(20,19,14,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#hnd .bx{width:100%;max-width:360px;max-height:86vh;overflow:auto;background:var(--bg);color:var(--tx);border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--y);padding:22px;text-align:center;animation:hnpop .2s ease-out}
+#hnd .hl{font-weight:700;font-size:20px;letter-spacing:-.5px;margin-bottom:10px}#hnd .hl b{color:var(--gd)}
+#hnd .tx{font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#hnd textarea{width:100%;margin-top:14px;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:#14130e;outline:0}
+#hnd .bt{display:flex;gap:10px;margin-top:18px}
+#hnd .bt button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;color:#14130e;font:inherit;font-weight:700;cursor:pointer}
+#hnd .bt button.ok{background:var(--y)}
+@keyframes hnpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+</style>
+<script>
+/* popup bawaan HomeNokos, pengganti popup bawaan browser */
+function hnDialog(msg,o={}){
+  return new Promise(done=>{
+    const prev=hnDialog.q||Promise.resolve();
+    hnDialog.q=prev.then(()=>new Promise(free=>{
+      const d=document.createElement("div");d.id="hnd";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("data-lenis-prevent","");
+      d.innerHTML='<div class="bx"><div class="hl">Home<b>Nokos</b></div><div class="tx"></div>'+(o.input?'<textarea rows="3" maxlength="500"></textarea>':'')+'<div class="bt">'+(o.alert?'':'<button type="button" class="no">Batal</button>')+'<button type="button" class="ok"></button></div></div>';
+      d.querySelector(".tx").textContent=msg;
+      const ok=d.querySelector(".ok"),no=d.querySelector(".no"),ta=d.querySelector("textarea");
+      ok.textContent=o.ok||(o.alert?"Mengerti":"Ya, lanjut");
+      const end=v=>{d.remove();removeEventListener("keydown",key,true);done(v);free()};
+      const key=e=>{if(e.key==="Escape"){e.stopPropagation();end(o.input?null:false)}};
+      ok.onclick=e=>{e.stopPropagation();end(o.input?ta.value:true)};
+      if(no)no.onclick=e=>{e.stopPropagation();end(o.input?null:false)};
+      d.onclick=e=>e.stopPropagation();
+      addEventListener("keydown",key,true);document.body.appendChild(d);(ta||ok).focus();
+    }));
+  });
+}
+const hnConfirm=(m,o)=>hnDialog(m,o);
+const hnPrompt=m=>hnDialog(m,{input:true,ok:"Kirim"});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL="https://fxlxayeknvzqfazbhtix.supabase.co";
@@ -376,17 +410,17 @@ async function openUser(id){
   $("#uNameGo").onclick=async()=>{try{await rpc("admin_set_name",{p_user:id,p_name:$("#uName").value});toast("Nama diganti");loadUsers(true);openUser(id)}catch{}};
   const adj=async sign=>{
     const a=parseInt($("#uAmt").value.replace(/\D/g,""));if(!a)return toast("Isi nominal");
-    if(!confirm(`${sign>0?"Tambah":"Kurangi"} saldo ${u.username} sebesar ${rp(a)}?`))return;
+    if(!await hnConfirm(`${sign>0?"Tambah":"Kurangi"} saldo ${u.username} sebesar ${rp(a)}?`))return;
     try{await rpc("admin_adjust_balance",{p_user:id,p_amount:sign*a,p_note:$("#uNote").value});toast("Saldo diperbarui");loadUsers(true);loadStats();openUser(id)}catch{}
   };
   $("#uAdd").onclick=()=>adj(1);$("#uSub").onclick=()=>adj(-1);
   $("#uBan").onclick=async()=>{
-    if(!confirm(u.banned?"Buka blokir akun ini?":"Blokir akun ini?"))return;
+    if(!await hnConfirm(u.banned?"Buka blokir akun ini?":"Blokir akun ini?"))return;
     try{await rpc("admin_set_banned",{p_user:id,p_banned:!u.banned});toast(u.banned?"Blokir dibuka":"Akun diblokir");loadUsers(true);openUser(id)}catch{}
   };
   $("#uPassGo").onclick=async()=>{
     const p=$("#uPass").value;if(p.length<6)return toast("Sandi minimal 6 karakter");
-    if(!confirm("Reset sandi user ini?"))return;
+    if(!await hnConfirm("Reset sandi user ini?"))return;
     const {data:{session}}=await sb.auth.getSession();
     const r=await fetch(FN_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({action:"admin_reset_pass",target:id,password:p})});
     const j=await r.json().catch(()=>({}));
@@ -404,7 +438,7 @@ async function loadUserHist(id){
     if(error)return box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
     box.innerHTML=data.length?data.map(t=>`<div class="item"><div><div class="t">${esc(TXL[t.type]||t.type)}${t.method?" · "+esc(t.method.toUpperCase()):""}</div><div class="d">${fdt(t.created_at)}${t.meta&&t.meta.note?" · "+esc(t.meta.note):""}</div><span class="badge ${t.status}">${t.status}</span>${t.type==="deposit"&&t.status==="pending"&&t.method==="dana"?` <button class="btn sm" data-ap="${t.id}" style="margin-left:6px">Setujui</button>`:""}</div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join(""):`<div class="empty">Belum ada deposit</div>`;
     $$("#uHist [data-ap]").forEach(b=>b.onclick=async()=>{
-      if(!confirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
+      if(!await hnConfirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
       b.disabled=true;try{const ok=await rpc("admin_approve_deposit",{p_tx:b.dataset.ap});toast(ok?"Deposit disetujui":"Sudah diproses");loadUsers(true);loadStats();openUser(id)}catch{b.disabled=false}
     });
   }else{
@@ -424,7 +458,7 @@ async function loadTx(reset){
   if(reset&&!data.length)$("#list").innerHTML=`<div class="empty">Tidak ada transaksi</div>`;
   $("#list").insertAdjacentHTML("beforeend",data.map(t=>`<div class="item"><div><div class="t">${esc(t.display_name)} <span style="color:var(--mut);font-weight:500">@${esc(t.username)}</span></div><div class="d">${esc(TXL[t.type]||t.type)}${t.meta&&t.meta.service?" · "+esc(t.meta.service):""}${t.meta&&t.meta.country?" · "+esc(t.meta.country):""}${t.method?" · "+esc(t.method.toUpperCase()):""} · ${fdt(t.created_at)}</div><span class="badge ${t.status}">${t.status}</span>${t.type==="deposit"&&t.status==="pending"&&t.method==="dana"?` <button class="btn sm" data-ap="${t.id}" style="margin-left:6px">Setujui</button>`:""}</div><div class="amt ${t.amount>=0?"plus":"minus"}">${t.amount>=0?"+":"-"}${rp(Math.abs(t.amount))}</div></div>`).join(""));
   $$("#list [data-ap]").forEach(b=>b.onclick=async()=>{
-    if(!confirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
+    if(!await hnConfirm("Setujui deposit DANA ini dan tambahkan saldo user?"))return;
     b.disabled=true;const {data:ok,error}=await sb.rpc("admin_approve_deposit",{p_tx:b.dataset.ap});
     if(error||!ok){toast(error?error.message:"Sudah diproses");b.disabled=false;return}
     toast("Deposit disetujui");loadStats();loadTx(true)});
@@ -629,8 +663,8 @@ $("#ptAdd").onclick=()=>{tr.push({kind:"saldo",views:1000,amount:1000,active:tru
 $("#ptSave").onclick=async()=>{await ex(sb.from("promo_tiers").upsert(tr.map(t=>({...t}))));toast("Hadiah disimpan");ptLoad()};
 $("#t-promo").onclick=async e=>{const t=e.target,g=a=>t.closest("["+a+"]")?.getAttribute(a);
  if(g("data-ps")){ps=g("data-ps");pcLoad()}
- if(g("data-ok")){const n=prompt("Catatan (opsional)")??"";await ex(sb.rpc("admin_promo_review",{p_id:+g("data-ok"),p_ok:true,p_note:n}));toast("Disetujui");pcLoad();pnLoad()}
- if(g("data-no")){const n=prompt("Alasan penolakan");if(n===null)return;await ex(sb.rpc("admin_promo_review",{p_id:+g("data-no"),p_ok:false,p_note:n}));toast("Ditolak");pcLoad()}
+ if(g("data-ok")){const n=await hnPrompt("Setujui klaim ini. Catatan (opsional):");if(n===null)return;await ex(sb.rpc("admin_promo_review",{p_id:+g("data-ok"),p_ok:true,p_note:n}));toast("Disetujui");pcLoad();pnLoad()}
+ if(g("data-no")){const n=await hnPrompt("Alasan penolakan");if(n===null)return;await ex(sb.rpc("admin_promo_review",{p_id:+g("data-no"),p_ok:false,p_note:n}));toast("Ditolak");pcLoad()}
  if(g("data-pd")){const id=g("data-pd"),v=$("#pn"+id).value.trim();if(!v)return toast("Isi nomor/info");await ex(sb.rpc("admin_nokos_done",{p_id:+id,p_result:v}));toast("Selesai");pnLoad()}};
 async function exLoad(){plLoad();const m=await ex(sb.from("extra_settings").select("value").eq("key","premium_markup").maybeSingle());$("#pmMk").value=m?.value??10;
  const dk=await ex(sb.from("extra_settings").select("key,value").in("key",["domain_markup","domain_enabled","sms_markup","sms_enabled"]));{const t=(await ex(sb.from("extra_settings").select("value").eq("key","nokos_tax").maybeSingle()))?.value||{};$("#txPct").value=t.pct||0;$("#txFlat").value=t.flat||0}$("#smMk").value=dk.find(r=>r.key==="sms_markup")?.value??0;$("#smOnCk").checked=dk.find(r=>r.key==="sms_enabled")?.value!==false;$("#dmMk").value=dk.find(r=>r.key==="domain_markup")?.value??0;$("#dmOnCk").checked=dk.find(r=>r.key==="domain_enabled")?.value!==false;
@@ -651,7 +685,7 @@ $("#plAll").onclick=()=>plSave(true,[]);$("#plNone").onclick=()=>plSave(false,[]
 $("#pmMkSave").onclick=async()=>{await ex(sb.from("extra_settings").upsert({key:"premium_markup",value:Math.max(0,+$("#pmMk").value||0)}));toast("Markup disimpan")};
 $("#epAdd").onclick=async()=>{const n=$("#epNm").value.trim(),p=+$("#epPr").value;if(!n||!p)return toast("Isi nama dan harga");await ex(sb.from("email_products").insert({name:n,price:p,service:$("#epSv").value.trim()||"Gmail",country:$("#epCt").value.trim()||"Indonesia"}));$("#epNm").value=$("#epPr").value="";exLoad()};
 $("#esAdd").onclick=async()=>{const pid=+$("#esPr").value,rows=$("#esTx").value.split("\n").map(l=>l.trim().split("|")).filter(a=>a[0]&&a[1]).map(a=>({product_id:pid,email:a[0].trim(),password:a.slice(1).join("|").trim()}));if(!pid||!rows.length)return toast("Format: email|password");await ex(sb.from("email_stock").insert(rows));$("#esTx").value="";toast(rows.length+" email ditambah");exLoad()};
-$("#epList").onclick=async e=>{const b=e.target.closest("[data-ed]");if(!b||!confirm("Hapus produk dan stoknya?"))return;await ex(sb.from("email_products").delete().eq("id",+b.dataset.ed));exLoad()};
+$("#epList").onclick=async e=>{const b=e.target.closest("[data-ed]");if(!b||!await hnConfirm("Hapus produk dan stoknya?"))return;await ex(sb.from("email_products").delete().eq("id",+b.dataset.ed));exLoad()};
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
  $("#t-promo").classList.toggle("hidden",t!=="promo");$("#t-extra").classList.toggle("hidden",t!=="extra");
  if(t==="promo"){pcLoad();pnLoad();ptLoad()}if(t==="extra")exLoad()});
@@ -798,12 +832,32 @@ $("#msSave").onclick=async()=>{try{const tg=parseInt(String($("#msTarget").value
  toast("Misi disimpan: "+MS_K[k]+", target "+(msMoney(k)?rp(tg):tg));msReset();vmLoad()}catch(e){toast(e.message)}};
 $("#t-vm").addEventListener("click",async e=>{
  try{const t=e.target.closest("[data-vt]");if(t){const x=(window._vcRows||[]).find(v=>v.code===t.dataset.vt);await vmCall("admin_v_save",{...x,active:!x.active});vmLoad();return}
- const d=e.target.closest("[data-vd]");if(d){if(!confirm("Hapus voucher "+d.dataset.vd+"?"))return;await vmCall("admin_v_del",{code:d.dataset.vd});vmLoad();return}
+ const d=e.target.closest("[data-vd]");if(d){if(!await hnConfirm("Hapus voucher "+d.dataset.vd+"?"))return;await vmCall("admin_v_del",{code:d.dataset.vd});vmLoad();return}
  const me=e.target.closest("[data-me]");if(me){const x=(window._msRows||[]).find(v=>String(v.id)===me.dataset.me);if(x){$("#msId").value=x.id;$("#msTitle").value=x.title;$("#msTarget").value=x.target;$("#msReward").value=x.reward;$("#msPeriod").value=x.period;msSetKind(x.kind);$("#msSave").textContent="Simpan perubahan";$("#msCancel").style.display="";$("#msTitle").scrollIntoView({behavior:"smooth",block:"center"})}return}
  const mt=e.target.closest("[data-mt]");if(mt){const x=(window._msRows||[]).find(v=>String(v.id)===mt.dataset.mt);await vmCall("admin_m_save",{...x,active:!x.active});vmLoad();return}
- const md=e.target.closest("[data-md]");if(md){if(!confirm("Hapus misi ini?"))return;await vmCall("admin_m_del",{id:md.dataset.md});vmLoad()}}catch(x){toast(x.message)}});
+ const md=e.target.closest("[data-md]");if(md){if(!await hnConfirm("Hapus misi ini?"))return;await vmCall("admin_m_del",{id:md.dataset.md});vmLoad()}}catch(x){toast(x.message)}});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="vm";$("#t-vm").classList.toggle("hidden",!on);if(on)vmLoad()});
 
+})();
+</script>
+<script>
+/* ===== Admin: laporan Ambil Nokos (selesai & masalah lain) ===== */
+(()=>{
+$("#t-promo").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:14px"><b>Laporan Ambil Nokos</b><div class="mono" style="margin:6px 0 10px;text-transform:none;letter-spacing:0">Tombol Selesai dan Masalah lain dari user.</div><div id="nrList"></div></div>');
+let rows=[];
+async function load(){
+  const {data,error}=await sb.from("nokos_reports").select("*").order("id",{ascending:false}).limit(50);
+  if(error){$("#nrList").innerHTML=`<div class="empty">Jalankan nokos_reports.sql dulu (${esc(error.message)})</div>`;return}
+  rows=data;
+  $("#nrList").innerHTML=data.map(r=>`<div class="bcard"><b>Nokos #${r.voucher_id}</b> · ${r.kind==="finish"?"✅ Selesai":"📨 Masalah lain"}<div class="mono" style="margin-top:4px">${fdt(r.created_at)}</div>${r.message?`<div style="margin-top:8px;overflow-wrap:anywhere">${esc(r.message)}</div>`:""}${r.admin_reply?`<div style="margin-top:8px"><b>Balasanmu:</b> ${esc(r.admin_reply)}</div>`:""}${r.kind==="other"?`<button class="btn g sm" data-nr="${r.id}" style="margin-top:10px">Balas</button>`:""}</div>`).join("")||'<div class="empty">Belum ada laporan</div>';
+}
+$("#nrList").onclick=async e=>{
+  const b=e.target.closest("[data-nr]");if(!b)return;
+  const t=await hnPrompt("Balasan untuk user:");if(!t||!t.trim())return;
+  const {error}=await sb.from("nokos_reports").update({admin_reply:t.trim()}).eq("id",+b.dataset.nr);
+  if(error)return toast(error.message);toast("Balasan terkirim");load();
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
 })();
 </script>
 </body>
