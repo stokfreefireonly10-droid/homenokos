@@ -972,19 +972,19 @@ function animateIn(){
   ScrollTrigger.refresh();
 }
 
-/* ===== Hover & tekan (GSAP) ===== */
-(function(){
+/* ===== Animasi masuk: halaman awal & login/daftar saja ===== */
+function intro(root,targets){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const SEL=".card,.crow,.qa,.qb,.item,.order,.btn,.chip,.pay button";
-  const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const lift=(el,y,sc)=>gsap.to(el,{y,scale:sc,duration:.35,ease:"power3.out",overwrite:"auto"});
-  if(fine){
-    document.addEventListener("pointerover",e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||el.contains(e.relatedTarget)||el.closest("#modal,#notifGate,nav"))return;lift(el,-4,1.015)});
-    document.addEventListener("pointerout",e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||el.contains(e.relatedTarget))return;lift(el,0,1)});
-  }
-  document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".btn,.chip,.qa,.qb,.crow,nav button");if(el)gsap.to(el,{scale:.95,duration:.12,ease:"power2.out",overwrite:"auto"})});
-  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{gsap.to(".btn,.chip,.qa,.qb,.crow,nav button",{scale:1,duration:.45,ease:"elastic.out(1,.5)",overwrite:"auto"})}));
-})();
+  const els=[...document.querySelectorAll(targets)].filter(e=>root.contains(e));
+  gsap.killTweensOf(els);
+  gsap.timeline({defaults:{ease:"expo.out"}})
+    .fromTo(els,{opacity:0,y:50,scale:.94,filter:"blur(8px)"},{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:1.1,stagger:.09,clearProps:"filter,transform"});
+  const h=root.querySelector(".a-h1");
+  if(h&&!h.dataset.sp){h.dataset.sp=1;}
+  gsap.fromTo(root.querySelectorAll(".tile,.l-trust span,.l-live"),{scale:0,rotate:-12},{scale:1,rotate:0,duration:.7,stagger:.07,delay:.5,ease:"back.out(2)",clearProps:"transform"});
+}
+const introLand=()=>intro($("#land"),"#land .l-bar .brand,#land .l-act,#land .a-tag,#land .a-h1,#land .a-p,#land .l-cta");
+const introAuth=()=>intro($("#auth"),"#auth .a-hero .brand,#auth .a-tag,#auth .a-h1,#auth .a-p,#auth .a-chip,#auth .a-h2,#auth .a-form .a-f,#auth .a-form .btn");
 
 /* ================= AUTH ================= */
 let regMode=false,pendingEmail="",resendT=null;
@@ -1668,12 +1668,12 @@ const stepHtml=()=>HOW.map(([t,d],i)=>`<div class="card l-step"><span class="stn
 const tipHtml=()=>TIPS.map(([e,t,d])=>`<div class="card l-tip"><div class="em">${e}</div><b>${t}</b><div class="mut">${d}</div></div>`).join("");
 function showLand(){
   $("#auth").classList.add("hidden");$("#app").classList.add("hidden");$("#land").classList.remove("hidden");
-  lenis.scrollTo(0,{immediate:true});applyBg();loadLanding();
+  lenis.scrollTo(0,{immediate:true});applyBg();loadLanding();introLand();
 }
 function showAuth(reg){
   $("#land").classList.add("hidden");$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");
   $("#aMain").classList.remove("hidden");$("#aVerify").classList.add("hidden");
-  setMode(reg);lenis.scrollTo(0,{immediate:true});applyBg();
+  setMode(reg);lenis.scrollTo(0,{immediate:true});applyBg();introAuth();
 }
 $("#lLogin").onclick=()=>showAuth(false);
 ["#lReg","#lJoin","#lJoin2"].forEach(s=>$(s).onclick=()=>showAuth(true));
@@ -1991,7 +1991,7 @@ const view=n=>Number(n).toLocaleString("id-ID"),cp=t=>`<button class="btn ghost 
 let pmT=1;
 window.pmTab=async t=>{pmT=t;[1,2,3].forEach(i=>$("#pmT"+i).classList.toggle("on",i===t));const b=$("#pmBody");b.innerHTML=skRows(4);
  try{
-  if(t===1){const r=(await fn2("premium_products")).rows;b.innerHTML=r.length?r.map(p=>`<div class="item"><div style="flex:1;min-width:0"><b>${esc(p.product_name)}</b><div class="mut" style="font-size:12px">${esc((p.description||"").slice(0,110))}</div><span class="xb ${p.stock>0?"ok":"no"}">${p.stock>0?"Stok "+p.stock:"Habis"}</span></div><div style="text-align:right"><b>${rp(p.price)}</b><button class="btn g sm" style="margin-top:8px" data-pb="${esc(p.product_id)}" data-n="${esc(p.product_name)}" data-p="${p.price}" ${p.stock>0?"":"disabled"}>Beli</button></div></div>`).join(""):'<div class="empty">Belum ada produk</div>'}
+  if(t===1){const r=(await fn2("premium_products")).rows;b.innerHTML=r.length?r.map(p=>`<div class="item"><div style="flex:1;min-width:0"><b>${esc(p.product_name)}</b><div class="mut" style="font-size:12px">${esc((p.description||"").slice(0,110))}</div><span class="xb ${p.stock>0?"ok":"no"}">${p.locked?"Stok habis 🔒":p.stock>0?"Stok "+p.stock:"Habis"}</span></div><div style="text-align:right"><b>${rp(p.price)}</b><button class="btn g sm" style="margin-top:8px" data-pb="${esc(p.product_id)}" data-n="${esc(p.product_name)}" data-p="${p.price}" ${p.stock>0?"":"disabled"}>Beli</button></div></div>`).join(""):'<div class="empty">Belum ada produk</div>'}
   if(t===2){const r=(await fn2("premium_history")).rows;b.innerHTML=r.length?r.map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.product_name)}</b><span class="xb ${o.status==="SUCCESS"?"ok":o.status==="PROCESS"?"":"no"}">${esc(o.status)}</span></div><div class="mut">${rp(o.price)} · ${new Date(o.created_at).toLocaleString("id-ID")}</div>${o.status==="SUCCESS"?`<div class="xcr">${o.username?"Username: "+esc(o.username)+"<br>":""}${o.password?"Password: "+esc(o.password)+"<br>":""}${o.serial_key?"Serial: "+esc(o.serial_key)+"<br>":""}${o.expired?"Expired: "+esc(o.expired):""}</div>`:o.status==="PROCESS"?'<div class="mut" style="margin-top:8px">Sedang diproses supplier…</div>'+`<button class="btn ghost sm" style="width:auto;margin-top:8px" data-pc="${o.id}">Cek status</button>`:""}</div>`).join(""):'<div class="empty">Belum ada pesanan premium</div>'}
   if(t===3){const {data,error}=await sb.rpc("premium_rank");if(error)throw error;b.innerHTML=data.length?data.map((r,i)=>`<div class="item"><b>#${i+1} ${esc(r.name)}</b><span>${r.total} pesanan</span></div>`).join(""):'<div class="empty">Belum ada peringkat</div>'}
  }catch(e){b.innerHTML=`<div class="empty">${esc(e.message)}</div>`}};
