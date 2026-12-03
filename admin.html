@@ -754,6 +754,43 @@ $("#gfGo").onclick=async()=>{
  toast("Selesai");
 };
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)$("#t-gf").classList.toggle("hidden",b.dataset.tab!=="gf")});
+/* ===== Admin: Voucher & Misi ===== */
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="vm">Voucher &amp; Misi</button>');
+($("#t-gf")||$("#t-extra")).after(Object.assign(document.createElement("section"),{id:"t-vm",className:"hidden",innerHTML:`
+<div class="card"><b>🎟️ Buat voucher saldo</b><div class="mut">Bagikan kode di grup atau channel. User menukarnya di halaman Top Up Saldo dan saldo langsung bertambah.</div>
+<label class="lbl">Kode (huruf/angka)</label><input class="inp" id="vcCode" placeholder="HOMENOKOS5K" maxlength="30" autocapitalize="characters">
+<label class="lbl">Nominal saldo (Rp)</label><input class="inp" id="vcAmt" inputmode="numeric" placeholder="5000">
+<label class="lbl">Kuota pemakai (berapa orang)</label><input class="inp" id="vcMax" inputmode="numeric" placeholder="10" value="10">
+<label class="lbl">Berlaku sampai (boleh kosong)</label><input class="inp" id="vcExp" type="datetime-local">
+<label class="lbl">Catatan (boleh kosong)</label><input class="inp" id="vcNote" maxlength="80" placeholder="Giveaway Telegram">
+<button class="btn g sm" id="vcSave">Simpan voucher</button></div>
+<div class="card" style="margin-top:14px"><b>Daftar voucher</b><div id="vcList" style="margin-top:10px"></div></div>
+<div class="card" style="margin-top:14px"><b>🎯 Buat misi / cashback</b><div class="mut">Hadiah saldo untuk user yang memenuhi target. Progres dihitung otomatis, user klaim sendiri di menu Misi.</div>
+<label class="lbl">Judul misi</label><input class="inp" id="msTitle" maxlength="80" placeholder="Beli 10 nomor hari ini">
+<label class="lbl">Jenis target</label><select class="inp" id="msKind"><option value="buy_count">Jumlah nomor berhasil dibeli (OTP masuk)</option><option value="deposit_total">Total deposit (Rp)</option></select>
+<label class="lbl">Target (angka)</label><input class="inp" id="msTarget" inputmode="numeric" placeholder="10">
+<label class="lbl">Hadiah saldo (Rp)</label><input class="inp" id="msReward" inputmode="numeric" placeholder="2000">
+<label class="lbl">Periode</label><select class="inp" id="msPeriod"><option value="daily">Harian (reset tiap hari, WIB)</option><option value="weekly">Mingguan (reset Senin)</option><option value="monthly">Bulanan</option><option value="once">Sekali seumur hidup</option></select>
+<button class="btn g sm" id="msSave">Simpan misi</button></div>
+<div class="card" style="margin-top:14px"><b>Daftar misi</b><div id="msList" style="margin-top:10px"></div></div>`}));
+async function vmCall(action,d={}){const {data:{session}}=await sb.auth.getSession();const r=await fetch(FN_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,...d})});const j=await r.json().catch(()=>({error:"Respons tidak valid"}));if(!r.ok||j.error)throw new Error(j.error||"Gagal");return j}
+const MS_K={buy_count:"nomor",deposit_total:"deposit"},MS_P={daily:"harian",weekly:"mingguan",monthly:"bulanan",once:"sekali"};
+async function vmLoad(){
+ try{const v=(await vmCall("admin_v_list")).rows;
+  $("#vcList").innerHTML=v.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px"><span><b>${esc(x.code)}</b> · ${rp(x.amount)} · dipakai ${x.used}/${x.max_uses}${x.expires_at?" · s/d "+fdt(x.expires_at):""}${x.active?"":" · nonaktif"}${x.note?"<br><small class='mut'>"+esc(x.note)+"</small>":""}</span><span><button class="btn ghost sm" data-vt="${esc(x.code)}" data-a="${x.active?1:0}">${x.active?"Matikan":"Aktifkan"}</button> <button class="btn red sm" data-vd="${esc(x.code)}">Hapus</button></span></div>`).join("")||'<div class="mut">Belum ada voucher</div>';
+  window._vcRows=v}catch(e){$("#vcList").innerHTML='<div class="mut">'+esc(e.message)+' (sudah menjalankan SQL dan deploy fungsi?)</div>'}
+ try{const m=(await vmCall("admin_m_list")).rows;window._msRows=m;
+  $("#msList").innerHTML=m.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px"><span><b>${esc(x.title)}</b><br><small class="mut">${MS_P[x.period]} · target ${x.kind==="deposit_total"?rp(x.target):x.target+" "+MS_K[x.kind]} · hadiah ${rp(x.reward)}${x.active?"":" · nonaktif"}</small></span><span><button class="btn ghost sm" data-mt="${x.id}">${x.active?"Matikan":"Aktifkan"}</button> <button class="btn red sm" data-md="${x.id}">Hapus</button></span></div>`).join("")||'<div class="mut">Belum ada misi</div>'}catch(e){$("#msList").innerHTML='<div class="mut">'+esc(e.message)+'</div>'}
+}
+$("#vcSave").onclick=async()=>{try{await vmCall("admin_v_save",{code:$("#vcCode").value,amount:$("#vcAmt").value,max_uses:$("#vcMax").value,expires_at:$("#vcExp").value||null,note:$("#vcNote").value});toast("Voucher disimpan");$("#vcCode").value="";vmLoad()}catch(e){toast(e.message)}};
+$("#msSave").onclick=async()=>{try{await vmCall("admin_m_save",{title:$("#msTitle").value,kind:$("#msKind").value,target:$("#msTarget").value,reward:$("#msReward").value,period:$("#msPeriod").value});toast("Misi disimpan");$("#msTitle").value="";vmLoad()}catch(e){toast(e.message)}};
+$("#t-vm").addEventListener("click",async e=>{
+ try{const t=e.target.closest("[data-vt]");if(t){const x=(window._vcRows||[]).find(v=>v.code===t.dataset.vt);await vmCall("admin_v_save",{...x,active:!x.active});vmLoad();return}
+ const d=e.target.closest("[data-vd]");if(d){if(!confirm("Hapus voucher "+d.dataset.vd+"?"))return;await vmCall("admin_v_del",{code:d.dataset.vd});vmLoad();return}
+ const mt=e.target.closest("[data-mt]");if(mt){const x=(window._msRows||[]).find(v=>String(v.id)===mt.dataset.mt);await vmCall("admin_m_save",{...x,active:!x.active});vmLoad();return}
+ const md=e.target.closest("[data-md]");if(md){if(!confirm("Hapus misi ini?"))return;await vmCall("admin_m_del",{id:md.dataset.md});vmLoad()}}catch(x){toast(x.message)}});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="vm";$("#t-vm").classList.toggle("hidden",!on);if(on)vmLoad()});
+
 })();
 </script>
 </body>
