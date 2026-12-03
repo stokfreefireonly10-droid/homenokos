@@ -2476,7 +2476,13 @@ setInterval(()=>{if(!document.hidden&&!$("#app").classList.contains("hidden"))lo
 const css=document.createElement("style");
 css.textContent=`.fav{cursor:pointer;padding:0 7px;font-size:17px;line-height:1;user-select:none}.fav:active{transform:scale(1.3)}
 .msn{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:8px 0}.msn i{display:block;height:100%;background:var(--g)}
-.vcrow{display:flex;gap:8px;margin-top:10px}.vcrow .inp{margin:0;flex:1;text-transform:uppercase}`;
+.vcard{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 60%,var(--y) 160%)}
+.vcard .vh{display:flex;align-items:center;gap:12px}.vcard .vi{width:46px;height:46px;flex:none;border-radius:14px;background:var(--y);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font-size:22px;rotate:-6deg}
+.vcard .vh b{font-size:17px;display:block}.vcard .vh .mut{font-size:13px;margin-top:2px}
+.vcrow{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.vcrow .inp{width:100%!important;min-width:0;margin:0!important;height:52px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border-style:dashed}
+.vcrow .inp::placeholder{letter-spacing:.08em;font-weight:500;font-size:14px;opacity:.55}
+.vcrow .btn{width:100%!important;height:50px;margin:0!important}`;
 document.head.appendChild(css);
 
 /* --- suara saat OTP masuk --- */
@@ -2515,8 +2521,8 @@ async function loadRate(){
 }
 
 /* --- voucher di halaman Top Up --- */
-$("#p-deposit .pgs").insertAdjacentHTML("afterend",`<div class="card" data-in style="margin-bottom:14px"><b>🎟️ Punya kode voucher?</b><div class="mut" style="margin-top:4px">Masukkan kode dari grup atau channel kami untuk dapat saldo gratis.</div>
-<div class="vcrow"><input class="inp" id="vcIn" placeholder="KODE VOUCHER" maxlength="30" autocomplete="off" autocapitalize="characters"><button class="btn g" id="vcGo">Tukar</button></div></div>`);
+$("#p-deposit .pgs").insertAdjacentHTML("afterend",`<div class="card vcard" data-in style="margin-bottom:14px"><div class="vh"><span class="vi">🎟️</span><div><b>Punya kode voucher?</b><div class="mut">Tukar kode dari grup atau channel kami, saldo gratis langsung masuk.</div></div></div>
+<div class="vcrow"><input class="inp" id="vcIn" placeholder="Ketik kode voucher" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn g" id="vcGo">Tukar sekarang</button></div></div></div>`);
 $("#vcGo").onclick=async()=>{
   const b=$("#vcGo"),code=$("#vcIn").value.trim();if(!code){toast("Masukkan kode voucher");return}
   b.disabled=true;
