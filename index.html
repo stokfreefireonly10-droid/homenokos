@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>try{if(localStorage.getItem("hnDark")==="1")document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="canonical" href="https://www.homenokos.my.id/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1466,7 +1467,7 @@ async function loadOrders(){
   const pend=(data||[]).filter(o=>o.status==="pending");
   if(pend.length)pollT=setInterval(async()=>{
     let changed=false;
-    for(const o of pend){try{const s=await fn("order_status",{id:o.id});if(s.status!=="pending"){changed=true;if(s.status==="done"&&window.otpBeep)otpBeep()}}catch{}}
+    for(const o of pend){try{const s=await fn("order_status",{id:o.id});if(s.status!=="pending"){changed=true;if(s.status==="done"&&window.otpBeep)otpBeep();if(s.status==="done"&&window.otpGot)otpGot(s.otp)}}catch{}}
     if(changed){clearInterval(pollT);loadProfile();loadOrders();loadCharts()}
   },4000);
 }
@@ -2763,5 +2764,182 @@ $$("#drawer .dwg").forEach(h=>{
 .mask,html[data-th] .mask{align-items:center!important;padding:18px}
 .mask .sheet,html[data-th] .mask .sheet{border:2px solid var(--ink)!important;border-radius:20px!important;box-shadow:6px 6px 0 var(--y);max-height:86vh}
 </style>
+<style>
+html.dark{filter:invert(.91) hue-rotate(180deg);background:#fffef6}
+html.dark :is(img,video,.qrbox canvas,.qrbox svg,.mfaqr){filter:invert(1) hue-rotate(180deg)}
+html.dark .qrbox img{filter:invert(1) hue-rotate(180deg)}
+.otp{cursor:pointer}
+.stbar{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin-top:8px}.stbar i{display:block;height:100%;background:var(--g)}
+#mfaGate{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+</style>
+<script>
+/* ================= mode gelap, salin OTP, auto-batal, server pintar, pin negara, 2FA, export CSV, status server ================= */
+(()=>{
+const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const low=v=>String(v||"").toLowerCase();
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+
+/* --- salin OTP: ketuk kodenya, atau otomatis saat masuk --- */
+document.addEventListener("click",async e=>{const o=e.target.closest(".otp");if(o)toast(await copy(o.textContent.trim())?"OTP disalin":"Gagal menyalin")});
+window.otpGot=async otp=>{if(otp&&get("hnAutoCopy","0")==="1"&&await copy(String(otp)))toast("OTP "+otp+" otomatis disalin")};
+
+/* --- preferensi di halaman Akun --- */
+$("#mPass").insertAdjacentHTML("beforebegin",'<button class="mi" id="mDark">Mode gelap<span></span></button><button class="mi" id="mCopy">Salin OTP otomatis<span></span></button><button class="mi" id="mAuto">Auto-batal tanpa OTP<span></span></button><button class="mi" id="m2fa">Verifikasi 2 langkah<span>Google Authenticator</span></button>');
+const AUTO=[0,5,10,15];
+function prefs(){
+  $("#mDark span").textContent=document.documentElement.classList.contains("dark")?"Aktif":"Mati";
+  $("#mCopy span").textContent=get("hnAutoCopy","0")==="1"?"Aktif":"Mati";
+  const a=+get("hnAutoCancel","0");$("#mAuto span").textContent=a?a+" menit":"Mati";
+}
+$("#mDark").onclick=()=>{put("hnDark",document.documentElement.classList.toggle("dark")?"1":"0");prefs()};
+$("#mCopy").onclick=()=>{put("hnAutoCopy",get("hnAutoCopy","0")==="1"?"0":"1");prefs()};
+$("#mAuto").onclick=async()=>{
+  const n=AUTO[(AUTO.indexOf(+get("hnAutoCancel","0"))+1)%AUTO.length];
+  if(n&&!await hnConfirm("Batalkan otomatis pesanan yang belum menerima OTP setelah "+n+" menit? Hanya berjalan selama website terbuka."))return;
+  put("hnAutoCancel",n);prefs();
+};
+prefs();
+
+/* --- auto-batal & refund --- */
+let busy=false;
+async function autoCancel(){
+  const m=+get("hnAutoCancel","0");if(!m||!me||busy)return;busy=true;
+  try{
+    const {data}=await sb.from("orders").select("id,created_at").eq("user_id",me.id).eq("status","pending").lt("created_at",new Date(Date.now()-m*60000).toISOString()).limit(20);
+    let n=0;
+    for(const o of data||[]){try{const st=await fn("order_status",{id:o.id});if(st.status==="pending"){await fn("cancel",{id:o.id});n++}}catch(e){}}
+    if(n){toast(n+" pesanan tanpa OTP dibatalkan, saldo kembali");loadProfile();loadOrders()}
+  }finally{busy=false}
+}
+setInterval(autoCancel,30000);
+
+/* --- pin negara --- */
+const pins=()=>{try{return JSON.parse(get("hnPin","[]"))}catch(e){return[]}};
+const key=c=>low(c.iso||c.name);
+const _dc=bxDrawCountries;
+bxDrawCountries=function(){
+  _dc();
+  const p=pins(),box=$("#csList"),all=bxCl[server]||[];
+  const opts=[...box.querySelectorAll("[data-cid]")].map(o=>{const c=all.find(x=>String(x.id)===o.dataset.cid),on=c&&p.includes(key(c));if(c)o.querySelector(".ck").insertAdjacentHTML("beforebegin",`<span data-pin="${esc(key(c))}" title="Pin negara" style="padding:0 8px;font-size:17px">${on?"📌":"📍"}</span>`);if(o.lastElementChild)o.querySelector("[data-pin]")&&(o.querySelector("[data-pin]").style.opacity=on?1:.3);return [o,on?0:1]});
+  opts.sort((a,b)=>a[1]-b[1]).forEach(([o])=>box.appendChild(o));
+};
+$("#bxCq").oninput=()=>bxDrawCountries();
+$("#csList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pin]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const k=b.dataset.pin,p=pins();put("hnPin",JSON.stringify(p.includes(k)?p.filter(x=>x!==k):[k,...p].slice(0,20)));bxDrawCountries();
+},true);
+
+/* --- rekomendasi server otomatis --- */
+$("#bxSrv").insertAdjacentHTML("afterend",'<button class="btn ghost sm" id="smartGo" style="margin-top:12px">✨ Pilihkan server terbaik</button>');
+$("#smartGo").onclick=async()=>{
+  const sel=[...bxSel.values()][0],name=sel?sel.s.name:$("#bxSq").value.trim();
+  if(!name||!bxC)return hnDialog("Ketik nama layanan di kolom cari atau centang satu layanan dulu, lalu tekan tombol ini lagi.",{alert:true});
+  const b=$("#smartGo"),country=bxC;b.disabled=true;b.textContent="Membandingkan server…";
+  let rate={};try{rate=await fn("server_rate")}catch(e){}
+  const found=(await Promise.all([1,2,3].map(async n=>{try{
+    if(!bxCl[n])bxCl[n]=(await fn("countries",{server:n})).rows;
+    const c=bxCl[n].find(x=>country.iso&&low(x.iso)===low(country.iso))||bxCl[n].find(x=>low(x.name)===low(country.name));if(!c)return null;
+    const rows=(await fn("services",{server:n,country_id:c.id})).rows;
+    const sv=rows.find(x=>low(x.name)===low(name))||rows.find(x=>low(x.name).includes(low(name)));if(!sv||bxOff(sv))return null;
+    const o=(await fn("options",{server:n,country_id:c.id,service:sv.key})).rows.filter(x=>x.ok);if(!o.length)return null;
+    return {n,c,sv:sv.name,price:Math.min(...o.map(x=>x.price)),rate:rate["s"+n]===undefined?null:Number(rate["s"+n])};
+  }catch(e){return null}}))).filter(Boolean).sort((a,b)=>(b.rate??-1)-(a.rate??-1)||a.price-b.price);
+  b.disabled=false;b.textContent="✨ Pilihkan server terbaik";
+  if(!found.length)return hnDialog("Layanan itu belum tersedia di server mana pun untuk negara ini.",{alert:true});
+  openModal(`<div class="mt" style="margin-bottom:12px">Rekomendasi untuk ${esc(found[0].sv)}</div>`+found.map((r,i)=>`<div class="card" style="margin-bottom:12px"><b>${i===0?"⭐ ":""}Server ${r.n}</b><div class="mut">${r.rate===null?"Data sukses belum ada":r.rate+"% sukses"} · mulai ${rp(r.price)}</div><button class="btn ${i===0?"g":"ghost"} sm" data-use="${i}" style="margin-top:10px">Pakai server ini</button></div>`).join(""));
+  $$("#sheet [data-use]").forEach(x=>x.onclick=async()=>{
+    const r=found[+x.dataset.use];closeModal();
+    bxServer(r.n);bxC=r.c;bxDrawCountries();await bxServices();
+    const sv=bxSv.find(v=>v.name===r.sv);if(sv){await bxAdd(sv);bxDrawList()}
+  });
+};
+
+/* --- export CSV --- */
+$("#p-riwayat .rtools").insertAdjacentHTML("afterend",'<button class="btn ghost sm" id="csvGo" style="margin:0 0 12px">⬇️ Unduh laporan (CSV / Excel)</button>');
+const cell=v=>{let t=String(v??"");if(/^[=+\-@\t\r]/.test(t)&&!/^-?\d+$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+async function all(table,from,to){
+  const out=[];
+  for(let i=0;i<20000;i+=1000){
+    let q=sb.from(table).select("*").eq("user_id",me.id).order("created_at",{ascending:false}).range(i,i+999);
+    if(from)q=q.gte("created_at",from.toISOString());if(to)q=q.lt("created_at",to.toISOString());
+    const {data,error}=await q;if(error)throw error;out.push(...data);if(data.length<1000)break;
+  }
+  return out;
+}
+async function csv(from,to,label){
+  const isO=$("#rtO").classList.contains("on");
+  try{
+    const r=await all(isO?"orders":"transactions",from,to);
+    if(!r.length)return toast("Tidak ada data pada periode itu");
+    const head=isO?["ID","Tanggal","Layanan","Negara","Server","Nomor","Status","Harga"]:["ID Referensi","Tanggal","Jenis","Metode","Status","Nominal","Keterangan"];
+    const rows=r.map(o=>isO?[o.id,fdt(o.created_at),o.service,o.country_name,o.server,o.number,o.status,o.price]:[o.id,fdt(o.created_at),TXL[o.type]||o.type,o.method,o.status,o.amount,[o.meta?.service,o.meta?.country,o.meta?.note].filter(Boolean).join(" / ")]);
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+[head,...rows].map(x=>x.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+    a.download=`homenokos-${isO?"pesanan":"mutasi"}-${label}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);closeModal();toast("Laporan diunduh");
+  }catch(x){toast(x.message)}
+}
+$("#csvGo").onclick=()=>{
+  openModal('<div class="mt" style="margin-bottom:6px">Unduh laporan</div><div class="mut" style="margin-bottom:14px">Isi mengikuti tab yang sedang dibuka (Pesanan atau Mutasi saldo).</div><button class="btn" id="cv0">Bulan ini</button><button class="btn ghost" id="cv1" style="margin-top:12px">Bulan lalu</button><button class="btn ghost" id="cv2" style="margin-top:12px">Semua</button>');
+  const d=new Date(),m=k=>new Date(d.getFullYear(),d.getMonth()+k,1),tag=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");
+  $("#cv0").onclick=()=>csv(m(0),null,tag(m(0)));$("#cv1").onclick=()=>csv(m(-1),m(0),tag(m(-1)));$("#cv2").onclick=()=>csv(null,null,"semua");
+};
+/* ID referensi di mutasi saldo */
+const _dr=drawRiwayat;
+drawRiwayat=function(){
+  _dr();if(rTab==="o"||!rTx)return;
+  const q=$("#rq").value.trim().toLowerCase();
+  const r=rTx.filter(t=>!q||[TXL[t.type],t.type,t.method,t.status,t.meta&&t.meta.service,t.meta&&t.meta.country,t.meta&&t.meta.note].join(" ").toLowerCase().includes(q));
+  $$("#rList .item").forEach((el,i)=>{if(r[i])el.firstElementChild.insertAdjacentHTML("beforeend",`<div class="d" style="font-family:var(--mono);word-break:break-all">ID: ${esc(r[i].id)}</div>`)});
+};
+
+/* --- status server --- */
+$("#p-akun").parentNode.insertAdjacentHTML("beforeend",'<section id="p-status" class="hidden"><span class="tag">Real-time</span><h2 class="h pt" style="margin-top:10px">Status Server</h2><p class="pgs">Persentase OTP berhasil. Pesanan yang dibatalkan ikut dihitung gagal.</p><div id="stBody" style="display:flex;flex-direction:column;gap:14px"></div></section>');
+PAGES.push("status");
+for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){const ref=document.querySelector(sel+' [data-go="panduan"]');const b=document.createElement("button");b.className=cls;b.dataset.go="status";b.textContent="📶 Status Server";ref.before(b)}
+const bar=(t,sub,p)=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(t)}</b><b style="font-family:var(--mono)">${p}%</b></div><div class="mut">${esc(sub)}</div><div class="stbar"><i style="width:${Math.max(0,Math.min(100,p))}%;${p<50?"background:var(--bad)":""}"></i></div></div>`;
+async function stLoad(){
+  const box=$("#stBody");if(!box.innerHTML)box.innerHTML='<div class="empty">Memuat…</div>';
+  let h="";
+  try{const r=await fn("server_rate");h+=[1,2,3].filter(n=>r["s"+n]!==undefined).map(n=>bar("Server "+n,"Keseluruhan",Number(r["s"+n]))).join("")}catch(e){}
+  const {data,error}=await sb.rpc("server_status");
+  h+='<h2 class="h sec">1 jam terakhir</h2>';
+  h+=error?'<div class="empty">Rincian per negara belum tersedia.</div>':data&&data.length?data.map(x=>bar(`${x.service} · ${x.country_name}`,`Server ${x.server} · ${x.total} pesanan`,Math.round(100*x.ok/x.total))).join(""):'<div class="empty">Belum cukup pesanan dalam 1 jam terakhir.</div>';
+  box.innerHTML=h;
+}
+setInterval(()=>{if(!$("#p-status").classList.contains("hidden")&&!document.hidden)stLoad()},60000);
+const _go=go;go=function(p){_go(p);if(p==="status")stLoad();if(p==="akun")prefs()};
+
+/* --- verifikasi 2 langkah (TOTP bawaan Supabase) --- */
+const factor=async()=>{const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;return data};
+async function gate(){
+  try{
+    const {data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(!data||!(data.nextLevel==="aal2"&&data.currentLevel!=="aal2")){$("#mfaGate")?.remove();return}
+    if($("#mfaGate"))return;
+    const f=(await factor()).totp[0];if(!f)return;
+    document.body.insertAdjacentHTML("beforeend",'<div id="mfaGate"><div class="card" style="width:100%;max-width:360px"><div class="mt">Verifikasi 2 langkah</div><div class="mut" style="margin:6px 0 14px">Masukkan 6 angka dari Google Authenticator.</div><input class="inp" id="mgC" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="mgE"></div><button class="btn g" id="mgGo">Verifikasi</button><button class="btn ghost sm" id="mgOut" style="margin-top:12px">Keluar akun</button></div></div>');
+    $("#mgOut").onclick=async()=>{await sb.auth.signOut();location.reload()};
+    $("#mgGo").onclick=async()=>{const {error}=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code:$("#mgC").value.trim()});if(error)return $("#mgE").textContent="Kode salah atau kedaluwarsa";$("#mfaGate").remove()};
+  }catch(e){}
+}
+sb.auth.onAuthStateChange(()=>setTimeout(gate,0));gate();
+$("#m2fa").onclick=async()=>{
+  try{
+    const d=await factor();
+    if(d.totp.length){
+      const code=await hnDialog("Verifikasi 2 langkah sedang aktif. Untuk mematikan, masukkan 6 angka dari Authenticator:",{input:true,ok:"Matikan"});if(!code)return;
+      let r=await sb.auth.mfa.challengeAndVerify({factorId:d.totp[0].id,code:code.trim()});if(r.error)return toast("Kode salah");
+      r=await sb.auth.mfa.unenroll({factorId:d.totp[0].id});if(r.error)return toast(r.error.message);
+      return toast("Verifikasi 2 langkah dimatikan");
+    }
+    for(const x of (d.all||[]).filter(x=>x.status!=="verified"))await sb.auth.mfa.unenroll({factorId:x.id});
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"HomeNokos"});if(error)throw error;
+    openModal(`<div class="mt">Aktifkan verifikasi 2 langkah</div><div class="mut" style="margin:8px 0">Scan QR di Google Authenticator, atau ketik kode rahasia ini secara manual. Simpan kode rahasia di tempat aman.</div><img class="mfaqr" alt="QR Authenticator" style="display:block;width:200px;height:200px;margin:0 auto;background:#fff" src="${esc(data.totp.qr_code)}"><div class="keybox" style="word-break:break-all;margin:12px 0">${esc(data.totp.secret)}</div><button class="btn ghost sm" id="mfCp" style="margin-bottom:12px">Salin kode rahasia</button><input class="inp" id="mfC" inputmode="numeric" maxlength="6" placeholder="6 angka dari Authenticator"><div class="err" id="mfE"></div><button class="btn g" id="mfGo">Aktifkan</button>`);
+    $("#mfCp").onclick=async()=>{await copy(data.totp.secret);toast("Disalin")};
+    $("#mfGo").onclick=async()=>{const r=await sb.auth.mfa.challengeAndVerify({factorId:data.id,code:$("#mfC").value.trim()});if(r.error)return $("#mfE").textContent="Kode salah, coba lagi";closeModal();toast("Verifikasi 2 langkah aktif")};
+  }catch(x){toast(x.message)}
+};
+})();
+</script>
 </body>
 </html>
