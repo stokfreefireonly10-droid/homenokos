@@ -860,5 +860,28 @@ $("#nrList").onclick=async e=>{
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
 })();
 </script>
+<script>
+/* ===== Admin: moderasi review ===== */
+(()=>{
+$("#t-promo").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:14px"><b>⭐ Moderasi review</b><label class="lbl">Bonus saldo saat disetujui (Rp, 0 = tanpa bonus)</label><input class="inp" id="rvBonus" inputmode="numeric" value="1000"><div id="rvList" style="margin-top:14px"></div></div>');
+let rows=[];
+async function load(){
+  const {data,error}=await sb.from("reviews").select("*").eq("status","pending").order("id").limit(50);
+  if(error){$("#rvList").innerHTML=`<div class="empty">Jalankan reviews.sql dulu (${esc(error.message)})</div>`;return}
+  rows=data;
+  $("#rvList").innerHTML=data.map(r=>`<div class="bcard"><b>${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</b><div class="mono" style="margin-top:4px">${fdt(r.created_at)}</div><div style="margin-top:8px;overflow-wrap:anywhere;white-space:pre-line">${esc(r.body)}</div><div class="mono" style="margin-top:6px">${(r.services||[]).map(esc).join(" · ")}</div><div class="row" style="margin-top:10px"><button class="btn g sm" data-ry="${r.id}">Setujui</button><button class="btn red sm" data-rn="${r.id}">Tolak</button></div></div>`).join("")||'<div class="empty">Tidak ada review menunggu</div>';
+}
+$("#rvList").onclick=async e=>{
+  const y=e.target.closest("[data-ry]"),n=e.target.closest("[data-rn]");if(!y&&!n)return;
+  const b=y||n,bonus=Math.min(10000,num($("#rvBonus").value));
+  if(!await hnConfirm(y?`Setujui review ini${bonus?" dan beri bonus "+rp(bonus):""}?`:"Tolak review ini?"))return;
+  b.disabled=true;
+  const {error}=await sb.rpc("admin_review_moderate",{p_id:+(y?b.dataset.ry:b.dataset.rn),p_ok:!!y,p_bonus:y?bonus:0});
+  if(error){b.disabled=false;return toast(error.message)}
+  toast(y?"Review disetujui":"Review ditolak");load();
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
+})();
+</script>
 </body>
 </html>

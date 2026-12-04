@@ -2941,5 +2941,77 @@ $("#m2fa").onclick=async()=>{
 };
 })();
 </script>
+<style>
+.rvs{display:flex;gap:6px}.rvs button{font-size:42px;line-height:1;color:#d6d3b8;padding:0 2px}.rvs button.on{color:#f5b301}
+.rvt{color:#f5b301;font-size:17px;letter-spacing:2px}
+.rvc{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<script>
+/* ================= beri review ================= */
+(()=>{
+const SV=["WhatsApp","Telegram","Shopee","Tokopedia","Instagram","TikTok","Gojek","Grab","DANA","OVO","ShopeePay","Tinder","Discord"];
+const LB=["","Sangat kurang","Kurang puas","Cukup","Puas","Sangat puas"];
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const rvCard=(r,who)=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(who)}</b><span class="rvt" aria-label="${+r.stars} dari 5 bintang">${stars(+r.stars)}</span></div><p style="margin:8px 0;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line">${esc(r.body)}</p><div class="mut">${(r.services||[]).map(esc).join(" · ")}</div></div>`;
+
+$("#p-akun").parentNode.insertAdjacentHTML("beforeend",`<section id="p-review" class="hidden"><span class="tag">Komunitas</span><h2 class="h pt" style="margin-top:10px">Beri Review</h2>
+<p class="pgs">Bagikan pengalamanmu pakai HomeNokos. Review yang disetujui admin tampil di halaman depan.</p>
+<div id="rvState" style="margin-bottom:14px"></div>
+<div class="card hidden" id="rvForm"><b>Berapa bintang?</b><div class="rvs" id="rvStars" style="margin-top:8px"></div><div class="mut" id="rvLb">Pilih bintang</div>
+<b style="display:block;margin:18px 0 8px">Ceritakan pengalaman kamu</b><textarea class="inp" id="rvTx" rows="5" maxlength="1000" placeholder="Tulis pengalamanmu…" style="resize:vertical"></textarea>
+<div class="mut" style="display:flex;justify-content:space-between;margin-top:6px"><span>Minimal 10 karakter</span><span id="rvN">0/1000</span></div>
+<b style="display:block;margin:18px 0 8px">Layanan yang dipakai (opsional, maks 5)</b><div class="rvc" id="rvSv"></div><div class="mut" id="rvSn" style="margin-top:8px">0 / 5 dipilih</div>
+<div class="err" id="rvE"></div><button class="btn g" id="rvGo">Kirim review</button>
+<div class="mut" style="text-align:center;margin-top:12px">✨ Bonus saldo dikreditkan jika review disetujui admin. Satu bonus per akun.</div></div></section>`);
+PAGES.push("review");
+const ICO='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z"/></svg>';
+for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){const ref=document.querySelector(sel+' [data-go="peringkat"]');const b=document.createElement("button");b.className=cls;b.dataset.go="review";b.innerHTML=ICO+"Beri Review";ref.before(b)}
+const q=$("#qg");if(q)q.insertAdjacentHTML("beforeend",`<button class="qb" data-go="review">${ICO}<span>Beri Review</span></button>`);
+
+let st=0;const pick=new Set();
+function draw(){
+  $("#rvStars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${n<=st?"on":""}" data-st="${n}" aria-label="${n} bintang">★</button>`).join("");
+  $("#rvLb").textContent=LB[st]||"Pilih bintang";
+  $("#rvSv").innerHTML=SV.map(s=>`<button type="button" class="chip ${pick.has(s)?"on":""}" data-sv5="${s}">${s}</button>`).join("");
+  $("#rvSn").textContent=pick.size+" / 5 dipilih";
+}
+draw();
+$("#rvStars").onclick=e=>{const b=e.target.closest("[data-st]");if(b){st=+b.dataset.st;draw()}};
+$("#rvSv").onclick=e=>{const b=e.target.closest("[data-sv5]");if(!b)return;const s=b.dataset.sv5;if(pick.has(s))pick.delete(s);else if(pick.size<5)pick.add(s);else return toast("Maksimal 5 layanan");draw()};
+$("#rvTx").oninput=e=>{$("#rvN").textContent=e.target.value.length+"/1000"};
+
+async function load(){
+  const box=$("#rvState"),form=$("#rvForm");box.innerHTML='<div class="empty">Memuat…</div>';form.classList.add("hidden");
+  const {data,error}=await sb.from("reviews").select("*").eq("user_id",me.id).order("id",{ascending:false}).limit(1);
+  if(error){box.innerHTML='<div class="empty">Fitur review belum tersedia.</div>';return}
+  const r=data&&data[0];
+  if(!r){box.innerHTML="";form.classList.remove("hidden");return}
+  const msg={pending:["🕒 Sedang menunggu moderasi","Review kamu sedang ditinjau admin. Akan tampil di halaman depan setelah disetujui."],approved:["✅ Review disetujui","Terima kasih! Review kamu sudah tampil di halaman depan."],rejected:["Review belum disetujui","Kamu bisa menulis dan mengirim ulang."]}[r.status];
+  box.innerHTML=`<div class="card" style="margin-bottom:12px"><b>${msg[0]}</b><div class="mut" style="margin-top:4px">${msg[1]}</div></div>`+rvCard(r,"Review kamu");
+  if(r.status==="rejected")form.classList.remove("hidden");
+}
+$("#rvGo").onclick=async()=>{
+  const tx=$("#rvTx").value.trim(),er=$("#rvE");er.textContent="";
+  if(!st)return er.textContent="Pilih jumlah bintang dulu";
+  if(tx.length<10)return er.textContent="Cerita minimal 10 karakter";
+  const b=$("#rvGo");b.disabled=true;
+  const {error}=await sb.from("reviews").insert({stars:st,body:tx,services:[...pick]});
+  b.disabled=false;
+  if(error)return er.textContent=/row-level security/i.test(error.message)?"Review bisa dikirim setelah kamu punya minimal satu pesanan berhasil.":"Gagal mengirim review, coba lagi.";
+  st=0;pick.clear();$("#rvTx").value="";$("#rvN").textContent="0/1000";draw();
+  await hnDialog("Review terkirim. Tunggu persetujuan admin ya.",{alert:true});load();
+};
+const _go=go;go=function(p){_go(p);if(p==="review")load()};
+
+/* tampil di halaman depan */
+$("#howto").insertAdjacentHTML("beforebegin",'<div id="lRvSec" class="hidden"><h2 class="h sec">Kata pengguna</h2><div class="mut" id="lRvAvg" style="margin-bottom:12px"></div><div id="lRv" style="display:flex;flex-direction:column;gap:14px"></div></div>');
+(async()=>{try{
+  const {data}=await sb.rpc("public_reviews",{p_limit:8});
+  if(!data||!Array.isArray(data.rows)||!data.rows.length)return;
+  $("#lRvAvg").textContent=`★ ${Number(data.average).toLocaleString("id-ID")} dari 5 · ${data.total} review`;
+  $("#lRv").innerHTML=data.rows.map(r=>rvCard(r,r.name)).join("");$("#lRvSec").classList.remove("hidden");
+}catch(e){}})();
+})();
+</script>
 </body>
 </html>
