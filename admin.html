@@ -1067,5 +1067,44 @@ setInterval(()=>{if(!document.hidden&&!chat&&!$("#app").classList.contains("hidd
 setTimeout(()=>{if(!$("#app").classList.contains("hidden"))load()},2500);
 })();
 </script>
+<script>
+/* ===== Admin: popup halaman utama ===== */
+(()=>{
+$("#t-set").insertAdjacentHTML("afterbegin",`<h2 class="h">Popup halaman utama</h2><div class="card" style="margin-bottom:22px"><div class="mono" style="margin-bottom:10px;text-transform:none;letter-spacing:0">Muncul setelah user masuk atau daftar. Ada tombol gabung dan tombol tutup.</div>
+<label class="chk"><input type="checkbox" id="hpOn" checked> Tampilkan popup</label>
+<label class="lbl">Gambar</label><div class="upl"><div id="hpPrev"></div><div class="row"><label class="btn ghost sm filebtn">Pilih gambar<input type="file" id="hpFile" accept="image/png,image/jpeg,image/webp"></label><button class="btn red sm" id="hpRm">Hapus gambar</button><span class="mono" id="hpSt"></span></div></div>
+<label class="lbl">Judul</label><input class="inp" id="hpTi" maxlength="80">
+<label class="lbl">Teks</label><textarea class="inp" id="hpBd" rows="3" maxlength="400"></textarea>
+<label class="lbl">Tulisan tombol</label><input class="inp" id="hpBt" maxlength="30">
+<label class="lbl">Link tombol (https://…)</label><input class="inp" id="hpLk" maxlength="300">
+<button class="btn g sm" id="hpSave" style="margin-top:14px">Simpan popup</button></div>`);
+let img="",ok=false;
+const draw=()=>{$("#hpPrev").innerHTML=img?`<img src="${esc(img)}" alt="Pratinjau popup" style="max-width:100%;max-height:280px;border:2px solid var(--ink);border-radius:10px">`:'<div class="upv empty">Belum ada gambar</div>';$("#hpRm").classList.toggle("hidden",!img)};
+function fill(c){$("#hpOn").checked=c.enabled;img=c.image||"";$("#hpTi").value=c.title;$("#hpBd").value=c.body;$("#hpBt").value=c.button;$("#hpLk").value=c.link;draw()}
+fill({enabled:true,image:"",title:"Gabung Saluran HomeNokos",body:"Dapatkan info promo, stok, dan pengumuman terbaru lewat saluran WhatsApp kami.",button:"Gabung sekarang",link:"https://whatsapp.com/channel/0029Vb9zGK5JP216UG3iLZ43"});
+async function load(){
+  const {data,error}=await sb.from("home_popup").select("*").eq("id",1).maybeSingle();
+  if(error){$("#hpSt").textContent="Jalankan home_popup.sql dulu";return}
+  ok=true;$("#hpSt").textContent="";if(data)fill(data);
+}
+$("#hpFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>10*1024*1024)return toast("Gambar maksimal 10 MB");
+  $("#hpSt").textContent="Mengunggah...";
+  try{const {blob,ext}=await shrinkImg(f),path=`popup-${Date.now()}.${ext}`;
+    const {error}=await sb.storage.from("banners").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});if(error)throw error;
+    img=sb.storage.from("banners").getPublicUrl(path).data.publicUrl;draw();toast("Terunggah. Tekan Simpan popup.");
+  }catch(x){toast("Gagal unggah: "+x.message)}
+  $("#hpSt").textContent="";
+};
+$("#hpRm").onclick=()=>{img="";draw()};
+$("#hpSave").onclick=async()=>{
+  const link=$("#hpLk").value.trim();if(!/^https:\/\//i.test(link))return toast("Link harus diawali https://");
+  const {error}=await sb.from("home_popup").upsert({id:1,enabled:$("#hpOn").checked,image:img,title:$("#hpTi").value.trim(),body:$("#hpBd").value.trim(),button:$("#hpBt").value.trim()||"Gabung sekarang",link});
+  if(error)return toast(error.message);toast("Popup disimpan");
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="set"&&!ok)load()});
+})();
+</script>
 </body>
 </html>

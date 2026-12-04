@@ -2739,7 +2739,7 @@ const TOS=[["Layanan","HomeNokos menjual nomor virtual untuk menerima kode OTP, 
 ["Saldo & deposit","Saldo dipakai untuk belanja di HomeNokos. Pastikan nominal dan tujuan pembayaran benar. Biaya deposit ditampilkan sebelum membayar. Deposit manual menunggu konfirmasi admin."],
 ["Larangan","Dilarang memakai layanan untuk penipuan, peretasan, spam, judi, atau kegiatan lain yang melanggar hukum. Pelanggaran dapat membuat akun diblokir."],
 ["Tanggung jawab pengguna","Jaga kerahasiaan sandi dan API key. Penggunaan nomor, email, dan akun yang dibeli menjadi tanggung jawab pengguna."],
-["Bantuan","Kendala pesanan atau deposit bisa dilaporkan ke admin lewat tiket bantuan di website, WhatsApp 6283143219348, atau Telegram @BilzTzy44. Ketentuan dapat diperbarui sewaktu-waktu."]];
+["Bantuan","Kendala pesanan atau deposit bisa dilaporkan ke admin lewat tiket bantuan di website, WhatsApp (wa.me/cshomenokos), atau Telegram @BilzTzy44. Ketentuan dapat diperbarui sewaktu-waktu."]];
 function showTos(){
   openModal('<div class="mt">Syarat &amp; Ketentuan</div><div data-lenis-prevent style="max-height:56vh;overflow:auto;margin:12px 0;padding-right:4px">'+TOS.map(([t,d],i)=>`<b>${i+1}. ${esc(t)}</b><p class="mut" style="margin:4px 0 14px;line-height:1.6">${esc(d)}</p>`).join("")+'</div><button class="btn g" id="tosOk">Saya mengerti</button>');
   $("#tosOk").onclick=closeModal;
@@ -3021,7 +3021,7 @@ $("#howto").insertAdjacentHTML("beforebegin",'<div id="lRvSec" class="hidden"><h
 <script>
 /* ================= WhatsApp, tiket bantuan, privasi, urut termurah, premium & email ================= */
 (()=>{
-const WA="https://wa.me/6283143219348?text="+encodeURIComponent("Halo admin HomeNokos, saya butuh bantuan.");
+const WA="https://wa.me/cshomenokos";
 const ext=(cls,html)=>`<a class="${cls}" href="${WA}" target="_blank" rel="noopener">${html}</a>`;
 /* WhatsApp: footer, menu, akun, aksi cepat */
 $(".l-foot").insertAdjacentHTML("afterbegin",ext("btn g sm wab",'💬 Chat WhatsApp admin')+'<div style="height:12px"></div>');
@@ -3031,7 +3031,7 @@ for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){
   if(tg){tg.insertAdjacentHTML("beforebegin",ext(cls,"💬 WhatsApp admin"));tg.insertAdjacentHTML("beforebegin",`<button class="${cls}" data-go="tiket">🎫 Tiket Bantuan</button>`)}
 }
 $("#dwOut").insertAdjacentHTML("beforebegin",'<button class="dwi" data-privacy>🔏 Kebijakan Privasi</button>');
-$("#mTg").insertAdjacentHTML("beforebegin",'<a class="mi" href="'+WA+'" target="_blank" rel="noopener">WhatsApp admin <span>6283143219348</span></a><button class="mi" data-go="tiket">Tiket bantuan <span>lacak komplain</span></button>');
+$("#mTg").insertAdjacentHTML("beforebegin",'<a class="mi" href="'+WA+'" target="_blank" rel="noopener">WhatsApp admin <span>@cshomenokos</span></a><button class="mi" data-go="tiket">Tiket bantuan <span>lacak komplain</span></button>');
 $("#qg").insertAdjacentHTML("beforeend",`<button class="qb" data-go="premium"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><span>App Premium</span></button><button class="qb" id="qaEm"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Email</span></button><button class="qb" data-go="tiket"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/></svg><span>Tiket Bantuan</span></button>${ext("qb",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp</span>')}`);
 $("#qaEm").onclick=()=>{go("beli");setTimeout(()=>window.emOpen&&emOpen(),80)};
 
@@ -3253,6 +3253,43 @@ addEventListener("pointerdown",e=>{
   const b=e.target.closest&&e.target.closest(".btn,.chip,.qb,.dwi,.sb,nav button,.tabs button,#hnd button");
   if(!b||b.disabled)return;const r=document.createElement("i");r.className="rip";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),520);
 },{passive:true});
+</script>
+<style>
+#hpop{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,19,14,.65);animation:fadein .25s ease}
+#hpop .bx{position:relative;width:100%;max-width:370px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--bg);color:var(--tx);border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--y);padding:16px;text-align:center;animation:sheetin .4s cubic-bezier(.34,1.4,.64,1)}
+#hpop img{display:block;width:100%;max-height:56vh;object-fit:contain;border-radius:14px;margin-bottom:14px}
+#hpop .hx{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:#fff;color:#14130e;border:2px solid #14130e;font-weight:700;z-index:1}
+#hpop .jd{font-weight:700;font-size:20px;line-height:1.3;margin:0 36px 8px}
+#hpop p{margin:0 0 14px;line-height:1.55;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+#hpop a.btn{display:block;text-decoration:none;margin-bottom:10px}
+</style>
+<script>
+/* ================= popup halaman utama (gambar diatur admin) ================= */
+(()=>{
+const DEF={enabled:true,image:"",title:"Gabung Saluran HomeNokos",body:"Dapatkan info promo, stok, dan pengumuman terbaru lewat saluran WhatsApp kami.",button:"Gabung sekarang",link:"https://whatsapp.com/channel/0029Vb9zGK5JP216UG3iLZ43"};
+const KEY="lvPopHome"; /* awalan lvPop dihapus saat keluar akun, jadi muncul lagi setelah masuk */
+const seen=()=>{try{return sessionStorage.getItem(KEY)}catch(e){return null}};
+let busy=false;
+async function show(){
+  if(busy||!me||$("#app").classList.contains("hidden")||$("#hpop")||seen())return;busy=true;
+  let c=DEF;
+  try{const {data}=await sb.from("home_popup").select("*").eq("id",1).maybeSingle();if(data)c=data}catch(e){}
+  if(c.image)await new Promise(ok=>{const i=new Image();i.onload=ok;i.onerror=()=>{c={...c,image:""};ok()};i.src=c.image;setTimeout(ok,4000)});
+  busy=false;
+  if(!c.enabled||!me||$("#app").classList.contains("hidden")||$("#hpop"))return;
+  const link=/^https:\/\//i.test(c.link||"")?c.link:DEF.link;
+  const d=document.createElement("div");d.id="hpop";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("data-lenis-prevent","");
+  d.innerHTML=`<div class="bx"><button type="button" class="hx" aria-label="Tutup">✕</button>${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title||"Info HomeNokos")}">`:'<div style="font-size:54px;margin:8px 0">📢</div>'}${c.title?`<div class="jd">${esc(c.title)}</div>`:""}${c.body?`<p>${esc(c.body)}</p>`:""}<a class="btn g" href="${esc(link)}" target="_blank" rel="noopener">${esc(c.button||DEF.button)}</a><button type="button" class="btn ghost tp">Tutup</button></div>`;
+  const close=()=>{try{sessionStorage.setItem(KEY,"1")}catch(e){}d.remove()};
+  d.querySelector(".hx").onclick=d.querySelector(".tp").onclick=close;
+  d.querySelector("a").onclick=()=>setTimeout(close,100);
+  d.onclick=e=>{e.stopPropagation();if(e.target===d)close()};
+  document.body.appendChild(d);
+}
+new MutationObserver(()=>{if($("#app").classList.contains("hidden"))$("#hpop")?.remove();else setTimeout(show,600)}).observe($("#app"),{attributes:true,attributeFilter:["class"]});
+const _go=go;go=function(p){_go(p);if(p==="home")setTimeout(show,600)};
+setTimeout(show,1500);
+})();
 </script>
 </body>
 </html>
