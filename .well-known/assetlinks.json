@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.my.homenokos.www.twa",
+        "sha256_cert_fingerprints": ["8E:9D:2A:5E:9A:53:DC:39:30:8A:45:A6:D0:D0:91:64:BF:BF:F1:F5:8C:A7:04:24:66:6B:16:BC:B5:71:8A:3E"]
+      }
+    }]
