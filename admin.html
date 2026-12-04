@@ -883,5 +883,25 @@ $("#rvList").onclick=async e=>{
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
 })();
 </script>
+<script>
+/* ===== Admin: tiket bantuan ===== */
+(()=>{
+$("#t-promo").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:14px"><b>🎫 Tiket bantuan</b><div id="tkList" style="margin-top:12px"></div></div>');
+async function load(){
+  const {data,error}=await sb.from("tickets").select("*").neq("status","closed").order("status",{ascending:false}).order("id").limit(50);
+  if(error){$("#tkList").innerHTML=`<div class="empty">Jalankan tickets.sql dulu (${esc(error.message)})</div>`;return}
+  $("#tkList").innerHTML=data.map(t=>`<div class="bcard"><b>Tiket #${t.id}</b> · ${t.status==="open"?"Menunggu":"Dibalas"}<div class="mono" style="margin-top:4px">${fdt(t.created_at)}</div><div class="mono" style="text-transform:none;word-break:break-all">User: ${esc(t.user_id)}${t.ref?"<br>ID: "+esc(t.ref):""}</div><div style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">${esc(t.message)}</div>${t.reply?`<div style="margin-top:8px"><b>Balasanmu:</b> ${esc(t.reply)}</div>`:""}<div class="row" style="margin-top:10px"><button class="btn g sm" data-tr="${t.id}">Balas</button><button class="btn ghost sm" data-tc="${t.id}">Tutup tiket</button></div></div>`).join("")||'<div class="empty">Tidak ada tiket aktif</div>';
+}
+$("#tkList").onclick=async e=>{
+  const r=e.target.closest("[data-tr]"),c=e.target.closest("[data-tc]");if(!r&&!c)return;
+  let up;
+  if(r){const t=await hnPrompt("Balasan untuk user:");if(!t||!t.trim())return;up={reply:t.trim(),status:"answered"}}
+  else{if(!await hnConfirm("Tutup tiket ini?"))return;up={status:"closed"}}
+  const {error}=await sb.from("tickets").update(up).eq("id",+(r?r.dataset.tr:c.dataset.tc));
+  if(error)return toast(error.message);toast("Tersimpan");load();
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
+})();
+</script>
 </body>
 </html>

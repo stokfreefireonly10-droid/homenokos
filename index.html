@@ -558,16 +558,16 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
   </div></section>
 
   <div class="l-sec">
-    <div class="l-stats" id="lStats">
-      <div class="card l-stat"><div class="e">📦</div><div class="n" id="lsO">Memuat…</div><div class="mono">Order sukses</div></div>
-      <div class="card l-stat"><div class="e">👥</div><div class="n" id="lsU">Memuat…</div><div class="mono">Pengguna terdaftar</div></div>
+    <div class="l-stats hidden" id="lStats">
+      <div class="card l-stat"><div class="e">📦</div><div class="n" id="lsO">0</div><div class="mono">Order sukses</div></div>
+      <div class="card l-stat"><div class="e">👥</div><div class="n" id="lsU">0</div><div class="mono">Pengguna terdaftar</div></div>
       <div class="card l-stat"><div class="e">🖥️</div><div class="n">3</div><div class="mono">Server</div></div>
-      <div class="card l-stat"><div class="e">🌏</div><div class="n" id="lsC">Memuat…</div><div class="mono">Negara terlayani</div></div>
+      <div class="card l-stat"><div class="e">🌏</div><div class="n" id="lsC">0</div><div class="mono">Negara terlayani</div></div>
     </div>
 
-    <div id="lSalesSec">
+    <div id="lSalesSec" class="hidden">
       <h2 class="h sec">Baru saja terjual</h2>
-      <div class="l-sales" id="lSales"><div class="empty">Memuat penjualan terbaru…</div></div>
+      <div class="l-sales" id="lSales"></div>
     </div>
 
     <h2 class="h sec">Layanan populer</h2>
@@ -788,8 +788,8 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
           <hr class="dash">
           <div class="step"><span class="stn">02</span><b>Metode pembayaran</b></div>
           <div class="methods">
-            <button class="meth on" id="mQris"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></i><span><b>QRIS</b><small>Bayar dari aplikasi bank atau dompet digital apa pun. Saldo masuk otomatis.</small></span><span class="ck"></span></button>
-            <button class="meth" id="mDana"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></i><span><b>DANA (manual)</b><small>Transfer ke nomor DANA admin, saldo masuk setelah dikonfirmasi.</small></span><span class="ck"></span></button>
+            <button class="meth on" id="mQris"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></i><span><b>QRIS</b> <small>Bayar dari aplikasi bank atau dompet digital apa pun. Saldo masuk otomatis.</small></span><span class="ck"></span></button>
+            <button class="meth" id="mDana"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></i><span><b>DANA (manual)</b> <small>Transfer ke nomor DANA admin, saldo masuk setelah dikonfirmasi.</small></span><span class="ck"></span></button>
           </div>
           <div class="totrow"><span>Saldo yang kamu dapat</span><b id="depTot">Rp0</b></div>
           <div class="mut" id="depFee" style="font-size:12px;margin:8px 0 4px"></div>
@@ -801,7 +801,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
       </div>
       <div>
         <div class="card dark" data-in><small>SALDO HOMENOKOS</small><div class="n" id="balD">Rp0</div><div style="font-size:12px;opacity:.85">Siap digunakan untuk pembelian nomor.</div></div>
-        <div class="card mint" data-in><b>Saldo tercatat otomatis</b>Setiap kredit dan debit masuk ke Riwayat → Mutasi saldo, jadi mudah diaudit.</div>
+        <div class="card mint" data-in><b>Saldo tercatat otomatis</b> <br>Setiap kredit dan debit masuk ke Riwayat → Mutasi saldo, jadi mudah diaudit.</div>
       </div>
     </div>
     <div class="card" data-in style="margin-top:18px"><b style="font-size:18px">Top up terakhir</b><div class="mut" style="margin:4px 0 12px">Status invoice dan pembayaran terbaru.</div><div class="hist" id="depHist"></div></div>
@@ -899,7 +899,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
       <button class="mi" data-in data-go="panduan">Panduan &amp; Tips<span>cara pakai</span></button>
       <button class="mi" data-in id="mNotif">Notifikasi OTP<span id="mNotifV">-</span></button>
       <button class="mi" data-in id="mPass">Ganti sandi<span>••••••</span></button>
-      <a class="mi" data-in id="mTg" href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram admin<span>@BilzTzy44</span></a>
+      <a class="mi" data-in id="mTg" href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram admin <span>@BilzTzy44</span></a>
       <button class="mi" data-in id="mSwitch">Ganti akun</button>
       <button class="mi red" data-in id="mOut">Keluar akun</button>
     </div>
@@ -1757,7 +1757,7 @@ function landCard(name,price,stock){
 }
 function drawSales(rows){
   const sec=$("#lSalesSec");
-  if(!Array.isArray(rows)||!rows.length){$("#lSales").innerHTML='<div class="empty">Belum ada penjualan terbaru untuk ditampilkan.</div>';return}
+  if(!Array.isArray(rows)||!rows.length){sec.classList.add("hidden");return}
   sec.classList.remove("hidden");
   $("#lSales").innerHTML=rows.map(r=>`<div class="l-sale"><span class="l-fl">${fl(r.iso)}</span><div style="min-width:0;flex:1"><div class="t">${esc(maskU(r.username))} membeli ${esc(r.service||"Nomor")}</div><div class="d">${esc(r.country_name||"-")} · ${ago(r.created_at)}</div></div><span class="badge success">Berhasil</span></div>`).join("");
 }
@@ -1790,9 +1790,10 @@ async function loadLanding(){
       $("#lsO").textContent=Number(data.orders||0).toLocaleString("id-ID")+"+";
       $("#lsU").textContent=Number(data.users||0).toLocaleString("id-ID")+"+";
       $("#lsC").textContent=Number(data.countries||0).toLocaleString("id-ID");
+      $("#lStats").classList.remove("hidden");
     }
   }catch(e){}
-  ["#lsO","#lsU","#lsC"].forEach(s=>{if($(s).textContent==="Memuat…")$(s).textContent="—"});
+  
   loadSales();landPrices();
   setInterval(()=>{if(!$("#land").classList.contains("hidden"))loadSales()},30000);
 }
@@ -2734,11 +2735,11 @@ hChips();
 /* syarat & ketentuan */
 const TOS=[["Layanan","HomeNokos menjual nomor virtual untuk menerima kode OTP, akun aplikasi premium, dan email. Dengan mendaftar dan membeli, kamu menyetujui ketentuan ini."],
 ["Batas garansi nomor","Garansi nomor virtual hanya sampai OTP diterima. Setelah OTP masuk, pesanan dianggap selesai. Akun yang kamu buat tidak dijamin awet, termasuk bila diblokir atau banned oleh aplikasi tujuan."],
-["Refund","Jika OTP tidak masuk atau pesanan dibatalkan sebelum OTP diterima, saldo dikembalikan ke akun HomeNokos."],
+["Refund & batas waktu","Jika OTP tidak masuk, pesanan bisa dibatalkan selama statusnya masih Menunggu OTP, atau berakhir sendiri saat masa aktif nomor habis. Saldo pesanan yang dibatalkan atau kedaluwarsa tanpa OTP dikembalikan ke akun HomeNokos, bukan ke rekening. Masa aktif nomor bisa berbeda tiap server."],
 ["Saldo & deposit","Saldo dipakai untuk belanja di HomeNokos. Pastikan nominal dan tujuan pembayaran benar. Biaya deposit ditampilkan sebelum membayar. Deposit manual menunggu konfirmasi admin."],
 ["Larangan","Dilarang memakai layanan untuk penipuan, peretasan, spam, judi, atau kegiatan lain yang melanggar hukum. Pelanggaran dapat membuat akun diblokir."],
 ["Tanggung jawab pengguna","Jaga kerahasiaan sandi dan API key. Penggunaan nomor, email, dan akun yang dibeli menjadi tanggung jawab pengguna."],
-["Bantuan","Kendala pesanan atau deposit bisa dilaporkan ke admin lewat Telegram @BilzTzy44. Ketentuan dapat diperbarui sewaktu-waktu."]];
+["Bantuan","Kendala pesanan atau deposit bisa dilaporkan ke admin lewat tiket bantuan di website, WhatsApp 6283143219348, atau Telegram @BilzTzy44. Ketentuan dapat diperbarui sewaktu-waktu."]];
 function showTos(){
   openModal('<div class="mt">Syarat &amp; Ketentuan</div><div data-lenis-prevent style="max-height:56vh;overflow:auto;margin:12px 0;padding-right:4px">'+TOS.map(([t,d],i)=>`<b>${i+1}. ${esc(t)}</b><p class="mut" style="margin:4px 0 14px;line-height:1.6">${esc(d)}</p>`).join("")+'</div><button class="btn g" id="tosOk">Saya mengerti</button>');
   $("#tosOk").onclick=closeModal;
@@ -3011,6 +3012,81 @@ $("#howto").insertAdjacentHTML("beforebegin",'<div id="lRvSec" class="hidden"><h
   $("#lRvAvg").textContent=`★ ${Number(data.average).toLocaleString("id-ID")} dari 5 · ${data.total} review`;
   $("#lRv").innerHTML=data.rows.map(r=>rvCard(r,r.name)).join("");$("#lRvSec").classList.remove("hidden");
 }catch(e){}})();
+})();
+</script>
+<style>
+#qg>.qb[data-go="akun"]{grid-column:auto!important}
+.wab{display:block;text-decoration:none;text-align:center;background:#25d366!important}
+</style>
+<script>
+/* ================= WhatsApp, tiket bantuan, privasi, urut termurah, premium & email ================= */
+(()=>{
+const WA="https://wa.me/6283143219348?text="+encodeURIComponent("Halo admin HomeNokos, saya butuh bantuan.");
+const ext=(cls,html)=>`<a class="${cls}" href="${WA}" target="_blank" rel="noopener">${html}</a>`;
+/* WhatsApp: footer, menu, akun, aksi cepat */
+$(".l-foot").insertAdjacentHTML("afterbegin",ext("btn g sm wab",'💬 Chat WhatsApp admin')+'<div style="height:12px"></div>');
+$(".l-foot [data-tos]").insertAdjacentHTML("afterend",' · <a href="#privasi" data-privacy>Kebijakan Privasi</a>');
+for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){
+  const tg=document.querySelector(sel+' a[href="https://t.me/BilzTzy44"]');
+  if(tg){tg.insertAdjacentHTML("beforebegin",ext(cls,"💬 WhatsApp admin"));tg.insertAdjacentHTML("beforebegin",`<button class="${cls}" data-go="tiket">🎫 Tiket Bantuan</button>`)}
+}
+$("#dwOut").insertAdjacentHTML("beforebegin",'<button class="dwi" data-privacy>🔏 Kebijakan Privasi</button>');
+$("#mTg").insertAdjacentHTML("beforebegin",'<a class="mi" href="'+WA+'" target="_blank" rel="noopener">WhatsApp admin <span>6283143219348</span></a><button class="mi" data-go="tiket">Tiket bantuan <span>lacak komplain</span></button>');
+$("#qg").insertAdjacentHTML("beforeend",`<button class="qb" data-go="premium"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><span>App Premium</span></button><button class="qb" id="qaEm"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Email</span></button><button class="qb" data-go="tiket"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/></svg><span>Tiket Bantuan</span></button>${ext("qb",'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp</span>')}`);
+$("#qaEm").onclick=()=>{go("beli");setTimeout(()=>window.emOpen&&emOpen(),80)};
+
+/* kebijakan privasi */
+const PV=[["Data yang disimpan","Email, username, nama tampilan, riwayat pesanan dan saldo, tiket bantuan, review, serta data izin notifikasi bila kamu mengaktifkannya."],
+["Kegunaan","Dipakai untuk menjalankan akun, memproses pesanan dan deposit, mengirim notifikasi, mencegah penyalahgunaan, dan menjawab komplain."],
+["Pihak ketiga","Layanan berjalan dengan bantuan penyedia pihak ketiga, antara lain Supabase (akun dan data), Google (jika masuk dengan Google), hCaptcha (keamanan), serta penyedia pembayaran dan pemasok nomor. Mereka menerima data yang diperlukan untuk layanannya."],
+["Tampil ke publik","Penjualan terbaru, peringkat, dan review yang disetujui dapat tampil di website dengan identitas yang dibatasi."],
+["Hak kamu","Untuk meminta perbaikan atau penghapusan data, hubungi admin lewat tiket bantuan, WhatsApp, atau Telegram. Sebagian catatan transaksi dapat tetap disimpan untuk pembukuan."]];
+function privacy(){
+  openModal('<div class="mt">Kebijakan Privasi</div><div data-lenis-prevent style="max-height:56vh;overflow:auto;margin:12px 0">'+PV.map(([t,d])=>`<b>${esc(t)}</b><p class="mut" style="margin:4px 0 14px;line-height:1.6">${esc(d)}</p>`).join("")+'</div><button class="btn g" id="pvOk">Saya mengerti</button>');
+  $("#pvOk").onclick=closeModal;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-privacy]")){e.preventDefault();closeDrawer();privacy()}});
+if(location.hash==="#privasi")privacy();
+
+/* cek harga: muat otomatis saat terlihat */
+if(window.IntersectionObserver){const io=new IntersectionObserver(en=>{if(en.some(x=>x.isIntersecting)){io.disconnect();$("#chGo")?.click()}},{rootMargin:"200px"});io.observe($("#chBox"))}
+
+/* urutkan layanan: bawaan / termurah */
+let cheap=false;
+$("#bxSq").insertAdjacentHTML("afterend",'<div class="chips" id="bxSort"><button type="button" class="chip on" data-so="0">Urutan bawaan</button><button type="button" class="chip" data-so="1">Harga termurah</button></div>');
+const _dl=bxDrawList;
+bxDrawList=function(){
+  if(!cheap)return _dl();
+  const keep=bxSv,p=x=>typeof x.price==="number"&&!bxOff(x)?x.price:Infinity;
+  const q=$("#bxSq").value.trim().toLowerCase();
+  const r=keep.filter(x=>!q||x.name.toLowerCase().includes(q)).sort((a,b)=>p(a)-p(b));
+  $("#bxList").innerHTML=r.length?r.map(bxRowHtml).join(""):'<div class="empty">Layanan tidak ditemukan</div>';
+};
+$("#bxSq").oninput=()=>bxDrawList();
+$("#bxSort").onclick=e=>{const b=e.target.closest("[data-so]");if(!b)return;cheap=b.dataset.so==="1";$$("#bxSort .chip").forEach(x=>x.classList.toggle("on",x===b));bxDrawList();
+  if(cheap&&bxSv.length&&!bxSv.some(x=>typeof x.price==="number"))toast("Server ini baru menampilkan harga setelah layanan dipilih")};
+
+/* tiket bantuan */
+const ST={open:"Menunggu admin",answered:"Sudah dibalas",closed:"Selesai"};
+$("#p-akun").parentNode.insertAdjacentHTML("beforeend",`<section id="p-tiket" class="hidden"><span class="tag">Bantuan</span><h2 class="h pt" style="margin-top:10px">Tiket Bantuan</h2><p class="pgs">Laporkan masalah pesanan atau deposit. Balasan admin muncul di sini.</p>
+<div class="card" style="margin-bottom:14px"><b>Buat tiket</b><input class="inp" id="tkRef" maxlength="80" placeholder="ID transaksi / pesanan (opsional)" style="margin-top:12px"><div class="mut" style="margin-top:6px">ID bisa disalin dari Riwayat → Mutasi saldo.</div><textarea class="inp" id="tkTx" rows="4" maxlength="1000" placeholder="Jelaskan masalahmu…" style="margin-top:12px"></textarea><div class="err" id="tkE"></div><button class="btn g" id="tkGo">Kirim tiket</button></div><div id="tkList" style="display:flex;flex-direction:column;gap:14px"></div></section>`);
+PAGES.push("tiket");
+async function load(){
+  const box=$("#tkList");
+  const {data,error}=await sb.from("tickets").select("*").eq("user_id",me.id).order("id",{ascending:false}).limit(30);
+  if(error){box.innerHTML='<div class="empty">Tiket belum tersedia. Hubungi admin lewat WhatsApp.</div>';return}
+  box.innerHTML=(data||[]).map(t=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>Tiket #${esc(t.id)}</b><span class="xb ${t.status==="answered"?"ok":""}">${ST[t.status]||""}</span></div>${t.ref?`<div class="mut" style="word-break:break-all">ID: ${esc(t.ref)}</div>`:""}<p style="margin:8px 0;white-space:pre-line;overflow-wrap:anywhere">${esc(t.message)}</p>${t.reply?`<div class="xcr" style="white-space:pre-line"><b>Admin:</b> ${esc(t.reply)}</div>`:""}</div>`).join("")||'<div class="empty">Belum ada tiket.</div>';
+}
+$("#tkGo").onclick=async()=>{
+  const m=$("#tkTx").value.trim(),er=$("#tkE");er.textContent="";
+  if(m.length<10)return er.textContent="Jelaskan masalah minimal 10 karakter";
+  const b=$("#tkGo");b.disabled=true;
+  const {error}=await sb.from("tickets").insert({ref:$("#tkRef").value.trim(),message:m});
+  b.disabled=false;
+  if(error)return er.textContent=/row-level security/i.test(error.message)?"Kamu masih punya 5 tiket yang menunggu balasan.":"Gagal mengirim, coba lagi atau hubungi WhatsApp admin.";
+  $("#tkTx").value=$("#tkRef").value="";await hnDialog("Tiket terkirim. Balasan admin muncul di halaman ini.",{alert:true});load();
+};
+const _go=go;go=function(p){_go(p);if(p==="tiket")load()};
 })();
 </script>
 </body>
