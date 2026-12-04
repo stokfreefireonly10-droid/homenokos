@@ -39,6 +39,15 @@ a{color:inherit}
 .logo{font-weight:700;font-size:26px;letter-spacing:-1px}.logo b{color:var(--gd)}
 .bmark:empty::before{content:"H"}
 .bmark{width:46px;height:46px;border-radius:12px;background:var(--y);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.appdl{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 16px;background:var(--soft);border:2px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+.appdl .ai{flex:0 0 46px;height:46px;border-radius:12px;background:var(--y);border:2px solid var(--ink);display:grid;place-items:center}
+.appdl .ai svg{width:24px;height:24px}
+.appdl .at{flex:1;min-width:0}
+.appdl .at b{display:block;font-size:15px}
+.appdl .at span{display:block;font-size:12.5px;color:var(--mut);margin:2px 0 10px;line-height:1.35}
+.appdl a.adb{display:inline-block;padding:9px 18px;border-radius:10px;font-weight:700;font-size:14px;background:var(--g);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 4px 0 var(--ink);text-decoration:none}
+.appdl a.adb:active{translate:2px 2px;box-shadow:1px 2px 0 var(--ink)}
+.appdl.hidden{display:none}
 .card{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:18px;transition:translate .15s,box-shadow .15s}
 .card:hover{translate:-2px -2px;box-shadow:7px 7px 0 var(--ink)}
 .btn{width:100%;padding:15px;border-radius:12px;font-weight:700;font-size:16px;background:var(--y);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:translate .12s,box-shadow .12s}
@@ -694,6 +703,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
     <div class="hbar" data-in><div class="bmark" aria-hidden="true"></div><div class="logo">Home<b>Nokos</b></div></div>
     <h1 class="h pt" data-in>Beranda</h1>
     <p class="pgs" data-in>Kelola saldo, beli nomor, dan pantau stok server.</p>
+<div class="appdl" data-in><div class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5M10 18h4"/></svg></div><div class="at"><b>Aplikasi HomeNokos</b><span>Unduh untuk gampang akses HomeNokos dengan mudah</span><a class="adb" href="HomeNokos.apk" download>Unduh</a></div></div>
     <div class="mq hidden" id="mq" role="marquee" aria-label="Pengumuman" data-in></div>
     <div class="banners hidden" id="banners" data-in></div>
     <div class="card bal" data-in style="margin-top:16px">
@@ -739,6 +749,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
     <span class="tag" data-in>Layanan</span>
     <h2 class="h pt" data-split id="buyTop" style="margin-top:10px">Beli Nomor</h2>
     <p class="pgs" data-in>Pilih server, negara, dan layanan, lalu terima OTP otomatis.</p>
+<div class="appdl" data-in><div class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5M10 18h4"/></svg></div><div class="at"><b>Aplikasi HomeNokos</b><span>Unduh untuk gampang akses HomeNokos dengan mudah</span><a class="adb" href="HomeNokos.apk" download>Unduh</a></div></div>
     <div class="card" data-in id="buyPanel" style="margin-top:16px">
       <div class="step"><span class="stn">01</span><b>Pilih server</b></div>
       <div class="bxsrv" id="bxSrv"></div>
@@ -777,6 +788,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
     <span class="tag" data-in>Dompet</span>
     <h2 class="h pt" data-split style="margin-top:10px">Top Up Saldo</h2>
     <p class="pgs" data-in>Tambahkan saldo untuk membeli nomor OTP kapan saja.</p>
+<div class="appdl" data-in><div class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5M10 18h4"/></svg></div><div class="at"><b>Aplikasi HomeNokos</b><span>Unduh untuk gampang akses HomeNokos dengan mudah</span><a class="adb" href="HomeNokos.apk" download>Unduh</a></div></div>
     <div class="dgrid">
       <div>
         <div class="card" data-in id="depForm">
@@ -878,6 +890,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
   <section id="p-akun" class="hidden">
     <h2 class="h pt" data-split>Akun</h2>
     <div class="card me" data-in style="margin-top:16px"><div class="av" id="av">H</div><div><div style="font-weight:700;font-size:18px" id="aNm"></div><div class="mut" id="aUs"></div></div></div>
+<div class="appdl" data-in><div class="ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5M10 18h4"/></svg></div><div class="at"><b>Aplikasi HomeNokos</b><span>Unduh untuk gampang akses HomeNokos dengan mudah</span><a class="adb" href="HomeNokos.apk" download>Unduh</a></div></div>
 
     <div class="card" data-in id="mbCard" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -3712,5 +3725,6 @@ $("#ftHapus").onclick=async()=>{const {error}=await sb.from("avatars").delete().
 })();
 </script>
 
+<script>try{var ua=navigator.userAgent||"";if(/; wv\)/.test(ua)||matchMedia("(display-mode: standalone)").matches)document.querySelectorAll(".appdl").forEach(function(e){e.classList.add("hidden")})}catch(e){}</script>
 </body>
 </html>
