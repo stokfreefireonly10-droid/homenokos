@@ -3120,6 +3120,22 @@ const _go=go;go=function(p){_go(p);if(p==="tiket")load()};
 #wc .rb.send{background:#00a884}#wc .rb.send svg{stroke:#fff;fill:#fff}#wc .rb:disabled{opacity:.5}
 #wc .rb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #wc .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:2;padding:12px}#wc .zoom img{max-width:100%;max-height:100%}
+#wc{animation:wcfade .22s ease both}#wc .win{animation:wcup .38s cubic-bezier(.22,1,.36,1) both}
+#wc.out{animation:wcfade .22s ease reverse both;pointer-events:none}#wc.out .win{transform:translateY(40px);transition:transform .22s ease-in;animation:none}
+#wc .wcb{transform-origin:top left}#wc .wcb.mine{transform-origin:top right}#wc .wcb.new{animation:wcpop .32s cubic-bezier(.34,1.45,.64,1) both}
+#wc .wcb.wait{opacity:.75}#wc .wcb img{animation:wcfade .35s ease both}
+#wc .pv{animation:wcrise .25s ease both}#wc .zoom{animation:wcfade .2s ease both}#wc .zoom img{animation:wcpop .3s cubic-bezier(.34,1.3,.64,1) both}
+#wc footer textarea{transition:height .12s ease,box-shadow .2s}#wc footer textarea:focus{box-shadow:0 0 0 2px #00a88466}
+#wc .rb,#wc header button{transition:transform .18s cubic-bezier(.34,1.7,.64,1),opacity .2s,background-color .2s}
+#wc .rb:active,#wc header button:active{transform:scale(.86)}
+#wc .rb.send{transform:scale(.9);opacity:.65}#wc .rb.send.ready{transform:scale(1);opacity:1}#wc .rb.send.ready:active{transform:scale(.84)}
+#wc .rb.send svg{transition:transform .2s}#wc .rb.send.fly svg{animation:wcfly .4s ease}
+@keyframes wcfade{from{opacity:0}to{opacity:1}}
+@keyframes wcup{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes wcrise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes wcpop{from{transform:scale(.6) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes wcfly{45%{transform:translate(22px,-6px);opacity:0}46%{transform:translate(-20px,4px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#wc *,#wc{animation:none!important;transition:none!important}}
 </style>
 <script>
 /* ===== ruang chat tiket (dipakai user & admin) ===== */
@@ -3132,7 +3148,7 @@ function hnChat({ticket:t,admin,title,onExit}){
   <footer><label class="rb" aria-label="Kirim foto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*"></label><textarea rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button type="button" class="rb send" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></footer></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   const q=s=>el.querySelector(s),box=q(".ms"),ta=q("textarea"),send=q(".send"),file=q("input[type=file]"),pv=q(".pv");
-  let photo=null,sig="",timer=0,closed=t.status==="closed",alive=true,busy=false;const urls={};
+  let photo=null,first=true,timer=0,closed=t.status==="closed",alive=true,busy=false;const urls={};
   q(".ti b").textContent=title||"Admin HomeNokos";q(".ti small").textContent="Tiket #"+t.id+(t.ref?" · ID "+t.ref:"");
   const jam=d=>new Date(d).toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
   function lock(){q(".cl").hidden=closed;q("footer").style.display=closed?"none":"";if(closed)pv.hidden=true}
@@ -3141,20 +3157,32 @@ function hnChat({ticket:t,admin,title,onExit}){
   async function load(){
     const [m,s]=await Promise.all([sb.from("ticket_messages").select("*").eq("ticket_id",t.id).order("id",{ascending:false}).limit(200),sb.from("tickets").select("status").eq("id",t.id).maybeSingle()]);
     if(!alive)return;
-    if(m.error){box.innerHTML='<div class="note">Chat belum tersedia. Coba lagi nanti.</div>';sig="";return}
+    if(m.error){if(first)box.innerHTML='<div class="note">Chat belum tersedia. Coba lagi nanti.</div>';return}
     if(s.data){closed=s.data.status==="closed";lock()}
-    const rows=[{from_admin:false,body:t.message,created_at:t.created_at}];
-    if(t.reply)rows.push({from_admin:true,body:t.reply,created_at:t.created_at});
-    rows.push(...(m.data||[]).slice().reverse());
-    const k=JSON.stringify([rows,closed]);if(k===sig)return;
-    for(const r of rows)if(r.photo)r.src=await url(r.photo);
+    const rows=[{k:"a",from_admin:false,body:t.message,created_at:t.created_at}];
+    if(t.reply)rows.push({k:"b",from_admin:true,body:t.reply,created_at:t.created_at});
+    rows.push(...(m.data||[]).slice().reverse().map(r=>({...r,k:String(r.id)})));
+    const fresh=rows.filter(r=>!node(r.k));
+    for(const r of fresh)if(r.photo)r.src=await url(r.photo);
     if(!alive)return;
-    const bottom=!sig||box.scrollHeight-box.scrollTop-box.clientHeight<120;sig=k;
-    box.innerHTML=rows.map(r=>`<div class="wcb ${!!r.from_admin===!!admin?"mine":""}">${r.photo?(r.src?`<img src="${esc(r.src)}" alt="Foto">`:"📷 Foto tidak bisa dimuat"):""}${r.body?`<div>${esc(r.body)}</div>`:""}<small>${r.from_admin?"Admin":admin?"User":"Kamu"} · ${jam(r.created_at)}</small></div>`).join("")+(closed?'<div class="note">🔒 Tiket sudah ditutup</div>':"");
-    if(bottom){box.scrollTop=box.scrollHeight;box.querySelectorAll("img").forEach(i=>i.onload=()=>box.scrollTop=box.scrollHeight)}
+    const opening=first;if(opening){box.innerHTML="";first=false}
+    const stick=opening||nearEnd();let added=0;
+    /* hanya pesan baru yang ditambahkan, jadi layar tidak berkedip */
+    for(const r of fresh)if(!node(r.k)){const n=bubble(r);n.dataset.k=r.k;if(!opening)n.classList.add("new");else if(rows.length-rows.indexOf(r)<=8){n.classList.add("new");n.style.animationDelay=(8-(rows.length-rows.indexOf(r)))*45+"ms"}box.appendChild(n);added++}
+    if(closed&&!box.querySelector(".note.end"))box.insertAdjacentHTML("beforeend",'<div class="note end">🔒 Tiket sudah ditutup</div>');
+    if(added&&stick)toEnd(!opening);
   }
-  const loop=async()=>{if(!document.hidden)await load().catch(()=>{});if(alive)timer=setTimeout(loop,4000)};
-  function exit(){alive=false;clearTimeout(timer);el.remove();document.body.style.overflow="";if(photo)URL.revokeObjectURL(pv.querySelector("img").src);onExit&&onExit()}
+  const node=k=>box.querySelector(`[data-k="${k}"]`);
+  const nearEnd=()=>box.scrollHeight-box.scrollTop-box.clientHeight<140;
+  const toEnd=smooth=>box.scrollTo({top:box.scrollHeight,behavior:smooth?"smooth":"auto"});
+  function bubble(r){
+    const n=document.createElement("div"),mine=!!r.from_admin===!!admin;n.className="wcb"+(mine?" mine":"");
+    n.innerHTML=`${r.photo||r.src?(r.src?`<img src="${esc(r.src)}" alt="Foto">`:"📷 Foto tidak bisa dimuat"):""}${r.body?`<div>${esc(r.body)}</div>`:""}<small>${r.from_admin?"Admin":admin?"User":"Kamu"} · ${r.wait?"🕓 mengirim":jam(r.created_at)+(mine?" ✓":"")}</small>`;
+    const i=n.querySelector("img");if(i){const end=nearEnd();i.onload=()=>{if(end||mine)toEnd(false)}}
+    return n;
+  }
+  const loop=async()=>{if(!document.hidden)await load().catch(()=>{});if(alive)timer=setTimeout(loop,2500)};
+  function exit(){if(!alive)return;alive=false;clearTimeout(timer);el.removeAttribute("id");el.id="wc";el.classList.add("out");document.body.style.overflow="";setTimeout(()=>el.remove(),230);onExit&&onExit()}
   q(".bk").onclick=exit;
   q(".cl").onclick=async()=>{
     if(!await hnConfirm("Tutup tiket ini? Setelah ditutup, pesan tidak bisa dikirim lagi."))return;
@@ -3167,35 +3195,64 @@ function hnChat({ticket:t,admin,title,onExit}){
     const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
     return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("foto")),"image/jpeg",.82));
   }
-  const noPhoto=()=>{photo=null;pv.hidden=true;file.value=""};
+  const ready=()=>send.classList.toggle("ready",!!(ta.value.trim()||photo));
+  const noPhoto=()=>{photo=null;pv.hidden=true;file.value="";ready()};
   file.onchange=async()=>{
     const f=file.files[0];if(!f)return;
     if(f.size>15e6){noPhoto();return toast("Foto maksimal 15 MB")}
-    try{photo=await shrink(f);pv.querySelector("img").src=URL.createObjectURL(photo);pv.hidden=false}catch(e){noPhoto();toast("Foto tidak bisa dibaca")}
+    try{photo=await shrink(f);pv.querySelector("img").src=URL.createObjectURL(photo);pv.hidden=false;ready()}catch(e){noPhoto();toast("Foto tidak bisa dibaca")}
     file.value="";
   };
   pv.querySelector("button").onclick=noPhoto;
   const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px"};
-  ta.oninput=grow;
+  ta.oninput=()=>{grow();ready()};
   /* di HP tombol Enter membuat baris baru, di komputer mengirim */
   ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();send.click()}};
+  send.onpointerdown=e=>e.preventDefault(); /* keyboard HP tidak menutup saat mengirim */
   send.onclick=async()=>{
-    const body=ta.value.trim();if(busy||(!body&&!photo))return;busy=true;send.disabled=true;
+    const body=ta.value.trim(),pic=photo;if(busy||first||(!body&&!pic))return;busy=true;
+    /* pesan langsung muncul, dikirim di belakang layar */
+    const local=pic?URL.createObjectURL(pic):"";
+    const temp=bubble({from_admin:admin,body,src:local,wait:true});temp.classList.add("new","wait");box.appendChild(temp);
+    ta.value="";grow();noPhoto();toEnd(true);
+    send.classList.remove("fly");void send.offsetWidth;send.classList.add("fly");navigator.vibrate&&navigator.vibrate(12);
     try{
       let path=null;
-      if(photo){
+      if(pic){
         path=`${t.user_id}/${t.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-        const up=await sb.storage.from("ticket-photos").upload(path,photo,{contentType:"image/jpeg"});if(up.error)throw up.error;
+        const up=await sb.storage.from("ticket-photos").upload(path,pic,{contentType:"image/jpeg"});if(up.error)throw up.error;
+        urls[path]=local;
       }
-      const {error}=await sb.from("ticket_messages").insert({ticket_id:t.id,from_admin:!!admin,body,photo:path});if(error)throw error;
-      ta.value="";grow();noPhoto();await load();box.scrollTop=box.scrollHeight;
-    }catch(e){toast("Gagal mengirim, coba lagi")}
-    busy=false;send.disabled=false;
+      const {data,error}=await sb.from("ticket_messages").insert({ticket_id:t.id,from_admin:!!admin,body,photo:path}).select("id,created_at").single();if(error)throw error;
+      if(node(data.id))temp.remove();
+      else{temp.dataset.k=data.id;temp.classList.remove("wait");temp.querySelector("small").textContent=(admin?"Admin":"Kamu")+" · "+jam(data.created_at)+" ✓"}
+    }catch(e){
+      temp.remove();if(!ta.value)ta.value=body;if(pic&&!photo){photo=pic;pv.querySelector("img").src=local;pv.hidden=false}grow();ready();toast("Gagal mengirim, coba lagi");
+    }
+    busy=false;
   };
   box.onclick=e=>{if(e.target.tagName!=="IMG")return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${esc(e.target.src)}" alt="Foto">`;z.onclick=()=>z.remove();el.appendChild(z)};
   loop();
   return exit;
 }
+</script>
+<style>
+/* ===== animasi halus: tombol, kartu, halaman, popup ===== */
+:is(.btn,.chip,.qb,.crow,.hamb,.bell,.dwi,.sb,nav button,.tabs button,button.item,button.card){transition:translate .2s,box-shadow .2s,scale .25s cubic-bezier(.34,1.8,.64,1),background-color .2s,filter .2s!important}
+:is(.btn,.chip,.qb,.crow,.hamb,.bell,.dwi,.sb,nav button,.tabs button,button.item,button.card):active:not(:disabled){scale:.93;transition-duration:.07s!important}
+.rip{position:fixed;z-index:98;width:14px;height:14px;margin:-7px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(20,19,14,.12);pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:scale(6);opacity:0}}
+section[id^="p-"]:not(.hidden),section[id^="t-"]:not(.hidden){animation:pagein .35s cubic-bezier(.22,1,.36,1)}
+@keyframes pagein{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+#modal:not(.hidden){animation:fadein .2s ease}#modal:not(.hidden) .sheet{animation:sheetin .32s cubic-bezier(.34,1.35,.64,1)}
+@keyframes fadein{from{opacity:0}}@keyframes sheetin{from{opacity:0;transform:scale(.88) translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.rip{display:none}section,#modal,#modal .sheet{animation:none!important}}
+</style>
+<script>
+addEventListener("pointerdown",e=>{
+  const b=e.target.closest&&e.target.closest(".btn,.chip,.qb,.dwi,.sb,nav button,.tabs button,#hnd button");
+  if(!b||b.disabled)return;const r=document.createElement("i");r.className="rip";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),520);
+},{passive:true});
 </script>
 </body>
 </html>
