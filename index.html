@@ -3362,6 +3362,18 @@ $(".l-foot [data-tos]").insertAdjacentHTML("beforebegin",`<a ${attr}>Saluran Wha
 @keyframes ucf{from{opacity:0}}@keyframes ucu{from{transform:translateY(50px);opacity:.3}}@keyframes ucp{from{transform:scale(.6) translateY(10px);opacity:0}}@keyframes ucr{from{transform:translateY(14px);opacity:0}}
 @keyframes ucd{0%,60%,100%{translate:0 0;opacity:.45}30%{translate:0 -6px;opacity:1}}@keyframes ucb{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){#uc *,#uc{animation:none!important}}
+/* gaya WhatsApp */
+#uc .win{color:#111b21;background:#efeae2}
+#uc header{background:#075e54;color:#fff}#uc header small,#uc header small.ty{color:#d6f5ec}
+#uc .day,#uc .note{background:#fff;color:#54656f}#uc .note{background:#fff3c4;color:#54461a}
+#uc .bb{background:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#uc .bb.mine{background:#d9fdd3}#uc .bb .mt{color:#667781}
+#uc .bb.del .t{font-style:italic;color:#667781}
+#uc .tk.rd{stroke:#1d9bf0}#uc .dots i{background:#8c979d}
+#uc .pill,#uc .rec{background:#fff}#uc .pill textarea{color:#111b21}#uc svg.i{stroke:#54656f}#uc .go{background:#00a884}
+#uc .emo,#uc .pv{background:#f0f2f5}#uc .pv button{color:#111b21}
+#uc .sheet2>div{background:#fff}#uc .or{border-color:#e5e7eb}#uc .wide{color:#fff}#uc .wide.gh{background:#54656f}
+#uc .edta{width:100%;margin-top:10px;border:2px solid #00a884;border-radius:12px;padding:10px;font:inherit;font-size:16px;color:#111b21;background:#fff}
+.uav.img,#av.img,#dwAv.img{background-size:cover!important;background-position:center!important;color:transparent!important}
 </style>
 <script>
 (()=>{
@@ -3382,7 +3394,16 @@ const jam=d=>new Date(d).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-di
 const hari=d=>{const x=new Date(d),n=new Date(),y=new Date(Date.now()-864e5);return x.toDateString()===n.toDateString()?"Hari ini":x.toDateString()===y.toDateString()?"Kemarin":x.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})};
 const seen=d=>d?"terakhir dilihat "+hari(d).toLowerCase()+" "+jam(d):"offline";
 const tick=(del,rd,wait)=>wait?"🕓":`<svg class="tk${rd?" rd":""}" viewBox="0 0 18 12" aria-label="${rd?"dibaca":del?"sampai":"terkirim"}">${del||rd?'<path d="M1 6.5l3.5 3.5L11 2M8 9.5l.7.5L16 2"/>':'<path d="M4 6.5l3.5 3.5L14 2"/>'}</svg>`;
-const av=(n,on)=>`<span class="uav${on?" on":""}">${esc([...n][0]||"?").toUpperCase()}</span>`;
+const av=(n,on,id)=>`<span class="uav${on?" on":""}" data-u="${esc(id||"")}">${esc(([...String(n||"?")][0]||"?").toUpperCase())}</span>`;
+const foto={},fotoT={};
+function paint(root){root.querySelectorAll(".uav[data-u]").forEach(e=>pasang(e,foto[e.dataset.u]))}
+function pasang(e,u){if(!e)return;const ok=!!u&&u.startsWith(SB_URL+"/storage/")&&!/["\\\s]/.test(u);e.style.backgroundImage=ok?`url("${u}")`:"";e.classList.toggle("img",ok)}
+async function muatFoto(ids,root){
+  paint(root);const need=[...new Set(ids)].filter(i=>i&&!(Date.now()-fotoT[i]<60000));if(!need.length)return;
+  need.forEach(i=>fotoT[i]=Date.now());
+  const {data,error}=await sb.from("avatars").select("user_id,url").in("user_id",need);if(error)return;
+  need.forEach(i=>delete foto[i]);(data||[]).forEach(a=>foto[a.user_id]=a.url);paint(root);
+}
 const ucErr='<div class="empty">Chat belum tersedia. Coba lagi nanti.</div>';
 function badge(n){$$('[data-go="chat"] .ubg').forEach(x=>{x.hidden=!n;x.textContent=n>99?"99+":n});$("#hamb").classList.toggle("undot",!!n)}
 
@@ -3394,9 +3415,10 @@ async function list(){
   const rows=data||[];
   const h=rows.map(r=>{
     const sub=t==="in"?(r.typing?"mengetik…":(r.last_mine?tick(r.delivered,r.seen)+" ":"")+(r.last_kind==="image"?"📷 Foto ":r.last_kind==="audio"?"🎤 Pesan suara ":"")+esc(r.last_body||"")):(r.online?"online":seen(r.last_seen))+(r.orders==null?"":" · "+r.orders+" pesanan sukses");
-    return `<button type="button" class="ucr" data-id="${esc(r.id)}" data-n="${esc(r.name)}">${av(r.name,r.online)}<span class="tx"><b>${esc(r.name)}</b><small class="${r.typing?"ty":""}">${sub}</small></span>${t==="in"?`<span class="rt">${jam(r.last_at)}<br>${+r.unread?`<span class="ubg">${+r.unread}</span>`:""}</span>`:""}</button>`}).join("")
+    return `<button type="button" class="ucr" data-id="${esc(r.id)}" data-n="${esc(r.name)}">${av(r.name,r.online,r.id)}<span class="tx"><b>${esc(r.name)}</b><small class="${r.typing?"ty":""}">${sub}</small></span>${t==="in"?`<span class="rt">${jam(r.last_at)}<br>${+r.unread?`<span class="ubg">${+r.unread}</span>`:""}</span>`:""}</button>`}).join("")
     ||`<div class="empty">${t==="in"?"Belum ada pesan. Buka 🌐 Global untuk mulai chat.":"Pengguna tidak ditemukan"}</div>`;
   if(h!==sig){sig=h;box.innerHTML=h}
+  muatFoto(rows.map(r=>r.id),box);
 }
 function setTab(t){tab=t;sig="";$$("#ucTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#ucQ").hidden=t!=="all";$("#ucList").innerHTML='<div class="empty">Memuat…</div>';list()}
 $("#ucTabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
@@ -3422,7 +3444,7 @@ const IC={emo:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/
 function open(peer,name,showProfile){
   if(room)room.exit();
   const el=document.createElement("div");el.id="uc";
-  el.innerHTML=`<div class="win"><header><button type="button" class="bk" aria-label="Kembali">←</button><div class="who">${av(name)}<div class="tx"><b></b><small>memuat…</small></div></div><button type="button" class="mn" aria-label="Info pengguna">⋮</button></header>
+  el.innerHTML=`<div class="win"><header><button type="button" class="bk" aria-label="Kembali">←</button><div class="who">${av(name,false,peer)}<div class="tx"><b></b><small>memuat…</small></div></div><button type="button" class="mn" aria-label="Info pengguna">⋮</button></header>
   <div class="ms" data-lenis-prevent aria-live="polite"><div class="note">Memuat…</div></div>
   <div class="pv" hidden><img alt="Foto yang akan dikirim"><span>Foto siap dikirim</span><button type="button" aria-label="Batalkan foto">✕</button></div>
   <div class="emo" data-lenis-prevent hidden>${EMO.map(e=>`<button type="button">${e}</button>`).join("")}</div>
@@ -3431,14 +3453,58 @@ function open(peer,name,showProfile){
   <button type="button" class="go" aria-label="Rekam suara"><svg class="i mc" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="i sd" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h7"/></svg></button></div></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   const q=s=>el.querySelector(s),box=q(".ms"),ta=q("textarea"),go_=q(".go"),emo=q(".emo"),pv=q(".pv"),pill=q(".pill"),rec=q(".rec"),sub=q("header small");
-  q("header b").textContent=name;
+  q("header b").textContent=name;muatFoto([peer],el);
   let alive=true,timer=0,first=true,photo=null,mr=null,starting=false,t0=0,rt=0,typed=0,idle=0,blocked=false,iBlocked=false;const urls={};
   const node=id=>box.querySelector(`[data-k="${id}"]`);
   const near=()=>box.scrollHeight-box.scrollTop-box.clientHeight<150;
   const end=s=>box.scrollTo({top:box.scrollHeight,behavior:s?"smooth":"auto"});
   async function url(p){if(urls[p])return urls[p];const {data}=await sb.storage.from("dm-media").createSignedUrl(p,3600);if(data)urls[p]=data.signedUrl;return urls[p]||""}
+  function isMine(m){const f=m.sender??m.sender_id??m.from_id;return f!=null?f===me.id:!!(m.mine??m.is_mine)}
+  const ubah={},pesan={};
+  /* terapkan edit/hapus; hanya berlaku kalau dibuat oleh pengirim pesannya */
+  function terapkan(id){
+    const e=ubah[id],m=pesan[id],n=node(id);if(!e||!m||!n||(e.editor===me.id)!==isMine(m))return;
+    const v=JSON.stringify([e.deleted,e.body]);if(n.dataset.e===v)return;n.dataset.e=v;
+    if(e.deleted){n.classList.add("del");n.innerHTML=`<div class="t">🚫 Pesan ini dihapus</div><div class="mt"><span>${jam(m.created_at)}</span></div>`;return}
+    let t=n.querySelector(".t");if(!t){t=document.createElement("div");t.className="t";n.insertBefore(t,n.querySelector(".mt"))}
+    t.textContent=e.body;const w=n.querySelector(".mt span");w.textContent="diedit · "+jam(m.created_at);
+  }
+  async function muatUbah(){
+    const {data,error}=await sb.from("dm_edits").select("msg_id,editor,body,deleted").or(`and(editor.eq.${me.id},peer.eq.${peer}),and(editor.eq.${peer},peer.eq.${me.id})`).order("updated_at",{ascending:false}).limit(500);
+    if(error||!alive)return;for(const e of data){ubah[e.msg_id]=e;terapkan(e.msg_id)}
+  }
+  async function simpan(id,body,deleted){
+    const e={msg_id:String(id),editor:me.id,peer,body,deleted,updated_at:new Date().toISOString()};
+    const {error}=await sb.from("dm_edits").upsert(e,{onConflict:"msg_id,editor"});
+    if(error){toast("Gagal. Pastikan chat_tambahan.sql sudah dijalankan");return false}
+    ubah[id]=e;terapkan(id);return true;
+  }
+  function menu(n){
+    const id=n.dataset.k,m=pesan[id];if(!m||n.classList.contains("del")||el.querySelector(".sheet2"))return;
+    const mine=isMine(m),teks=n.querySelector(".t")?.textContent||"";
+    const s=document.createElement("div");s.className="sheet2";
+    s.innerHTML=`<div data-lenis-prevent>${teks?'<button type="button" class="wide gh cp">📋 Salin</button>':""}${mine&&teks?'<button type="button" class="wide ed">✏️ Edit pesan</button>':""}${mine?'<button type="button" class="wide red hp">🗑️ Hapus pesan</button>':""}<button type="button" class="wide gh x">Batal</button></div>`;
+    q(".win").appendChild(s);navigator.vibrate&&navigator.vibrate(20);
+    const born=Date.now(),x=()=>s.remove();
+    s.onclick=async ev=>{
+      if(Date.now()-born<350)return;const c=ev.target.classList;
+      if(ev.target===s||c.contains("x"))return x();
+      if(c.contains("cp")){x();return navigator.clipboard?.writeText(teks).then(()=>toast("Disalin"),()=>toast("Gagal menyalin"))}
+      if(c.contains("hp")){x();if(await hnConfirm("Hapus pesan ini untuk semua?"))await simpan(id,"",true);return}
+      if(c.contains("ed")){
+        const d=s.firstElementChild;d.innerHTML='<b>Edit pesan</b><textarea class="edta" rows="3" maxlength="1000"></textarea><button type="button" class="wide ok">Simpan</button><button type="button" class="wide gh x">Batal</button>';
+        const t=d.querySelector("textarea");t.value=teks;t.focus();
+        d.querySelector(".ok").onclick=async e2=>{e2.stopPropagation();const v=t.value.trim();if(!v)return toast("Pesan kosong");if(v===teks||await simpan(id,v,false))x()};
+      }
+    };
+  }
+  let tahan=0,px=0,py=0;const lepas=()=>clearTimeout(tahan);
+  box.addEventListener("pointerdown",e=>{lepas();const n=e.target.closest(".bb[data-k]");if(!n||e.target.closest("audio"))return;px=e.clientX;py=e.clientY;tahan=setTimeout(()=>menu(n),500)});
+  box.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-px,e.clientY-py)>10)lepas()});
+  ["pointerup","pointercancel","scroll"].forEach(v=>box.addEventListener(v,lepas));
+  box.addEventListener("contextmenu",e=>{const n=e.target.closest(".bb[data-k]");if(n){e.preventDefault();lepas();menu(n)}});
   function bubble(m){
-    const mine=m.sender===me.id,n=document.createElement("div");n.className="bb"+(mine?" mine":"");n.dataset.day=hari(m.created_at);
+    const mine=isMine(m),n=document.createElement("div");n.className="bb"+(mine?" mine":"");n.dataset.day=hari(m.created_at);
     const media=m.kind==="image"?(m.src?`<img src="${esc(m.src)}" alt="Foto">`:"📷 Foto tidak bisa dimuat"):m.kind==="audio"?(m.src?`<audio controls preload="metadata" src="${esc(m.src)}"></audio>`:"🎤 Suara tidak bisa dimuat"):"";
     n.innerHTML=`${media}${m.body?`<div class="t">${esc(m.body)}</div>`:""}<div class="mt"><span>${m.kind==="audio"&&m.dur?Math.floor(m.dur/60)+":"+String(m.dur%60).padStart(2,"0")+" · ":""}${jam(m.created_at)}</span><span class="st">${mine?tick(m.delivered_at,m.read_at,m.wait):""}</span></div>`;
     const i=n.querySelector("img");if(i){const s=near();i.onload=()=>{if(s||mine)end()}}
@@ -3453,6 +3519,7 @@ function open(peer,name,showProfile){
     const {data,error}=await sb.rpc("chat_poll",{p_peer:peer,p_read:!document.hidden&&!el.querySelector(".sheet2")});
     if(!alive)return;
     if(error){if(first){box.innerHTML='<div class="note">Chat belum tersedia. Coba lagi nanti.</div>';sub.textContent=""}return}
+    data.messages.forEach(m=>pesan[m.id]=m);
     const fresh=data.messages.filter(m=>!node(m.id));
     for(const m of fresh)if(m.media)m.src=await url(m.media);
     if(!alive)return;
@@ -3460,13 +3527,14 @@ function open(peer,name,showProfile){
     const stick=opening||near();let n=0;
     for(const m of fresh)if(!node(m.id)){const b=bubble(m);b.dataset.k=m.id;if(!opening)b.classList.add("new");add(b);n++}
     /* perbarui centang tanpa menggambar ulang */
-    for(const m of data.messages)if(m.sender===me.id){const s=node(m.id)?.querySelector(".st"),v=(m.read_at?2:m.delivered_at?1:0)+"";if(s&&s.dataset.v!==v){s.dataset.v=v;s.innerHTML=tick(m.delivered_at,m.read_at)}}
+    for(const m of data.messages)if(isMine(m)&&!ubah[m.id]?.deleted){const s=node(m.id)?.querySelector(".st"),v=(m.read_at?2:m.delivered_at?1:0)+"";if(s&&s.dataset.v!==v){s.dataset.v=v;s.innerHTML=tick(m.delivered_at,m.read_at)}}
     let tb=box.querySelector(".tb");
     if(data.typing&&!tb){tb=document.createElement("div");tb.className="bb tb new dots";tb.innerHTML="<i></i><i></i><i></i>";box.appendChild(tb);if(stick)end(true)}else if(!data.typing&&tb)tb.remove();
     sub.textContent=data.typing?"mengetik…":data.online?"online":seen(data.last_seen);sub.classList.toggle("ty",data.typing);q("header .uav").classList.toggle("on",data.online);
     blocked=data.blocked;iBlocked=data.i_blocked;q(".bar").style.display=blocked?"none":"";
     let bn=box.querySelector(".blk");if(blocked&&!bn){box.insertAdjacentHTML("beforeend",'<div class="note blk">🚫 Chat ini diblokir</div>');emo.hidden=pv.hidden=true}else if(!blocked&&bn)bn.remove();
     if(n&&stick)end(!opening);
+    fresh.forEach(m=>terapkan(m.id));muatUbah();muatFoto([peer],el);
   }
   const loop=async()=>{if(!document.hidden)await load().catch(()=>{});if(alive)timer=setTimeout(loop,1800)};
   const typing=on=>{if(first||blocked)return;if(on&&Date.now()-typed<2500)return;typed=on?Date.now():0;sb.rpc("chat_typing",{p_peer:peer,p_on:on}).then(()=>{},()=>{})};
@@ -3492,7 +3560,7 @@ function open(peer,name,showProfile){
         path=`${me.id}/${peer}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
         const up=await sb.storage.from("dm-media").upload(path,blob,{contentType:type});if(up.error)throw up.error;urls[path]=local}
       const {data,error}=await sb.rpc("chat_send",{p_peer:peer,p_body:body,p_kind:kind,p_media:path,p_dur:dur||0});if(error)throw error;
-      if(node(data))b.remove();else{b.dataset.k=data;const s=b.querySelector(".st");s.dataset.v="0";s.innerHTML=tick(false,false)}
+      if(node(data))b.remove();else{pesan[data]={id:data,sender:me.id,kind,body,created_at:new Date().toISOString()};b.dataset.k=data;const s=b.querySelector(".st");s.dataset.v="0";s.innerHTML=tick(false,false)}
     }catch(e){
       b.remove();if(kind==="text"&&!ta.value)ta.value=body;if(kind==="image"&&!photo){photo=blob;pv.querySelector("img").src=local;pv.hidden=false;ta.value=ta.value||body}grow();ready();
       toast(/terlalu cepat|diblokir/.test(e.message||"")?e.message:"Gagal mengirim, coba lagi");
@@ -3521,8 +3589,8 @@ function open(peer,name,showProfile){
   /* info pengguna + pesanan (tanpa saldo) */
   async function profile(){
     if(el.querySelector(".sheet2"))return;
-    const s=document.createElement("div");s.className="sheet2";s.innerHTML=`<div data-lenis-prevent><div style="display:flex;gap:12px;align-items:center">${av(name)}<b style="font-size:18px;overflow-wrap:anywhere">${esc(name)}</b></div><h3 style="margin:16px 0 4px;font-size:15px">📦 Pesanan terakhir</h3><div class="ol">Memuat…</div><button type="button" class="wide snd">💬 Kirim pesan</button><button type="button" class="wide red bl">${iBlocked?"Buka blokir":"🚫 Blokir pengguna"}</button><button type="button" class="wide gh x">Tutup</button></div>`;
-    q(".win").appendChild(s);const x=()=>s.remove();
+    const s=document.createElement("div");s.className="sheet2";s.innerHTML=`<div data-lenis-prevent><div style="display:flex;gap:12px;align-items:center">${av(name,false,peer)}<b style="font-size:18px;overflow-wrap:anywhere">${esc(name)}</b></div><h3 style="margin:16px 0 4px;font-size:15px">📦 Pesanan terakhir</h3><div class="ol">Memuat…</div><button type="button" class="wide snd">💬 Kirim pesan</button><button type="button" class="wide red bl">${iBlocked?"Buka blokir":"🚫 Blokir pengguna"}</button><button type="button" class="wide gh x">Tutup</button></div>`;
+    q(".win").appendChild(s);paint(s);const x=()=>s.remove();
     s.onclick=e=>{if(e.target===s)x()};s.querySelector(".x").onclick=x;
     s.querySelector(".snd").onclick=()=>{x();ta.focus()};
     s.querySelector(".bl").onclick=async()=>{const on=!iBlocked;if(on&&!await hnConfirm("Blokir "+name+"? Kalian tidak bisa saling kirim pesan."))return;const {error}=await sb.rpc("chat_block",{p_peer:peer,p_on:on});if(error)return toast("Gagal");iBlocked=on;toast(on?"Pengguna diblokir":"Blokir dibuka");x();load()};
@@ -3537,6 +3605,42 @@ function open(peer,name,showProfile){
   room={exit};loop();if(showProfile)profile();
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"){room?.exit();badge(0)}});
+
+/* notifikasi asli HP saat web berjalan di latar belakang */
+let lama=null,pemilik=null;
+async function cekNotif(){
+  if(!me||!("Notification" in window)||Notification.permission!=="granted"||!navigator.serviceWorker)return;
+  if(pemilik!==me.id){pemilik=me.id;lama=null}
+  const {data,error}=await sb.rpc("chat_inbox");if(error||!data)return;
+  const awal=!lama;lama=lama||{};
+  for(const r of data){
+    const k=r.last_at,baru=!awal&&lama[r.id]!==k&&!r.last_mine&&+r.unread>0;lama[r.id]=k;
+    if(!baru||!document.hidden)continue;
+    const reg=await navigator.serviceWorker.getRegistration();
+    reg?.showNotification(r.name,{body:r.last_kind==="image"?"📷 Foto":r.last_kind==="audio"?"🎤 Pesan suara":r.last_body||"Pesan baru",tag:"dm-"+r.id,renotify:true,icon:"/icon-192.png",data:{url:"/"}});
+  }
+}
+setInterval(()=>cekNotif().catch(()=>{}),8000);
+
+/* foto profil sendiri: huruf awal nama, bisa diganti foto */
+const pick=Object.assign(document.createElement("input"),{type:"file",accept:"image/*",hidden:true});document.body.appendChild(pick);
+$("#p-akun").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:16px"><b>Foto profil</b><p class="mut">Tanpa foto, profil memakai huruf awal namamu.</p><button type="button" class="btn g sm" id="ftGanti">Ganti foto</button> <button type="button" class="btn ghost sm" id="ftHapus">Pakai huruf</button></div>');
+async function fotoSaya(){if(!me)return;const id=me.id;await muatFoto([id],document.body);["#av","#dwAv"].forEach(x=>pasang($(x),foto[id]))}
+setInterval(()=>{if(!document.hidden)fotoSaya().catch(()=>{})},5000);
+$("#ftGanti").onclick=()=>pick.click();
+pick.onchange=async()=>{
+  const f=pick.files[0];pick.value="";if(!f||!me)return;
+  try{
+    const bmp=await createImageBitmap(f),z=Math.min(bmp.width,bmp.height),c=document.createElement("canvas");c.width=c.height=320;
+    c.getContext("2d").drawImage(bmp,(bmp.width-z)/2,(bmp.height-z)/2,z,z,0,0,320,320);
+    const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85)),path=me.id+"/"+Date.now()+".jpg";
+    const up=await sb.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg"});if(up.error)throw up.error;
+    const url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+    const {error}=await sb.from("avatars").upsert({user_id:me.id,url});if(error)throw error;
+    delete fotoT[me.id];await fotoSaya();toast("Foto profil diganti");
+  }catch(e){toast("Gagal mengganti foto")}
+};
+$("#ftHapus").onclick=async()=>{const {error}=await sb.from("avatars").delete().eq("user_id",me.id);if(error)return toast("Gagal");delete fotoT[me.id];await fotoSaya();toast("Memakai huruf awal")};
 })();
 </script>
 
