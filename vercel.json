@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "homenokosv.vercel.app" }],
+      "destination": "https://www.homenokos.my.id/:path*",
+      "permanent": true
+    }
+  ]
+}
