@@ -3726,5 +3726,92 @@ $("#ftHapus").onclick=async()=>{const {error}=await sb.from("avatars").delete().
 </script>
 
 <script>try{var ua=navigator.userAgent||"";if(/; wv\)/.test(ua)||matchMedia("(display-mode: standalone)").matches)document.querySelectorAll(".appdl").forEach(function(e){e.classList.add("hidden")})}catch(e){}</script>
+<style>
+/* ===== ikon tombol beranimasi, refresh, salin nomor, filter stok ===== */
+.hi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:6px;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transform-origin:50% 50%}
+button:hover>.hi,button:active>.hi{animation:hiPop .5s cubic-bezier(.34,1.8,.64,1)}
+button.hi-hit>.hi{animation:hiHit .6s ease}
+.hi-refresh{animation:none}button:active>.hi-refresh,button.hi-hit>.hi-refresh{animation:hiSpin .6s ease}
+button>.hi-clock{animation:hiWig 3s ease-in-out infinite}
+@keyframes hiPop{40%{transform:scale(1.35) rotate(-10deg)}}
+@keyframes hiHit{30%{transform:scale(.7)}60%{transform:scale(1.4) rotate(12deg)}}
+@keyframes hiSpin{to{transform:rotate(360deg)}}
+@keyframes hiWig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}92%{transform:rotate(14deg)}}
+#hnRef{position:fixed;top:12px;right:122px;z-index:45;width:46px;height:46px;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+#hnRef:active{translate:3px 3px;box-shadow:none}
+#hnRef svg{width:24px;height:24px;margin:0}
+#hnRef.spinning svg{animation:hiSpin .7s linear infinite!important}
+@media(min-width:900px){#hnRef{top:16px;right:76px}}
+#bxList.instock .bxrow.off{display:none}
+.cp-local{margin:4px 0 0 4px}.num .chip{margin:4px 4px 0 0}
+@media(prefers-reduced-motion:reduce){.hi{animation:none!important}}
+</style>
+<script>
+(()=>{
+const P={
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+ warn:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+ send:'<path d="M21 3L3 11l7 3 3 7zM10 14l5-5"/>',
+ x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+ cart:'<path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const svg=n=>`<svg class="hi hi-${n}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const RULES=[[/^salin/i,"copy"],[/^beli lagi/i,"refresh"],[/^(coba lagi|muat ulang|refresh)/i,"refresh"],[/^kirim ulang/i,"refresh"],[/^selesai$/i,"check"],[/^minta (kode|sms|otp)/i,"key"],[/^nomor tidak bisa/i,"warn"],[/^red \//i,"ban"],[/^kirim masalah/i,"send"],[/^batalkan/i,"x"],[/^(beli nomor|ambil nokos)/i,"cart"],[/^tanpa kode/i,"copy"]];
+function icon(b){
+  if(b.childElementCount||b.closest("nav,#drawer,#side,#bxSort,.a-tabs,.seg"))return;
+  const t=b.textContent.replace(/^[^A-Za-z]+/,"").trim(),r=t&&RULES.find(x=>x[0].test(t));
+  if(!r)return;
+  b.textContent=t;b.insertAdjacentHTML("afterbegin",svg(r[1]));
+}
+
+/* salin nomor: lengkap atau tanpa kode negara */
+const DUA="20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98".split(" ");
+function lokal(n){
+  const d=String(n).replace(/\D/g,"");
+  if(d.length<10||d[0]==="0")return null;
+  return d.slice(d[0]==="1"||d[0]==="7"?1:DUA.includes(d.slice(0,2))?2:3);
+}
+function lokalBtn(b){
+  if(b.dataset.lk)return;
+  const num=b.dataset.cp||b.dataset.cpy||"";
+  if(!/^\+?[\d ()-]{10,18}$/.test(num)||!/salin( nomor)?$/i.test(b.textContent.trim()))return;
+  const l=lokal(num);if(!l)return;
+  b.dataset.lk="1";
+  if(/^salin$/i.test(b.textContent.trim())){b.textContent="Salin nomor"}
+  const n=document.createElement("button");n.type="button";n.className=b.className+" cp-local";n.dataset.lk="1";
+  n.dataset[b.dataset.cp!==undefined?"cp":"cpy"]=l;n.textContent="Tanpa kode negara";b.after(n);icon(n);
+}
+let wait=0;
+function scan(){wait=0;$$("button[data-cp],button[data-cpy]").forEach(lokalBtn);$$("button").forEach(icon)}
+new MutationObserver(()=>{if(!wait)wait=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true});
+scan();
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.classList.add("hi-hit");setTimeout(()=>b.classList.remove("hi-hit"),600)},true);
+
+/* tombol refresh kanan atas: muat ulang data halaman yang sedang dibuka */
+$("#hamb").insertAdjacentHTML("beforebegin",`<button type="button" id="hnRef" aria-label="Muat ulang" title="Muat ulang">${svg("refresh")}</button>`);
+$("#hnRef").onclick=async function(){
+  if(this.classList.contains("spinning"))return;
+  this.classList.add("spinning");
+  try{
+    const p=PAGES.find(x=>{const el=$("#p-"+x);return el&&!el.classList.contains("hidden")})||"home",y=window.scrollY;
+    go(p);
+    if(p==="beli"&&typeof server==="number"&&bxC&&$("#bxList").offsetParent){delete bxCl[server];bxCl[server]=(await fn("countries",{server})).rows;bxDrawCountries();await bxServices()}
+    await new Promise(r=>setTimeout(r,800));
+    lenis.scrollTo(y,{immediate:true});
+    toast("Data diperbarui");
+  }catch(e){toast(e.message||"Gagal memuat ulang")}
+  this.classList.remove("spinning");
+};
+
+/* filter stok tersedia */
+$("#bxSq").insertAdjacentHTML("afterend",'<div class="chips"><button type="button" class="chip" id="bxStok" aria-pressed="false">Hanya stok tersedia</button></div>');
+$("#bxStok").onclick=function(){const on=$("#bxList").classList.toggle("instock");this.classList.toggle("on",on);this.setAttribute("aria-pressed",on)};
+})();
+</script>
 </body>
 </html>
