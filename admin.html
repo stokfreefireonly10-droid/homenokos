@@ -883,24 +883,131 @@ $("#rvList").onclick=async e=>{
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
 })();
 </script>
+<style>
+#wc{position:fixed;inset:0;z-index:86;display:flex;justify-content:center;background:rgba(20,19,14,.6)}
+#wc .win{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;height:100dvh;background:#efeae2;color:#111b21}
+#wc header{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#075e54;color:#fff}
+#wc header button{color:#fff;font-weight:700;cursor:pointer}
+#wc .bk{font-size:24px;padding:4px 8px;background:none;border:0}
+#wc .ti{flex:1;min-width:0}#wc .ti b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wc .ti small{font-size:12px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wc .cl{background:#dc2626;border:0;border-radius:9px;padding:9px 12px;font-size:13px;white-space:nowrap}
+#wc .ms{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+#wc [hidden]{display:none!important}
+#wc .wcb{display:block;flex:none;text-align:left;max-width:82%;align-self:flex-start;background:#fff;border-radius:4px 14px 14px 14px;padding:8px 11px;box-shadow:0 1px 1px rgba(0,0,0,.15);font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#wc .wcb.mine{align-self:flex-end;background:#d9fdd3;border-radius:14px 4px 14px 14px}
+#wc .wcb small{display:block;text-align:right;font-size:11px;color:#667781;margin-top:3px}
+#wc .wcb img{display:block;width:230px;max-width:100%;min-height:80px;max-height:300px;object-fit:cover;border-radius:10px;cursor:pointer;background:#ddd}
+#wc .note{align-self:center;background:#fff3c4;border-radius:8px;padding:7px 12px;font-size:12px;text-align:center}
+#wc .pv{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff}#wc .pv img{width:56px;height:56px;object-fit:cover;border-radius:8px}#wc .pv span{flex:1;font-size:13px}#wc .pv button{font-size:20px;background:none;border:0;color:#111b21}
+#wc footer{display:flex;align-items:flex-end;gap:8px;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:#f0f2f5}
+#wc footer textarea{flex:1;min-width:0;resize:none;max-height:120px;border:0;outline:0;border-radius:22px;padding:12px 16px;font:inherit;font-size:16px;background:#fff;color:#111b21}
+#wc .rb{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:0;background:#fff;cursor:pointer;position:relative}
+#wc .rb svg{width:22px;height:22px;fill:none;stroke:#54656f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#wc .rb.send{background:#00a884}#wc .rb.send svg{stroke:#fff;fill:#fff}#wc .rb:disabled{opacity:.5}
+#wc .rb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#wc .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:2;padding:12px}#wc .zoom img{max-width:100%;max-height:100%}
+</style>
 <script>
-/* ===== Admin: tiket bantuan ===== */
-(()=>{
-$("#t-promo").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:14px"><b>🎫 Tiket bantuan</b><div id="tkList" style="margin-top:12px"></div></div>');
-async function load(){
-  const {data,error}=await sb.from("tickets").select("*").neq("status","closed").order("status",{ascending:false}).order("id").limit(50);
-  if(error){$("#tkList").innerHTML=`<div class="empty">Jalankan tickets.sql dulu (${esc(error.message)})</div>`;return}
-  $("#tkList").innerHTML=data.map(t=>`<div class="bcard"><b>Tiket #${t.id}</b> · ${t.status==="open"?"Menunggu":"Dibalas"}<div class="mono" style="margin-top:4px">${fdt(t.created_at)}</div><div class="mono" style="text-transform:none;word-break:break-all">User: ${esc(t.user_id)}${t.ref?"<br>ID: "+esc(t.ref):""}</div><div style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">${esc(t.message)}</div>${t.reply?`<div style="margin-top:8px"><b>Balasanmu:</b> ${esc(t.reply)}</div>`:""}<div class="row" style="margin-top:10px"><button class="btn g sm" data-tr="${t.id}">Balas</button><button class="btn ghost sm" data-tc="${t.id}">Tutup tiket</button></div></div>`).join("")||'<div class="empty">Tidak ada tiket aktif</div>';
+/* ===== ruang chat tiket (dipakai user & admin) ===== */
+function hnChat({ticket:t,admin,title,onExit}){
+  document.getElementById("wc")?.remove();
+  const el=document.createElement("div");el.id="wc";
+  el.innerHTML=`<div class="win"><header><button type="button" class="bk" aria-label="Kembali">←</button><div class="ti"><b></b><small></small></div><button type="button" class="cl">Tutup tiket</button></header>
+  <div class="ms" data-lenis-prevent aria-live="polite"><div class="note">Memuat…</div></div>
+  <div class="pv" hidden><img alt="Foto yang akan dikirim"><span>Foto siap dikirim</span><button type="button" aria-label="Batalkan foto">✕</button></div>
+  <footer><label class="rb" aria-label="Kirim foto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*"></label><textarea rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button type="button" class="rb send" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></footer></div>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  const q=s=>el.querySelector(s),box=q(".ms"),ta=q("textarea"),send=q(".send"),file=q("input[type=file]"),pv=q(".pv");
+  let photo=null,sig="",timer=0,closed=t.status==="closed",alive=true,busy=false;const urls={};
+  q(".ti b").textContent=title||"Admin HomeNokos";q(".ti small").textContent="Tiket #"+t.id+(t.ref?" · ID "+t.ref:"");
+  const jam=d=>new Date(d).toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+  function lock(){q(".cl").hidden=closed;q("footer").style.display=closed?"none":"";if(closed)pv.hidden=true}
+  lock();
+  async function url(p){if(urls[p])return urls[p];const {data}=await sb.storage.from("ticket-photos").createSignedUrl(p,3600);if(data)urls[p]=data.signedUrl;return urls[p]||""}
+  async function load(){
+    const [m,s]=await Promise.all([sb.from("ticket_messages").select("*").eq("ticket_id",t.id).order("id",{ascending:false}).limit(200),sb.from("tickets").select("status").eq("id",t.id).maybeSingle()]);
+    if(!alive)return;
+    if(m.error){box.innerHTML='<div class="note">Chat belum tersedia. Coba lagi nanti.</div>';sig="";return}
+    if(s.data){closed=s.data.status==="closed";lock()}
+    const rows=[{from_admin:false,body:t.message,created_at:t.created_at}];
+    if(t.reply)rows.push({from_admin:true,body:t.reply,created_at:t.created_at});
+    rows.push(...(m.data||[]).slice().reverse());
+    const k=JSON.stringify([rows,closed]);if(k===sig)return;
+    for(const r of rows)if(r.photo)r.src=await url(r.photo);
+    if(!alive)return;
+    const bottom=!sig||box.scrollHeight-box.scrollTop-box.clientHeight<120;sig=k;
+    box.innerHTML=rows.map(r=>`<div class="wcb ${!!r.from_admin===!!admin?"mine":""}">${r.photo?(r.src?`<img src="${esc(r.src)}" alt="Foto">`:"📷 Foto tidak bisa dimuat"):""}${r.body?`<div>${esc(r.body)}</div>`:""}<small>${r.from_admin?"Admin":admin?"User":"Kamu"} · ${jam(r.created_at)}</small></div>`).join("")+(closed?'<div class="note">🔒 Tiket sudah ditutup</div>':"");
+    if(bottom){box.scrollTop=box.scrollHeight;box.querySelectorAll("img").forEach(i=>i.onload=()=>box.scrollTop=box.scrollHeight)}
+  }
+  const loop=async()=>{if(!document.hidden)await load().catch(()=>{});if(alive)timer=setTimeout(loop,4000)};
+  function exit(){alive=false;clearTimeout(timer);el.remove();document.body.style.overflow="";if(photo)URL.revokeObjectURL(pv.querySelector("img").src);onExit&&onExit()}
+  q(".bk").onclick=exit;
+  q(".cl").onclick=async()=>{
+    if(!await hnConfirm("Tutup tiket ini? Setelah ditutup, pesan tidak bisa dikirim lagi."))return;
+    const {error}=await sb.rpc("ticket_close",{p_id:t.id});
+    if(error)return toast("Gagal menutup tiket");toast("Tiket ditutup");exit();
+  };
+  async function shrink(f){
+    const bmp=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("foto")),"image/jpeg",.82));
+  }
+  const noPhoto=()=>{photo=null;pv.hidden=true;file.value=""};
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    if(f.size>15e6){noPhoto();return toast("Foto maksimal 15 MB")}
+    try{photo=await shrink(f);pv.querySelector("img").src=URL.createObjectURL(photo);pv.hidden=false}catch(e){noPhoto();toast("Foto tidak bisa dibaca")}
+    file.value="";
+  };
+  pv.querySelector("button").onclick=noPhoto;
+  const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px"};
+  ta.oninput=grow;
+  /* di HP tombol Enter membuat baris baru, di komputer mengirim */
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();send.click()}};
+  send.onclick=async()=>{
+    const body=ta.value.trim();if(busy||(!body&&!photo))return;busy=true;send.disabled=true;
+    try{
+      let path=null;
+      if(photo){
+        path=`${t.user_id}/${t.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+        const up=await sb.storage.from("ticket-photos").upload(path,photo,{contentType:"image/jpeg"});if(up.error)throw up.error;
+      }
+      const {error}=await sb.from("ticket_messages").insert({ticket_id:t.id,from_admin:!!admin,body,photo:path});if(error)throw error;
+      ta.value="";grow();noPhoto();await load();box.scrollTop=box.scrollHeight;
+    }catch(e){toast("Gagal mengirim, coba lagi")}
+    busy=false;send.disabled=false;
+  };
+  box.onclick=e=>{if(e.target.tagName!=="IMG")return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${esc(e.target.src)}" alt="Foto">`;z.onclick=()=>z.remove();el.appendChild(z)};
+  loop();
+  return exit;
 }
-$("#tkList").onclick=async e=>{
-  const r=e.target.closest("[data-tr]"),c=e.target.closest("[data-tc]");if(!r&&!c)return;
-  let up;
-  if(r){const t=await hnPrompt("Balasan untuk user:");if(!t||!t.trim())return;up={reply:t.trim(),status:"answered"}}
-  else{if(!await hnConfirm("Tutup tiket ini?"))return;up={status:"closed"}}
-  const {error}=await sb.from("tickets").update(up).eq("id",+(r?r.dataset.tr:c.dataset.tc));
-  if(error)return toast(error.message);toast("Tersimpan");load();
-};
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="promo")load()});
+</script>
+<style>#tkTabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}</style>
+<script>
+/* ===== Admin: halaman Komplain / Tiket ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="tk">Komplain</button>');
+$("#t-set").after(Object.assign(document.createElement("section"),{id:"t-tk",className:"hidden",innerHTML:'<h2 class="h">Komplain / Tiket</h2><div id="tkTabs"><button class="btn sm" data-ts="open">Perlu dibalas</button><button class="btn ghost sm" data-ts="answered">Sudah dibalas</button><button class="btn ghost sm" data-ts="closed">Ditutup</button></div><input class="inp" id="tkQ" placeholder="Cari username / ID transaksi…" style="margin-bottom:14px"><div class="list" id="tkRows"></div>'}));
+const btn=$('#tabs [data-tab="tk"]');
+let rows=[],st="open",chat=false;
+async function load(){
+  const {data,error}=await sb.rpc("admin_tickets");
+  if(error){$("#tkRows").innerHTML=`<div class="empty">Jalankan ticket_chat.sql dulu (${esc(error.message)})</div>`;return}
+  rows=data||[];const n=rows.filter(r=>r.status==="open").length;
+  btn.textContent="Komplain"+(n?` (${n})`:"");draw();
+}
+function draw(){
+  const q=$("#tkQ").value.trim().toLowerCase();
+  const r=rows.filter(t=>t.status===st&&(!q||[t.username,t.display_name,t.ref,t.id].join(" ").toLowerCase().includes(q)));
+  $("#tkRows").innerHTML=r.map(t=>`<button class="item" data-open="${t.id}" style="width:100%;text-align:left"><div style="min-width:0;flex:1"><div class="t">${esc(t.display_name||"User")} <span style="color:var(--mut);font-weight:500">@${esc(t.username||"-")}</span></div><div class="d" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.last_body||"📷 Foto")}</div><div class="d">Tiket #${t.id} · ${fdt(t.last_at)}</div></div><span class="badge ${t.status==="open"?"pending":"done"}">Buka chat</span></button>`).join("")||'<div class="empty">Tidak ada tiket</div>';
+}
+$("#tkTabs").onclick=e=>{const b=e.target.closest("[data-ts]");if(!b)return;st=b.dataset.ts;$$("#tkTabs [data-ts]").forEach(x=>x.classList.toggle("ghost",x!==b));draw()};
+$("#tkQ").oninput=draw;
+$("#tkRows").onclick=e=>{const b=e.target.closest("[data-open]");if(!b)return;const t=rows.find(x=>String(x.id)===b.dataset.open);chat=true;hnChat({ticket:t,admin:true,title:(t.display_name||"User")+" @"+(t.username||"-"),onExit:()=>{chat=false;load()}})};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="tk";$("#t-tk").classList.toggle("hidden",!on);if(on)load()});
+setInterval(()=>{if(!document.hidden&&!chat&&!$("#app").classList.contains("hidden"))load()},20000);
+setTimeout(()=>{if(!$("#app").classList.contains("hidden"))load()},2500);
 })();
 </script>
 </body>
