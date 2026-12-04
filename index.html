@@ -3815,7 +3815,7 @@ const REF=["hi-refresh",'<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>'],CP=["h
 $("#homeOrders").insertAdjacentHTML("beforebegin",`<div class="oa-bar"><b><i></i><span id="oaTitle">Order Aktif</span></b><button type="button" class="chip" id="oaRef">${I(REF)}<span>Refresh</span></button></div>`);
 const L={pending:"Pending",done:"Selesai",cancel:"Dibatalkan",expired:"Kedaluwarsa",refund:"Refund"};
 const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
-let rows=[],next=4,busy=false,seq=0;
+let rows=[],next=5,busy=false,seq=0;
 const pend=()=>rows.filter(o=>o.status==="pending");
 function card(o){
   const w=o.status==="pending",n=esc(o.number||"");
@@ -3848,7 +3848,7 @@ loadOrders=async function(quiet){
   const sv=[...new Set(pend().map(o=>o.server))];
   $("#oaTitle").textContent="Order Aktif"+(sv.length===1?" — Server "+sv[0]:"");
   box.innerHTML=rows.map(card).join("")||'<div class="empty"><div class="ei">📭</div><b style="color:var(--tx)">Belum ada order</b><br>Pilih layanan di atas untuk membeli nomor pertamamu.</div>';
-  next=4;tick();if(quiet!==true)animateIn();
+  next=5;tick();if(quiet!==true)animateIn();
   clearInterval(pollT);
   if(pend().length)pollT=setInterval(()=>{if(busy)return;if(--next<=0)cek(false);else tick()},1000);
 };
@@ -3864,12 +3864,73 @@ async function cek(manual){
     if(changed||manual){await loadOrders(true);if(changed){loadProfile();loadCharts()}}
     if(manual)toast(fail?"Sebagian OTP gagal dicek, coba lagi":got?"OTP masuk!":pend().length?"OTP belum masuk":changed?"Status order diperbarui":"Tidak ada order yang menunggu OTP");
   }catch(e){if(manual)toast("Gagal memuat order, coba lagi")}
-  busy=false;next=4;tick();
+  busy=false;next=5;tick();
 }
 $("#oaRef").onclick=async function(){
   if(busy)return;this.classList.add("spinning");
   await cek(true);this.classList.remove("spinning");
 };
+})();
+</script>
+<style>
+/* ===== navigasi bawah melayang ===== */
+@media(max-width:899px){
+html body #app nav,html[data-th] body #app nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:500px;margin:0 auto;padding:6px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:2px solid var(--ink);border-radius:24px;box-shadow:4px 4px 0 var(--ink),0 14px 30px -10px rgba(0,0,0,.35);animation:navUp .5s cubic-bezier(.34,1.5,.64,1)}
+html body #app nav div{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+html body #app nav button{margin:0;padding:8px 0 7px;border:2px solid transparent;border-radius:17px;font-size:min(11px,2.9vw);text-transform:none}
+html body #app nav button svg{width:25px;height:25px}
+html body #app nav button.on{border-color:var(--ink);background:var(--y);color:var(--ink)}
+html body #app nav button.on svg{animation:navHop .5s cubic-bezier(.34,1.8,.64,1)}
+html body #app nav button.nv-off{display:none}
+}
+@keyframes navUp{from{translate:0 120%}}
+@keyframes navHop{40%{transform:translateY(-6px) scale(1.15)}}
+/* ===== simulasi & riwayat bonus ===== */
+.sim-ctl{display:flex;align-items:center;gap:10px;margin-top:12px}
+.sim-ctl input{flex:1;min-width:0;height:30px;accent-color:var(--g);touch-action:pan-y}
+.sim-ctl b{font-family:var(--mono);min-width:3.5em;text-align:right}
+.sim-tot{margin-top:10px;padding:12px;border:2px solid var(--ink);border-radius:12px;background:var(--soft);text-align:center}
+.sim-tot b{display:block;font:700 24px var(--mono);color:var(--gd)}
+.sim-tb{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px}
+.sim-tb th,.sim-tb td{padding:10px 4px;text-align:left;border-bottom:1px dashed #d8d5ae}
+.sim-tb th:last-child,.sim-tb td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+</style>
+<script>
+/* ===== navigasi melayang + simulasi bonus referral ===== */
+(()=>{
+const bar=$("#app nav div")||$("nav div");
+if(bar){
+  const get=k=>bar.querySelector(`[data-go="${k}"]`);
+  [...bar.children].forEach(b=>{if(!["home","beli","deposit","riwayat"].includes(b.dataset.go))b.classList.add("nv-off")});
+  ["home","beli","deposit","riwayat"].forEach(k=>{const b=get(k);if(b)bar.appendChild(b)});
+  const m=document.createElement("button");m.type="button";m.id="navMenu";
+  m.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu';
+  m.onclick=e=>{e.stopPropagation();openDrawer()};
+  bar.appendChild(m);
+}
+$("#refRows").insertAdjacentHTML("afterend",`<h2 class="h sec">Simulasi Bonus</h2>
+<div class="card" id="simBox"><div class="mut" id="simInfo">Memuat…</div>
+<div class="sim-ctl"><span class="mut">Teman:</span><input type="range" id="simR" min="1" max="100" value="1" aria-label="Jumlah teman yang deposit"><b id="simV">1</b><button type="button" class="chip" id="simX">Reset</button></div>
+<div class="sim-tot"><span class="mut">Perkiraan bonus kamu</span><b id="simT">Rp0</b></div>
+<table class="sim-tb"><thead><tr><th>Teman deposit</th><th>Bonus didapat</th></tr></thead><tbody id="simB"></tbody></table></div>
+<h2 class="h sec">Riwayat Bonus</h2><div class="hist" id="bnRows"></div>`);
+function sim(){
+  const r=cfg.referral||{},b=r.enabled?Number(r.bonus_referrer)||0:0,n=+$("#simR").value;
+  $("#simInfo").textContent=r.enabled?`Geser untuk mencoba. Bonus ${rp(b)} per teman yang deposit pertama minimal ${rp(r.min_deposit||0)}.`:"Program referral sedang tidak aktif.";
+  $("#simV").textContent=n;$("#simT").textContent=rp(n*b);
+  $("#simB").innerHTML=[1,5,10,25,50,100].map(x=>`<tr><td>${x} teman</td><td>${rp(x*b)}</td></tr>`).join("");
+}
+$("#simR").oninput=sim;
+$("#simX").onclick=()=>{$("#simR").value=1;sim()};
+async function bonus(){
+  const box=$("#bnRows");sim();
+  const {data,error}=await sb.rpc("my_referral");
+  if(error||!data){box.innerHTML='<div class="empty">Riwayat bonus gagal dimuat</div>';return}
+  const r=(data.rows||[]).filter(x=>x.rewarded);
+  box.innerHTML=r.map(x=>`<div class="item"><div><div class="t">${esc(x.display_name)}</div><div class="d">Daftar ${fdt(x.created_at)}</div></div><span class="badge success">Bonus cair</span></div>`).join("")||'<div class="empty"><div class="ei">💰</div>Belum ada bonus. Bagikan link referral kamu sekarang!</div>';
+}
+const _lr=loadReferral;
+loadReferral=async function(){sim();await _lr();await bonus()};
 })();
 </script>
 </body>
