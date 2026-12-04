@@ -1106,5 +1106,44 @@ $("#hpSave").onclick=async()=>{
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.dataset.tab==="set"&&!ok)load()});
 })();
 </script>
+<script>
+/* ===== Admin: Server 4-7 (Zakzz) ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="zk">Server 4-7</button>');
+$("#t-set").after(Object.assign(document.createElement("section"),{id:"t-zk",className:"hidden",innerHTML:'<h2 class="h">Server 4-7</h2><div id="zkIsi"></div>'}));
+const box=$("#zkIsi");
+async function api(action,d={}){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SB_URL+"/functions/v1/homenokos-zakzz",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY)},body:JSON.stringify({action,...d})});
+  const j=await r.json().catch(()=>({error:"Fungsi homenokos-zakzz belum terpasang"}));
+  if(!r.ok||j.error)throw new Error(j.error||j.message||"Gagal");
+  return j;
+}
+function contoh(c){const p=+c.querySelector(".zp").value,t=+c.querySelector(".zt").value;c.querySelector(".zc").textContent="Modal "+uang(1000)+" dijual "+uang(Math.ceil(1000*(1+p/100)+t))}
+const uang=n=>"Rp"+Number(n).toLocaleString("id-ID");
+async function muat(){
+  box.innerHTML='<div class="mut">Memuat...</div>';
+  try{
+    const j=await api("admin_get");
+    box.innerHTML=`<div class="bcard">Saldo Zakzz: <b>${j.saldo==null?"tidak terbaca":uang(j.saldo)}</b></div>`+
+    j.cfg.map(c=>`<div class="bcard zs" data-s="${c.server}"><b>Server ${c.server}</b><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" class="za" ${c.aktif?"checked":""}> Aktif dijual</label><div class="mut">Pajak persen (%)</div><input class="inp zp" style="margin:4px 0 12px" type="number" min="0" max="500" value="${esc(c.persen)}"><div class="mut">Tambahan tetap (Rp)</div><input class="inp zt" style="margin:4px 0 12px" type="number" min="0" max="100000" value="${esc(c.tambah)}"><div class="mut zc"></div></div>`).join("")+
+    '<button class="btn" id="zkSave">Simpan pajak</button><button class="btn ghost" id="zkSync" style="margin-top:10px">Sinkronkan order</button><h2 class="h" style="margin-top:18px">Order perlu dicek</h2><div class="mut" style="margin-bottom:10px">Cocokkan dulu dengan riwayat di Zakzz. Refund hanya jika nomor memang tidak terbeli.</div>'+
+    ((j.cek||[]).map(o=>`<div class="bcard">Server ${o.server} · ${esc(o.service)} · ${uang(o.price)}<div class="mut">${fdt(o.created_at)} · ${esc(o.note||o.status)}</div><button class="btn sm" data-zrf="${esc(o.id)}" style="margin-top:8px">Refund</button></div>`).join("")||'<div class="empty">Tidak ada</div>');
+    box.querySelectorAll(".zs").forEach(contoh);
+  }catch(x){box.innerHTML=`<div class="empty">${esc(x.message)}</div>`}
+}
+box.addEventListener("input",e=>{const c=e.target.closest(".zs");if(c)contoh(c)});
+box.addEventListener("click",async e=>{
+  const b=e.target.closest("#zkSave,#zkSync,[data-zrf]");if(!b)return;b.disabled=true;
+  try{
+    if(b.id==="zkSave"){await api("admin_save",{cfg:[...box.querySelectorAll(".zs")].map(c=>({server:+c.dataset.s,aktif:c.querySelector(".za").checked,persen:+c.querySelector(".zp").value,tambah:+c.querySelector(".zt").value}))});toast("Pajak Server 4-7 disimpan")}
+    else if(b.id==="zkSync"){const r=await api("admin_sync");toast(r.berubah+" order diperbarui");await muat()}
+    else{if(!await hnConfirm("Refund order ini?"))return;await api("admin_refund",{id:b.dataset.zrf});toast("Direfund");await muat()}
+  }catch(x){toast(x.message)}
+  finally{b.disabled=false}
+});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="zk";$("#t-zk").classList.toggle("hidden",!on);if(on)muat()});
+})();
+</script>
 </body>
 </html>
