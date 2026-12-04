@@ -562,7 +562,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
       <div class="card l-stat"><div class="e">📦</div><div class="n" id="lsO">0</div><div class="mono">Order sukses</div></div>
       <div class="card l-stat"><div class="e">👥</div><div class="n" id="lsU">0</div><div class="mono">Pengguna terdaftar</div></div>
       <div class="card l-stat"><div class="e">🖥️</div><div class="n">3</div><div class="mono">Server</div></div>
-      <div class="card l-stat"><div class="e">🌏</div><div class="n" id="lsC">0</div><div class="mono">Negara terlayani</div></div>
+      <div class="card l-stat hidden" id="lsCBox"><div class="e">🌏</div><div class="n" id="lsC">0</div><div class="mono">Negara terlayani</div></div>
     </div>
 
     <div id="lSalesSec" class="hidden">
@@ -603,7 +603,7 @@ return{apply,page,V,DEF,palette,get cur(){return T}}})();
       <button class="btn g" id="lJoin2" style="width:auto;padding:14px 26px">Daftar sekarang</button>
     </div>
   </div>
-  <div class="l-foot mut"><div style="margin-bottom:10px"><a href="#syarat" data-tos>Syarat &amp; Ketentuan</a> · <a href="/panduan/">Panduan</a> · <a href="/nomor-virtual-whatsapp/">Nomor Virtual WhatsApp</a> · <a href="/faq/">FAQ</a></div>Butuh bantuan? Hubungi admin di <a href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram @BilzTzy44</a></div>
+  <div class="l-foot mut"><div style="margin-bottom:10px"><a href="#syarat" data-tos>Syarat &amp; Ketentuan</a> · <a href="/panduan/">Panduan</a> · <a href="/nomor-virtual-whatsapp/">Nomor Virtual WhatsApp</a> · <a href="/faq/">FAQ</a> · <a href="/privacy.html">Kebijakan Privasi</a></div>Butuh bantuan? Hubungi admin di <a href="https://t.me/BilzTzy44" target="_blank" rel="noopener">Telegram @BilzTzy44</a></div>
 </div>
 
 <!-- ================= LOGIN / DAFTAR ================= -->
@@ -1267,7 +1267,7 @@ $("#depGo").onclick=async()=>{
     }else{
       const r=await fn("deposit_dana",{amount:a});
       $("#depForm").classList.add("hidden");const b=$("#depPay");b.classList.remove("hidden");
-      b.innerHTML=`<div style="font-weight:700;font-size:20px">Transfer DANA</div><div class="mut" style="margin:6px 0 12px">Kirim tepat <b style="color:var(--tx)">${rp(a)}</b> ke:</div><div class="copy" id="cpDana">${DANA_NO} 📋</div><div class="mut" style="margin:14px 0">Setelah transfer, kirim bukti ke admin Telegram dengan ID: <b style="color:var(--tx)">${r.id.slice(0,8)}</b>. Saldo ditambah setelah dikonfirmasi admin.</div><a class="btn ghost sm" style="display:block;text-decoration:none;text-align:center;margin-bottom:10px" href="${ADMIN_TG}" target="_blank" rel="noopener">Kirim bukti ke @BilzTzy44</a><button class="btn sm" id="depBack">Selesai</button>`;
+      b.innerHTML=`<div style="font-weight:700;font-size:20px">Transfer DANA</div><div class="mut" style="margin:6px 0 12px">Kirim tepat <b style="color:var(--tx)">${rp(a)}</b> ke:</div><div class="copy" id="cpDana">${DANA_NO} 📋</div><div class="mut" style="margin:14px 0">Setelah transfer, kirim bukti ke admin Telegram dengan ID: <b style="color:var(--tx)">${r.id.slice(0,8)}</b>. Saldo ditambah setelah dikonfirmasi admin.</div><a class="btn ghost sm" style="display:block;text-decoration:none;text-align:center;margin-bottom:10px" href="${ADMIN_TG}" target="_blank" rel="noopener">Kirim bukti ke @BilzTzy44</a><a class="btn g sm" style="display:block;text-decoration:none;text-align:center;margin-bottom:10px" href="https://wa.me/cshomenokos?text=${encodeURIComponent("Konfirmasi deposit DANA "+rp(a)+", ID: "+r.id.slice(0,8))}" target="_blank" rel="noopener">Konfirmasi lewat WhatsApp</a><button class="btn sm" id="depBack">Selesai</button>`;
       $("#cpDana").onclick=()=>{navigator.clipboard?.writeText(DANA_NO);toast("Nomor DANA disalin")};
       $("#depBack").onclick=resetDep;animateIn();
     }
@@ -1757,16 +1757,19 @@ function landCard(name,price,stock){
 }
 function drawSales(rows){
   const sec=$("#lSalesSec");
-  if(!Array.isArray(rows)||!rows.length){sec.classList.add("hidden");return}
+  if(!Array.isArray(rows)||rows.length<3){sec.classList.add("hidden");return}
   sec.classList.remove("hidden");
   $("#lSales").innerHTML=rows.map(r=>`<div class="l-sale"><span class="l-fl">${fl(r.iso)}</span><div style="min-width:0;flex:1"><div class="t">${esc(maskU(r.username))} membeli ${esc(r.service||"Nomor")}</div><div class="d">${esc(r.country_name||"-")} · ${ago(r.created_at)}</div></div><span class="badge success">Berhasil</span></div>`).join("");
 }
 async function loadSales(){
   try{const {data}=await sb.rpc("recent_sales",{p_limit:8});drawSales(data)}catch(e){drawSales([])}
 }
+let nNegara=0;
+function setNegara(n){if(!(n>nNegara))return;nNegara=n;$("#lsC").textContent=n.toLocaleString("id-ID");$("#lsCBox").classList.remove("hidden")}
 async function landPrices(){
   try{
     const cs=(await fn("countries",{server:1})).rows;
+    setNegara(cs.length);
     const c=cs.find(x=>x.iso==="id")||cs.find(x=>/indonesia/i.test(x.name));if(!c)return;
     const sv=(await fn("services",{server:1,country_id:c.id})).rows;
     const picks=L_SVC.map(k=>sv.find(s=>s.name.toLowerCase().includes(k.toLowerCase()))).filter(Boolean);
@@ -1789,7 +1792,7 @@ async function loadLanding(){
     if(data){
       $("#lsO").textContent=Number(data.orders||0).toLocaleString("id-ID")+"+";
       $("#lsU").textContent=Number(data.users||0).toLocaleString("id-ID")+"+";
-      $("#lsC").textContent=Number(data.countries||0).toLocaleString("id-ID");
+      if(+data.countries>0)setNegara(+data.countries);
       $("#lStats").classList.remove("hidden");
     }
   }catch(e){}
@@ -3028,7 +3031,6 @@ const WA="https://wa.me/cshomenokos";
 const ext=(cls,html)=>`<a class="${cls}" href="${WA}" target="_blank" rel="noopener">${html}</a>`;
 /* WhatsApp: footer, menu, akun, aksi cepat */
 $(".l-foot").insertAdjacentHTML("afterbegin",ext("btn g sm wab",'💬 Chat WhatsApp admin')+'<div style="height:12px"></div>');
-$(".l-foot [data-tos]").insertAdjacentHTML("afterend",' · <a href="#privasi" data-privacy>Kebijakan Privasi</a>');
 for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){
   const tg=document.querySelector(sel+' a[href="https://t.me/BilzTzy44"]');
   if(tg){tg.insertAdjacentHTML("beforebegin",ext(cls,"💬 WhatsApp admin"));tg.insertAdjacentHTML("beforebegin",`<button class="${cls}" data-go="tiket">🎫 Tiket Bantuan</button>`)}
@@ -3039,7 +3041,7 @@ $("#qg").insertAdjacentHTML("beforeend",`<button class="qb" data-go="premium"><s
 $("#qaEm").onclick=()=>{go("beli");setTimeout(()=>window.emOpen&&emOpen(),80)};
 
 /* kebijakan privasi */
-const PV=[["Chat Pengguna","Nama dan daftar pesananmu (layanan, negara, status, tanggal) bisa dilihat pengguna lain. Saldo, nomor, OTP, dan email tidak ditampilkan. Tampilan pesanan bisa dimatikan di halaman Chat."],
+const PV=[["Isi chat","Pesan, foto, pesan suara, dokumen, foto profil, suara polling, serta lokasi atau kontak yang kamu kirim disimpan agar chat berjalan. Foto profil bisa dilihat pengguna lain."],["Chat Pengguna","Nama dan daftar pesananmu (layanan, negara, status, tanggal) bisa dilihat pengguna lain. Saldo, nomor, OTP, dan email tidak ditampilkan. Tampilan pesanan bisa dimatikan di halaman Chat."],
 ["Data yang disimpan","Email, username, nama tampilan, riwayat pesanan dan saldo, tiket bantuan, review, serta data izin notifikasi bila kamu mengaktifkannya."],
 ["Kegunaan","Dipakai untuk menjalankan akun, memproses pesanan dan deposit, mengirim notifikasi, mencegah penyalahgunaan, dan menjawab komplain."],
 ["Pihak ketiga","Layanan berjalan dengan bantuan penyedia pihak ketiga, antara lain Supabase (akun dan data), Google (jika masuk dengan Google), hCaptcha (keamanan), serta penyedia pembayaran dan pemasok nomor. Mereka menerima data yang diperlukan untuk layanannya."],
