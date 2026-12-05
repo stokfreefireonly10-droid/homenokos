@@ -652,12 +652,12 @@ const ex=async(p)=>{const {data,error}=await p;if(error){toast(error.message);th
 async function pcLoad(){const d=await ex(sb.rpc("admin_promo_list",{p_status:ps}));
  const inf={};try{((await sb.rpc("admin_promo_info",{p_ids:d.map(c=>c.id)})).data||[]).forEach(i=>inf[i.claim_id]=i)}catch(e){}
  $$("[data-ps]").forEach(b=>b.classList.toggle("on",b.dataset.ps===ps));
- $("#pcList").innerHTML=d.map(c=>`<div class="card" style="margin-bottom:10px"><b>@${esc(c.username)}</b> · ${esc(c.platform)} · ${c.kind==="saldo"?"Saldo "+rp(c.tier_amount||0):"Nokos"} · ${c.views||0} penonton (syarat)${inf[c.id]?`<br>Akun: <b>@${esc(inf[c.id].acc_username)}</b> · Penonton <b>${view(inf[c.id].v_views)}</b> · Komen <b>${view(inf[c.id].v_comments)}</b> · Like <b>${view(inf[c.id].v_likes)}</b>`:""}<br><a href="${esc(c.link)}" target="_blank" rel="noopener">Video</a> · <a href="${esc(c.proof_url)}" target="_blank" rel="noopener">Screenshot</a>${c.note?"<br>Catatan: "+esc(c.note):""}
+ $("#pcList").innerHTML=d.map(c=>`<div class="card" style="margin-bottom:10px"><b>@${esc(c.username)}</b> · ${esc(c.platform)} · ${c.kind==="saldo"?"Saldo "+rp(c.tier_amount||0):(c.tier_amount?c.tier_amount+" ":"")+"Nokos"} · ${c.views||0} penonton (syarat)${inf[c.id]?`<br>Akun: <b>@${esc(inf[c.id].acc_username)}</b> · Penonton <b>${view(inf[c.id].v_views)}</b> · Komen <b>${view(inf[c.id].v_comments)}</b> · Like <b>${view(inf[c.id].v_likes)}</b>`:""}<br><a href="${esc(c.link)}" target="_blank" rel="noopener">Video</a> · <a href="${esc(c.proof_url)}" target="_blank" rel="noopener">Screenshot</a>${c.note?"<br>Catatan: "+esc(c.note):""}
  ${ps==="pending"?`<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${c.id}">Setujui</button><button class="btn red sm" data-no="${c.id}">Tolak</button></div>`:""}</div>`).join("")||'<div class="mut">Kosong</div>'}
 async function pnLoad(){const d=await ex(sb.rpc("admin_nokos_list"));
  $("#pnList").innerHTML=d.map(v=>`<div class="card" style="margin-bottom:10px"><b>@${esc(v.username)}</b> minta nokos: ${esc(v.app)}<input class="inp" id="pn${v.id}" placeholder="Nomor / info OTP untuk user" style="margin-top:8px"><button class="btn g sm" data-pd="${v.id}">Kirim &amp; selesai</button></div>`).join("")||'<div class="mut">Tidak ada permintaan</div>'}
 async function ptLoad(){tr=await ex(sb.from("promo_tiers").select("*").order("id"));ptDraw()}
-function ptDraw(){$("#ptList").innerHTML=tr.map((t,i)=>`<div class="row" style="margin-bottom:8px"><select class="inp" data-i="${i}" data-f="kind"><option value="saldo" ${t.kind==="saldo"?"selected":""}>Saldo</option><option value="nokos" ${t.kind==="nokos"?"selected":""}>Nokos</option></select><input class="inp" data-i="${i}" data-f="views" value="${t.views}" inputmode="numeric" placeholder="penonton"><input class="inp" data-i="${i}" data-f="amount" value="${t.amount}" inputmode="numeric" placeholder="Rp"><label><input type="checkbox" data-i="${i}" data-f="active" ${t.active?"checked":""}> aktif</label></div>`).join("")}
+function ptDraw(){$("#ptList").innerHTML=tr.map((t,i)=>`<div class="row" style="margin-bottom:8px"><select class="inp" data-i="${i}" data-f="kind"><option value="saldo" ${t.kind==="saldo"?"selected":""}>Saldo</option><option value="nokos" ${t.kind==="nokos"?"selected":""}>Nokos</option></select><input class="inp" data-i="${i}" data-f="views" value="${t.views}" inputmode="numeric" placeholder="penonton"><input class="inp" data-i="${i}" data-f="amount" value="${t.amount}" inputmode="numeric" placeholder="Rp / jml nokos"><label><input type="checkbox" data-i="${i}" data-f="active" ${t.active?"checked":""}> aktif</label></div>`).join("")}
 $("#ptList").oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;tr[i][f]=f==="active"?e.target.checked:f==="kind"?e.target.value:+e.target.value||0};
 $("#ptAdd").onclick=()=>{tr.push({kind:"saldo",views:1000,amount:1000,active:true});ptDraw()};
 $("#ptSave").onclick=async()=>{await ex(sb.from("promo_tiers").upsert(tr.map(t=>({...t}))));toast("Hadiah disimpan");ptLoad()};
@@ -1179,6 +1179,52 @@ $("#azTest").onclick=()=>{if(pl){pl.pause();pl=null;$("#azTest").textContent="Co
   pl.play().catch(()=>{pl=null;$("#azTest").textContent="Coba putar";toast("Suara tidak bisa diputar. Cek link mp3-nya.")})};
 $("#azSave").onclick=async()=>{try{await rpc("admin_set_azan",{p_value:{enabled:$("#azOn").checked,url:$("#azUrl").value.trim().slice(0,400),url_subuh:$("#azUrl2").value.trim().slice(0,400),volume:+$("#azVol").value||100}});toast("Azan disimpan")}catch{}};
 load();
+})();
+</script>
+<script>
+/* ===== Admin: Suntik ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="st">Suntik</button>');
+const sec=Object.assign(document.createElement("section"),{id:"t-st",className:"hidden",innerHTML:`
+<div class="card"><b>Pesanan suntik</b><div id="stO" style="margin-top:10px"></div></div>
+<div class="card" style="margin-top:14px"><b>Produk, harga, dan stok</b><div id="stP" style="margin-top:10px"></div><div class="row"><button class="btn ghost sm" id="stAdd">+ Tambah produk</button></div></div>
+<div class="card" style="margin-top:14px"><b>Voucher diskon suntik</b>
+<label class="lbl">Kode</label><input class="inp" id="stVc" maxlength="30">
+<label class="lbl">Potongan (Rp)</label><input class="inp" id="stVd" inputmode="numeric">
+<label class="lbl">Kuota pemakaian</label><input class="inp" id="stVm" inputmode="numeric" value="10">
+<button class="btn g sm" id="stVs" style="margin-top:10px">Simpan voucher</button><div id="stV" style="margin-top:12px"></div></div>`});
+$("#t-set").after(sec);
+let P=[],V=[];
+const ex=async q=>{const {data,error}=await q;if(error){toast(error.message);throw error}return data};
+const ST={pending:"Menunggu",process:"Diproses",done:"Selesai",refunded:"Direfund"};
+const F=[["name","Nama"],["description","Deskripsi"],["price","Harga (Rp)"],["old_price","Harga coret (boleh kosong)"],["stock","Stok"],["sort","Urutan"]];
+function drawP(){$("#stP").innerHTML=P.map((p,i)=>`<div class="bcard">${F.map(([k,l])=>`<label class="lbl">${l}</label><input class="inp" data-i="${i}" data-f="${k}" value="${esc(p[k]??"")}">`).join("")}<label class="chk"><input type="checkbox" data-i="${i}" data-f="active" ${p.active?"checked":""}> Aktif</label><button class="btn g sm" data-save="${i}">Simpan</button></div>`).join("")}
+async function load(){
+  const o=await ex(sb.from("suntik_orders").select("*").order("created_at",{ascending:false}).limit(100));
+  $("#stO").innerHTML=o.map(x=>`<div class="bcard"><b>${esc(x.id)}</b> · @${esc(x.buyer)}<br>${esc(x.product_name)} × ${x.qty} · ${rp(x.total)}<br><span style="overflow-wrap:anywhere">${esc(x.target)}</span><br>${fdt(x.created_at)} · <b>${ST[x.status]}</b>${x.status==="pending"||x.status==="process"?`<div class="row" style="margin-top:8px">${x.status==="pending"?`<button class="btn sm" data-o="${x.id}" data-s="process">Proses</button>`:""}<button class="btn g sm" data-o="${x.id}" data-s="done">Selesai</button><button class="btn red sm" data-o="${x.id}" data-s="refunded">Tolak &amp; refund</button></div>`:""}</div>`).join("")||'<div class="mut">Belum ada pesanan</div>';
+  P=await ex(sb.from("suntik_products").select("*").order("sort"));drawP();
+  V=await ex(sb.from("suntik_vouchers").select("*").order("code"));
+  $("#stV").innerHTML=V.map((v,i)=>`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span><b>${esc(v.code)}</b> · ${rp(v.discount)} · ${v.used}/${v.max_uses}${v.active?"":" · nonaktif"}</span><button class="btn ghost sm" data-v="${i}">${v.active?"Matikan":"Aktifkan"}</button></div>`).join("")||'<div class="mut">Belum ada voucher</div>';
+}
+sec.oninput=e=>{const {i,f}=e.target.dataset;if(i!=null)P[i][f]=f==="active"?e.target.checked:e.target.value};
+$("#stAdd").onclick=()=>{P.push({name:"",description:"",price:100,old_price:null,stock:0,sort:P.length+1,active:true});drawP()};
+$("#stVs").onclick=async()=>{const code=$("#stVc").value.trim().toUpperCase(),discount=parseInt($("#stVd").value)||0,max_uses=parseInt($("#stVm").value)||0;
+  if(!code||discount<1||max_uses<1)return toast("Isi kode, potongan, dan kuota");
+  await ex(sb.from("suntik_vouchers").upsert({code,discount,max_uses,active:true}));toast("Voucher disimpan");load()};
+sec.addEventListener("click",async e=>{
+  const s=e.target.closest("[data-save]");
+  if(s){const p={...P[s.dataset.save]};["price","stock","sort"].forEach(k=>p[k]=parseInt(p[k])||0);p.old_price=parseInt(p.old_price)||null;
+    if(!p.name.trim()||p.price<1)return toast("Isi nama dan harga");
+    const id=p.id;delete p.id;await ex(id?sb.from("suntik_products").update(p).eq("id",id):sb.from("suntik_products").insert(p));toast("Produk disimpan");load();return}
+  const v=e.target.closest("[data-v]");if(v){const x=V[v.dataset.v];await ex(sb.from("suntik_vouchers").update({active:!x.active}).eq("code",x.code));load();return}
+  const o=e.target.closest("[data-o]");
+  if(o){const st=o.dataset.s;let note=null;
+    if(st==="refunded"){note=await hnPrompt("Alasan refund (dilihat user)");if(note===null)return}
+    else if(st==="done"&&!await hnConfirm("Tandai selesai?"))return;
+    await ex(sb.rpc("suntik_admin_set",{p_id:o.dataset.o,p_status:st,p_note:note}));toast("Diperbarui");load()}
+});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="st";sec.classList.toggle("hidden",!on);
+  if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load().catch(()=>{})}});
 })();
 </script>
 </body>
