@@ -4302,5 +4302,90 @@ box.onclick=async e=>{
 addTab();
 })();
 </script>
+<script>
+/* ===== Saran fitur: tabel level, transfer saldo, kecepatan OTP, beli lagi server 4-7 ===== */
+(()=>{
+const css=document.createElement("style");
+css.textContent=`.lvt{margin-top:12px;border-top:2px dashed var(--ink);padding-top:6px}.lvt div{display:grid;grid-template-columns:1.2fr 1.4fr .8fr;gap:8px;padding:7px 8px;font-size:12px;border-radius:8px}.lvt div span:last-child{text-align:right}.lvt .now{background:var(--y);color:#14130e;font-weight:700}.lvt .hd{font-weight:700;opacity:.7}.spd{display:block;font-size:11px;opacity:.75}`;
+document.head.appendChild(css);
+
+/* --- tabel semua level --- */
+const _lm=loadMembership;
+loadMembership=async function(){
+  let m=null;const _f=fn;
+  fn=async function(a,d){const r=await _f(a,d);if(a==="my_membership")m=r;return r};
+  const p=_lm();fn=_f;await p;
+  const c=$("#mbCard");if(!c||!m||!m.levels)return;
+  let t=c.querySelector(".lvt");if(!t){t=document.createElement("div");t.className="lvt";c.appendChild(t)}
+  t.innerHTML='<div class="hd"><span>Level</span><span>Total deposit</span><span>Diskon</span></div>'+[...m.levels].sort((a,b)=>a.min-b.min).map(l=>`<div class="${l.name===m.level?"now":""}"><span>${MB_ICON[l.name]||"🏅"} ${esc(l.name)}</span><span>${rp(l.min)}</span><span>${Number(l.discount)}%</span></div>`).join("");
+};
+
+/* --- halaman transfer saldo --- */
+$("#p-akun").parentNode.insertAdjacentHTML("beforeend",`<section id="p-transfer" class="hidden"><span class="tag">Saldo</span><h2 class="h pt" style="margin-top:10px">Transfer Saldo</h2>
+<p class="pgs">Kirim saldo ke username HomeNokos lain. Transfer tidak bisa dibatalkan.</p>
+<div class="card"><div class="mut" id="tfInfo">Memuat…</div>
+<input class="inp" id="tfUser" placeholder="Username tujuan" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:12px">
+<input class="inp" id="tfAmt" inputmode="numeric" placeholder="Nominal (Rp)" style="margin-top:10px">
+<button class="btn g" id="tfGo" style="margin-top:12px;width:100%" disabled>Kirim saldo</button></div>
+<div id="tfRows" style="margin-top:14px;display:grid;gap:10px"></div></section>`);
+const ICO='<svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>';
+for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){
+  const ref=document.querySelector(sel+' [data-go="referral"]')||document.querySelector(sel+' [data-go="peringkat"]');if(!ref)continue;
+  const b=document.createElement("button");b.className=cls;b.dataset.go="transfer";b.innerHTML=ICO+"Transfer Saldo";ref.before(b);
+}
+PAGES.push("transfer");
+async function tfLoad(){
+  $("#tfGo").disabled=true;
+  const {data,error}=await sb.rpc("transfer_info");
+  if(error){$("#tfInfo").textContent="Transfer saldo belum tersedia";return}
+  $("#tfInfo").textContent=data.on?`Min ${rp(data.min)}, maks ${rp(data.max)} per transfer. Sisa batas transfermu ${rp(data.quota)} (sesuai total deposit).`:"Transfer saldo sedang ditutup oleh admin.";
+  $("#tfGo").disabled=!data.on;
+  $("#tfRows").innerHTML=data.rows.map(r=>`<div class="item"><div style="min-width:0;flex:1"><b>${r.keluar?"Ke":"Dari"} @${esc(r.lawan)}</b><div class="mut" style="font-size:12px">${fdt(r.created_at)}</div></div><b>${r.keluar?"-":"+"}${rp(r.amount)}</b></div>`).join("");
+}
+$("#tfGo").onclick=async()=>{
+  const u=$("#tfUser").value.trim().replace(/^@/,""),a=parseInt($("#tfAmt").value.replace(/\D/g,""))||0,b=$("#tfGo");
+  if(!u||!a)return toast("Isi username dan nominal");
+  b.disabled=true;
+  if(!await hnDialog(`Kirim ${rp(a)} ke @${u}? Transfer tidak bisa dibatalkan.`)){b.disabled=false;return}
+  const {error}=await sb.rpc("transfer_saldo",{p_username:u,p_amount:a});
+  if(error){toast(error.message);b.disabled=false;return}
+  $("#tfAmt").value="";toast("Saldo terkirim ke @"+u);loadProfile();tfLoad();
+};
+
+/* --- rata-rata waktu OTP per server --- */
+let spd=null;
+function spdDraw(){
+  if(!spd)return;
+  $$("#bxSrv [data-s]").forEach(b=>{const d=spd[b.dataset.s];if(d===undefined||b.querySelector(".spd"))return;
+    const s=document.createElement("span");s.className="spd";s.textContent="OTP ±"+(d<60?d+" detik":Math.round(d/60)+" menit");(b.querySelector(".d")||b).after(s)});
+}
+if($("#bxSrv"))new MutationObserver(spdDraw).observe($("#bxSrv"),{childList:true,subtree:true});
+
+const _go=go;
+go=function(p){_go(p);if(p==="transfer")tfLoad();if(p==="beli")sb.rpc("server_speed").then(({data})=>{if(data){spd=data;spdDraw()}})};
+
+/* --- beli lagi untuk server 4-7: server, negara, layanan langsung terpilih --- */
+addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-again]");
+  if(!b||!String(b.dataset.again).startsWith("zk_"))return;
+  e.stopPropagation();e.preventDefault();b.disabled=true;
+  try{
+    const {data:o,error}=await sb.from("zk_orders").select("server,country,country_name,service").eq("id",b.dataset.again).single();
+    if(error||!o)throw new Error("Pesanan tidak ditemukan");
+    const s=Number(o.server),low=v=>String(v||"").toLowerCase();
+    go("beli");toast("Menyiapkan pesanan…");
+    if(!bxCl[s])bxCl[s]=(await fn("countries",{server:s})).rows;
+    bxServer(s);
+    const c=bxCl[s].find(x=>low(cname(x))===low(o.country_name)||low(x.name)===low(o.country_name))||bxCl[s].find(x=>low(x.iso)===low(o.country)||low(x.id)===low(o.country));
+    if(!c)throw new Error("Pilih negara lain, negara lama tidak tersedia");
+    bxC=c;bxDrawCountries();await bxServices();
+    const sv=bxSv.find(x=>low(x.name)===low(o.service));
+    if(!sv||bxOff(sv))throw new Error("Layanan sedang habis, pilih yang lain");
+    await bxAdd(sv);if(bxSel.has(sv.key)){bxRow(sv.key);bxConfirm()}
+  }catch(x){toast(x.message)}
+  b.disabled=false;
+},true);
+})();
+</script>
 </body>
 </html>

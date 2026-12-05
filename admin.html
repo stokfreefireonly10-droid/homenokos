@@ -1279,5 +1279,45 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");i
   if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load().catch(()=>{});timer=setInterval(()=>{if(!document.hidden)orders().catch(()=>{})},5000)}});
 })();
 </script>
+<script>
+/* ===== Admin: transfer saldo, notifikasi Telegram, sering batal ===== */
+(()=>{
+const css=document.createElement("style");
+css.textContent=`.mut{color:var(--mut);font-size:13px;margin-top:4px}#t-extra .card{margin-bottom:14px}[data-ps].on{background:var(--y)!important}`;
+document.head.appendChild(css);
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="fs">Transfer &amp; Notif</button>');
+const sec=Object.assign(document.createElement("section"),{id:"t-fs",className:"hidden",innerHTML:`
+<div class="card"><b>💸 Transfer saldo antar user</b><div class="mut">User hanya bisa mentransfer maksimal sebesar total depositnya, supaya bonus dari akun palsu tidak bisa dikumpulkan.</div>
+<label class="chk"><input type="checkbox" id="fsOn"> Fitur transfer dibuka</label>
+<label class="lbl">Minimal (Rp)</label><input class="inp" id="fsMin" inputmode="numeric">
+<label class="lbl">Maksimal per transfer (Rp)</label><input class="inp" id="fsMax" inputmode="numeric">
+<button class="btn g sm" id="fsSave" style="margin-top:12px">Simpan transfer</button><div id="fsTf" style="margin-top:12px"></div></div>
+<div class="card" style="margin-top:14px"><b>🔔 Notifikasi Telegram admin</b><div class="mut">Pesan masuk saat ada deposit DANA menunggu dan deposit berhasil. Buat bot di @BotFather, kirim /start ke bot itu, lalu isi token dan chat ID kamu.</div>
+<label class="lbl">Token bot</label><input class="inp" id="fsTok" type="password" autocomplete="off">
+<label class="lbl">Chat ID</label><input class="inp" id="fsChat" inputmode="numeric">
+<button class="btn g sm" id="fsTg" style="margin-top:12px">Simpan &amp; kirim tes</button></div>
+<div class="card" style="margin-top:14px"><b>🚫 Sering batal (7 hari)</b><div class="mut">User dengan 5 pesanan batal, kedaluwarsa, atau refund ke atas. Gangguan server juga bisa jadi penyebab, cek dulu sebelum blokir.</div><div id="fsBatal" style="margin-top:12px"></div></div>`});
+$("#t-set").after(sec);
+let batal=[];
+async function load(){
+  const {data,error}=await sb.rpc("admin_fitur_get");
+  if(error){$("#fsBatal").innerHTML=`<div class="empty">Jalankan fitur_saran.sql dulu (${esc(error.message)})</div>`;return}
+  $("#fsOn").checked=data.tf_on;$("#fsMin").value=data.tf_min;$("#fsMax").value=data.tf_max;$("#fsChat").value=data.tg_chat;
+  $("#fsTok").placeholder=data.tg_set?"Sudah tersimpan (kosongkan jika tidak diganti)":"123456:ABC...";
+  $("#fsTf").innerHTML=data.transfers.map(t=>`<div class="bcard">@${esc(t.from_user)} → @${esc(t.to_user)} · <b>${rp(t.amount)}</b><div class="mut">${fdt(t.created_at)}</div></div>`).join("")||'<div class="mut">Belum ada transfer</div>';
+  batal=data.batal;
+  $("#fsBatal").innerHTML=batal.map((u,i)=>`<div class="bcard"><div class="row" style="justify-content:space-between"><span><b>@${esc(u.username)}</b><br>${u.batal} batal dari ${u.total} pesanan</span><button class="btn ${u.banned?"g":"red"} sm" data-fb="${i}">${u.banned?"Buka blokir":"Blokir"}</button></div></div>`).join("")||'<div class="mut">Tidak ada</div>';
+}
+$("#fsSave").onclick=async()=>{try{await rpc("admin_fitur_transfer",{p_on:$("#fsOn").checked,p_min:num($("#fsMin").value),p_max:num($("#fsMax").value)});toast("Pengaturan transfer disimpan")}catch{}};
+$("#fsTg").onclick=async()=>{try{await rpc("admin_fitur_telegram",{p_token:$("#fsTok").value,p_chat:$("#fsChat").value});$("#fsTok").value="";toast("Disimpan. Cek Telegram kamu.");load()}catch{}};
+$("#fsBatal").onclick=async e=>{
+  const b=e.target.closest("[data-fb]");if(!b)return;const u=batal[b.dataset.fb];
+  if(!await hnConfirm((u.banned?"Buka blokir @":"Blokir @")+u.username+"?"))return;
+  try{await rpc("admin_set_banned",{p_user:u.id,p_banned:!u.banned});toast("Diperbarui");load()}catch{}
+};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="fs";sec.classList.toggle("hidden",!on);
+  if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load()}});
+})();
+</script>
 </body>
 </html>
