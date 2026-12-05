@@ -1166,7 +1166,7 @@ async function up(file,inp){
   if(!file)return;if(file.size>6*1024*1024)return toast("File maksimal 6 MB");
   $("#azSt").textContent="Mengunggah...";
   try{const path="azan-"+Date.now()+".mp3";
-    const {error}=await sb.storage.from("banners").upload(path,file,{contentType:"audio/mpeg",cacheControl:"31536000"});if(error)throw error;
+    const {error}=await Promise.race([sb.storage.from("banners").upload(path,file,{contentType:"audio/mpeg",cacheControl:"31536000"}),new Promise((_,r)=>setTimeout(()=>r(new Error("waktu habis")),45000))]);if(error)throw error;
     $(inp).value=sb.storage.from("banners").getPublicUrl(path).data.publicUrl;toast("Terunggah. Tekan Simpan azan.");
   }catch(x){toast("Gagal unggah ("+x.message+"). Isi link mp3 manual saja.")}
   $("#azSt").textContent="";
@@ -1177,7 +1177,7 @@ $("#azTest").onclick=()=>{if(pl){pl.pause();pl=null;$("#azTest").textContent="Co
   pl=new Audio($("#azUrl").value.trim()||"azan.mp3");pl.volume=$("#azVol").value/100;$("#azTest").textContent="Hentikan";
   pl.onended=()=>{pl=null;$("#azTest").textContent="Coba putar"};
   pl.play().catch(()=>{pl=null;$("#azTest").textContent="Coba putar";toast("Suara tidak bisa diputar. Cek link mp3-nya.")})};
-$("#azSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"azan",p_value:{enabled:$("#azOn").checked,url:$("#azUrl").value.trim().slice(0,400),url_subuh:$("#azUrl2").value.trim().slice(0,400),volume:+$("#azVol").value||100}});toast("Azan disimpan")}catch{}};
+$("#azSave").onclick=async()=>{try{await rpc("admin_set_azan",{p_value:{enabled:$("#azOn").checked,url:$("#azUrl").value.trim().slice(0,400),url_subuh:$("#azUrl2").value.trim().slice(0,400),volume:+$("#azVol").value||100}});toast("Azan disimpan")}catch{}};
 load();
 })();
 </script>
