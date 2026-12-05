@@ -1107,42 +1107,39 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");i
 })();
 </script>
 <script>
-/* ===== Admin: Server 4-7 (Zakzz) ===== */
+/* ===== Admin: pengaturan azan ===== */
 (()=>{
-$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="zk">Server 4-7</button>');
-$("#t-set").after(Object.assign(document.createElement("section"),{id:"t-zk",className:"hidden",innerHTML:'<h2 class="h">Server 4-7</h2><div id="zkIsi"></div>'}));
-const box=$("#zkIsi");
-async function api(action,d={}){
-  const {data:{session}}=await sb.auth.getSession();
-  const r=await fetch(SB_URL+"/functions/v1/homenokos-zakzz",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY)},body:JSON.stringify({action,...d})});
-  const j=await r.json().catch(()=>({error:"Fungsi homenokos-zakzz belum terpasang"}));
-  if(!r.ok||j.error)throw new Error(j.error||j.message||"Gagal");
-  return j;
+$("#t-set").insertAdjacentHTML("afterbegin",`<h2 class="h">Azan</h2><div class="card" style="margin-bottom:22px"><div class="mono" style="margin-bottom:10px;text-transform:none;letter-spacing:0">Suara azan di kartu Waktu Salat pada Beranda user. Isi link mp3, atau unggah file.</div>
+<label class="chk"><input type="checkbox" id="azOn" checked> Tampilkan fitur azan</label>
+<label class="lbl">Suara azan (link mp3)</label><input class="inp" id="azUrl" placeholder="azan.mp3" maxlength="400">
+<div class="row"><label class="btn ghost sm filebtn">Unggah mp3<input type="file" id="azFile" accept="audio/mpeg,.mp3"></label></div>
+<label class="lbl">Suara azan Subuh (opsional)</label><input class="inp" id="azUrl2" placeholder="kosongkan untuk memakai suara di atas" maxlength="400">
+<div class="row"><label class="btn ghost sm filebtn">Unggah mp3 Subuh<input type="file" id="azFile2" accept="audio/mpeg,.mp3"></label><span class="mono" id="azSt"></span></div>
+<label class="lbl">Volume: <span id="azVv">100</span>%</label><input type="range" id="azVol" min="10" max="100" value="100" style="width:100%">
+<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="azTest">Coba putar</button><button class="btn g sm" id="azSave">Simpan azan</button></div></div>`);
+let pl=null;
+$("#azVol").oninput=()=>{$("#azVv").textContent=$("#azVol").value};
+async function load(){
+  try{const {data}=await sb.from("settings").select("value").eq("key","azan").maybeSingle();const v=data&&data.value;
+    if(v){$("#azOn").checked=v.enabled!==false;$("#azUrl").value=v.url||"";$("#azUrl2").value=v.url_subuh||"";$("#azVol").value=v.volume||100;$("#azVv").textContent=$("#azVol").value}}catch(e){}
 }
-function contoh(c){const p=+c.querySelector(".zp").value,t=+c.querySelector(".zt").value;c.querySelector(".zc").textContent="Modal "+uang(1000)+" dijual "+uang(Math.ceil(1000*(1+p/100)+t))}
-const uang=n=>"Rp"+Number(n).toLocaleString("id-ID");
-async function muat(){
-  box.innerHTML='<div class="mut">Memuat...</div>';
-  try{
-    const j=await api("admin_get");
-    box.innerHTML=`<div class="bcard">Saldo Zakzz: <b>${j.saldo==null?"tidak terbaca":uang(j.saldo)}</b></div>`+
-    j.cfg.map(c=>`<div class="bcard zs" data-s="${c.server}"><b>Server ${c.server}</b><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" class="za" ${c.aktif?"checked":""}> Aktif dijual</label><div class="mut">Pajak persen (%)</div><input class="inp zp" style="margin:4px 0 12px" type="number" min="0" max="500" value="${esc(c.persen)}"><div class="mut">Tambahan tetap (Rp)</div><input class="inp zt" style="margin:4px 0 12px" type="number" min="0" max="100000" value="${esc(c.tambah)}"><div class="mut zc"></div></div>`).join("")+
-    '<button class="btn" id="zkSave">Simpan pajak</button><button class="btn ghost" id="zkSync" style="margin-top:10px">Sinkronkan order</button><h2 class="h" style="margin-top:18px">Order perlu dicek</h2><div class="mut" style="margin-bottom:10px">Cocokkan dulu dengan riwayat di Zakzz. Refund hanya jika nomor memang tidak terbeli.</div>'+
-    ((j.cek||[]).map(o=>`<div class="bcard">Server ${o.server} · ${esc(o.service)} · ${uang(o.price)}<div class="mut">${fdt(o.created_at)} · ${esc(o.note||o.status)}</div><button class="btn sm" data-zrf="${esc(o.id)}" style="margin-top:8px">Refund</button></div>`).join("")||'<div class="empty">Tidak ada</div>');
-    box.querySelectorAll(".zs").forEach(contoh);
-  }catch(x){box.innerHTML=`<div class="empty">${esc(x.message)}</div>`}
+async function up(file,inp){
+  if(!file)return;if(file.size>6*1024*1024)return toast("File maksimal 6 MB");
+  $("#azSt").textContent="Mengunggah...";
+  try{const path="azan-"+Date.now()+".mp3";
+    const {error}=await sb.storage.from("banners").upload(path,file,{contentType:"audio/mpeg",cacheControl:"31536000"});if(error)throw error;
+    $(inp).value=sb.storage.from("banners").getPublicUrl(path).data.publicUrl;toast("Terunggah. Tekan Simpan azan.");
+  }catch(x){toast("Gagal unggah ("+x.message+"). Isi link mp3 manual saja.")}
+  $("#azSt").textContent="";
 }
-box.addEventListener("input",e=>{const c=e.target.closest(".zs");if(c)contoh(c)});
-box.addEventListener("click",async e=>{
-  const b=e.target.closest("#zkSave,#zkSync,[data-zrf]");if(!b)return;b.disabled=true;
-  try{
-    if(b.id==="zkSave"){await api("admin_save",{cfg:[...box.querySelectorAll(".zs")].map(c=>({server:+c.dataset.s,aktif:c.querySelector(".za").checked,persen:+c.querySelector(".zp").value,tambah:+c.querySelector(".zt").value}))});toast("Pajak Server 4-7 disimpan")}
-    else if(b.id==="zkSync"){const r=await api("admin_sync");toast(r.berubah+" order diperbarui");await muat()}
-    else{if(!await hnConfirm("Refund order ini?"))return;await api("admin_refund",{id:b.dataset.zrf});toast("Direfund");await muat()}
-  }catch(x){toast(x.message)}
-  finally{b.disabled=false}
-});
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="zk";$("#t-zk").classList.toggle("hidden",!on);if(on)muat()});
+$("#azFile").onchange=e=>{const f=e.target.files[0];e.target.value="";up(f,"#azUrl")};
+$("#azFile2").onchange=e=>{const f=e.target.files[0];e.target.value="";up(f,"#azUrl2")};
+$("#azTest").onclick=()=>{if(pl){pl.pause();pl=null;$("#azTest").textContent="Coba putar";return}
+  pl=new Audio($("#azUrl").value.trim()||"azan.mp3");pl.volume=$("#azVol").value/100;$("#azTest").textContent="Hentikan";
+  pl.onended=()=>{pl=null;$("#azTest").textContent="Coba putar"};
+  pl.play().catch(()=>{pl=null;$("#azTest").textContent="Coba putar";toast("Suara tidak bisa diputar. Cek link mp3-nya.")})};
+$("#azSave").onclick=async()=>{try{await rpc("admin_set_setting",{p_key:"azan",p_value:{enabled:$("#azOn").checked,url:$("#azUrl").value.trim().slice(0,400),url_subuh:$("#azUrl2").value.trim().slice(0,400),volume:+$("#azVol").value||100}});toast("Azan disimpan")}catch{}};
+load();
 })();
 </script>
 </body>

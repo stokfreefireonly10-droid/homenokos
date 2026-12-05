@@ -3798,22 +3798,25 @@ function load(){
  }else{var c=C[+v];go(c[1],c[2],"c"+v)}}
 function chime(){try{var x=new (window.AudioContext||window.webkitAudioContext)(),t=x.currentTime;[523,659,784,659,523].forEach(function(f,i){var o=x.createOscillator(),g=x.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,t+i*.4);g.gain.exponentialRampToValueAtTime(.001,t+i*.4+.38);o.connect(g);g.connect(x.destination);o.start(t+i*.4);o.stop(t+i*.4+.4)})}catch(e){}}
 function stop(){if(au){au.pause();au.currentTime=0}playing=false;$("aznTest").textContent="Coba suara"}
-function play(){
+function play(src){
  if(playing){stop();return}
- au=au||new Audio("azan.mp3");playing=true;$("aznTest").textContent="Hentikan";
+ au=aud(src||A.url);playing=true;$("aznTest").textContent="Hentikan";
  au.onended=function(){playing=false;$("aznTest").textContent="Coba suara"};
  au.play().catch(function(){playing=false;$("aznTest").textContent="Coba suara";$("aznNote").textContent="File azan.mp3 belum ada atau suara diblokir browser, jadi dibunyikan nada pengingat.";chime()})}
-function unlock(){au=au||new Audio("azan.mp3");au.muted=true;au.play().then(function(){au.pause();au.currentTime=0;au.muted=false}).catch(function(){au.muted=false})}
+function unlock(){au=aud(A.url);au.muted=true;au.play().then(function(){au.pause();au.currentTime=0;au.muted=false}).catch(function(){au.muted=false})}
 function tog(){$("aznTog").textContent="Azan otomatis: "+(on?"Aktif":"Mati");$("aznNote").textContent=on?"Biarkan HomeNokos terbuka agar azan berbunyi. Aktifkan suara HP kamu.":"Aktifkan agar azan berbunyi otomatis sesuai kotamu."}
+var A={enabled:true,url:"azan.mp3",url_subuh:"",volume:1};
+function aud(src){if(!au||au._s!==src){au=new Audio(src);au._s=src}au.volume=A.volume;return au}
+try{sb.from("settings").select("value").eq("key","azan").maybeSingle().then(function(r){var v=r&&r.data&&r.data.value;if(v){A.enabled=v.enabled!==false;A.url=v.url||"azan.mp3";A.url_subuh=v.url_subuh||"";A.volume=Math.min(1,Math.max(.1,(+v.volume||100)/100));if(!A.enabled)$("aznCard").style.display="none"}}).catch(function(){})}catch(e){}
 sel.onchange=function(){ps("hnAzCity",sel.value);T=null;load()};
-$("aznTest").onclick=play;
+$("aznTest").onclick=function(){play(A.url)};
 $("aznTog").onclick=function(){on=!on;ps("hnAzOn",on?"1":"0");if(on)unlock();tog()};
 if(on)document.addEventListener("click",unlock,{once:true});
 tog();load();
 setInterval(function(){
- if(!T)return;draw();if(!on)return;
+ if(!T)return;draw();if(!on||!A.enabled)return;
  var h=nowHM();
- K.forEach(function(k){if(T[k[0]]===h){var f="hnAzF:"+ymd()+":"+k[0];if(gs(f,"")!=="1"){ps(f,"1");$("aznNote").textContent="Waktu "+k[1]+" tiba.";play()}}})
+ K.forEach(function(k){if(T[k[0]]===h){var f="hnAzF:"+ymd()+":"+k[0];if(gs(f,"")!=="1"){ps(f,"1");$("aznNote").textContent="Waktu "+k[1]+" tiba.";play(k[0]==="Fajr"&&A.url_subuh?A.url_subuh:A.url)}}})
 },10000)})();</script>
 </body>
 </html>
