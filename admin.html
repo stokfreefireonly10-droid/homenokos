@@ -1197,24 +1197,24 @@ $("#t-set").after(sec);
 let P=[],V=[];
 const ex=async q=>{const {data,error}=await q;if(error){toast(error.message);throw error}return data};
 const ST={pending:"Menunggu",process:"Diproses",done:"Selesai",refunded:"Direfund"};
-const F=[["name","Nama"],["description","Deskripsi"],["price","Harga (Rp)"],["old_price","Harga coret (boleh kosong)"],["stock","Stok"],["sort","Urutan"]];
+const F=[["name","Nama"],["description","Deskripsi"],["price","Harga per 1 reaksi (Rp). Isi 2 = Rp200 per 100"],["min_qty","Minimal beli"],["old_price","Harga coret per 1 (boleh kosong)"],["stock","Stok"],["sort","Urutan"]];
 function drawP(){$("#stP").innerHTML=P.map((p,i)=>`<div class="bcard">${F.map(([k,l])=>`<label class="lbl">${l}</label><input class="inp" data-i="${i}" data-f="${k}" value="${esc(p[k]??"")}">`).join("")}<label class="chk"><input type="checkbox" data-i="${i}" data-f="active" ${p.active?"checked":""}> Aktif</label><button class="btn g sm" data-save="${i}">Simpan</button></div>`).join("")}
 async function load(){
   const o=await ex(sb.from("suntik_orders").select("*").order("created_at",{ascending:false}).limit(100));
   $("#stO").innerHTML=o.map(x=>`<div class="bcard"><b>${esc(x.id)}</b> · @${esc(x.buyer)}<br>${esc(x.product_name)} × ${x.qty} · ${rp(x.total)}<br><span style="overflow-wrap:anywhere">${esc(x.target)}</span><br>${fdt(x.created_at)} · <b>${ST[x.status]}</b>${x.status==="pending"||x.status==="process"?`<div class="row" style="margin-top:8px">${x.status==="pending"?`<button class="btn sm" data-o="${x.id}" data-s="process">Proses</button>`:""}<button class="btn g sm" data-o="${x.id}" data-s="done">Selesai</button><button class="btn red sm" data-o="${x.id}" data-s="refunded">Tolak &amp; refund</button></div>`:""}</div>`).join("")||'<div class="mut">Belum ada pesanan</div>';
-  P=await ex(sb.from("suntik_products").select("*").order("sort"));drawP();
+  P=await ex(sb.from("suntik_products").select("*").eq("active",true).order("sort"));drawP();
   V=await ex(sb.from("suntik_vouchers").select("*").order("code"));
   $("#stV").innerHTML=V.map((v,i)=>`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span><b>${esc(v.code)}</b> · ${rp(v.discount)} · ${v.used}/${v.max_uses}${v.active?"":" · nonaktif"}</span><button class="btn ghost sm" data-v="${i}">${v.active?"Matikan":"Aktifkan"}</button></div>`).join("")||'<div class="mut">Belum ada voucher</div>';
 }
 sec.oninput=e=>{const {i,f}=e.target.dataset;if(i!=null)P[i][f]=f==="active"?e.target.checked:e.target.value};
-$("#stAdd").onclick=()=>{P.push({name:"",description:"",price:100,old_price:null,stock:0,sort:P.length+1,active:true});drawP()};
+$("#stAdd").onclick=()=>{P.push({name:"",description:"",price:2,min_qty:100,old_price:null,stock:0,sort:P.length+1,active:true});drawP()};
 $("#stVs").onclick=async()=>{const code=$("#stVc").value.trim().toUpperCase(),discount=parseInt($("#stVd").value)||0,max_uses=parseInt($("#stVm").value)||0;
   if(!code||discount<1||max_uses<1)return toast("Isi kode, potongan, dan kuota");
   await ex(sb.from("suntik_vouchers").upsert({code,discount,max_uses,active:true}));toast("Voucher disimpan");load()};
 sec.addEventListener("click",async e=>{
   const s=e.target.closest("[data-save]");
-  if(s){const p={...P[s.dataset.save]};["price","stock","sort"].forEach(k=>p[k]=parseInt(p[k])||0);p.old_price=parseInt(p.old_price)||null;
-    if(!p.name.trim()||p.price<1)return toast("Isi nama dan harga");
+  if(s){const p={...P[s.dataset.save]};["price","stock","sort","min_qty"].forEach(k=>p[k]=parseInt(p[k])||0);p.old_price=parseInt(p.old_price)||null;
+    p.min_qty=p.min_qty||1;if(!p.name.trim()||p.price<1)return toast("Isi nama dan harga");
     const id=p.id;delete p.id;await ex(id?sb.from("suntik_products").update(p).eq("id",id):sb.from("suntik_products").insert(p));toast("Produk disimpan");load();return}
   const v=e.target.closest("[data-v]");if(v){const x=V[v.dataset.v];await ex(sb.from("suntik_vouchers").update({active:!x.active}).eq("code",x.code));load();return}
   const o=e.target.closest("[data-o]");
@@ -1225,6 +1225,58 @@ sec.addEventListener("click",async e=>{
 });
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="st";sec.classList.toggle("hidden",!on);
   if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load().catch(()=>{})}});
+})();
+</script>
+<script>
+/* ===== Admin: Nokos siap pakai (halaman terpisah) ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="rn">Nokos Siap Pakai</button>');
+const sec=Object.assign(document.createElement("section"),{id:"t-rn",className:"hidden",innerHTML:`
+<div class="card"><b>Pesanan &amp; permintaan OTP</b><div class="mut">Diperbarui otomatis tiap 5 detik selama halaman ini terbuka.</div><div id="rnO" style="margin-top:10px"></div></div>
+<div class="card" style="margin-top:14px"><b>Produk &amp; harga</b><div id="rnP" style="margin-top:10px"></div><button class="btn ghost sm" id="rnAdd">+ Tambah produk</button></div>
+<div class="card" style="margin-top:14px"><b>Pasang nokos (stok)</b><label class="lbl">Produk</label><select class="inp" id="rnSel"></select><label class="lbl">Nomor, satu per baris</label><textarea class="inp" id="rnNums" rows="6" placeholder="+6281234567890"></textarea><button class="btn g sm" id="rnSave" style="margin-top:10px">Tambah stok</button><div id="rnS" style="margin-top:12px"></div></div>`});
+$("#t-set").after(sec);
+let P=[],timer=null,sig="";
+const ex=async q=>{const {data,error}=await q;if(error){toast(error.message);throw error}return data};
+const ST={active:"Nomor sudah dibeli",waiting:"MINTA OTP",done:"Selesai",refunded:"Direfund"};
+async function orders(){
+  const [w,r]=await Promise.all([ex(sb.from("rn_orders").select("*").in("status",["waiting","active"]).order("id")),
+    ex(sb.from("rn_orders").select("*").in("status",["done","refunded"]).order("id",{ascending:false}).limit(30))]);
+  const o=[...w.filter(x=>x.status==="waiting"),...w.filter(x=>x.status==="active"),...r];
+  const now=JSON.stringify(o);if(now===sig)return;sig=now;
+  const keep={},focus=document.activeElement?.dataset?.in;$$("#rnO [data-in]").forEach(i=>keep[i.dataset.in]=i.value);
+  $("#rnO").innerHTML=o.map(x=>`<div class="bcard"><b>#${x.id} · ${ST[x.status]}</b><br>@${esc(x.buyer)} · ${esc(x.product_name)} · ${rp(x.price)}<br>Nomor: <b>${esc(x.number)}</b><br>${fdt(x.created_at)}${x.otp?"<br>OTP: <b>"+esc(x.otp)+"</b>":""}
+  ${x.status==="waiting"?`<div class="row" style="margin-top:8px"><input class="inp" data-in="${x.id}" placeholder="Kode OTP" maxlength="20" autocomplete="off"><button class="btn g sm" data-send="${x.id}">Kirim OTP</button></div>`:""}
+  ${x.status==="waiting"||x.status==="active"?`<button class="btn red sm" style="margin-top:8px" data-ref="${x.id}">Batalkan &amp; refund</button>`:""}</div>`).join("")||'<div class="mut">Belum ada pesanan</div>';
+  $$("#rnO [data-in]").forEach(i=>{i.value=keep[i.dataset.in]||"";if(i.dataset.in===focus)i.focus()});
+}
+function drawP(){
+  $("#rnP").innerHTML=P.map((p,i)=>`<div class="bcard"><label class="lbl">Nama</label><input class="inp" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="WhatsApp Indonesia"><label class="lbl">Harga (Rp)</label><input class="inp" data-i="${i}" data-f="price" value="${p.price||""}" inputmode="numeric"><label class="lbl">Catatan untuk pembeli</label><input class="inp" data-i="${i}" data-f="note" value="${esc(p.note)}"><label class="chk"><input type="checkbox" data-i="${i}" data-f="active" ${p.active?"checked":""}> Aktif</label><button class="btn g sm" data-save="${i}">Simpan</button></div>`).join("")||'<div class="mut">Belum ada produk. Tambah produk dulu, baru pasang nomor.</div>';
+  const cur=$("#rnSel").value;$("#rnSel").innerHTML=P.filter(p=>p.id).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(cur)$("#rnSel").value=cur;
+}
+async function stock(){
+  const s=await ex(sb.from("rn_stock").select("*").eq("sold",false).order("id").limit(500));
+  $("#rnS").innerHTML=`<b>Stok tersedia: ${s.length}</b>`+s.map(x=>`<div class="row" style="justify-content:space-between;margin-top:8px"><span>${esc(x.number)} · ${esc(P.find(p=>p.id===x.product_id)?.name||"")}</span><button class="btn red sm" data-del="${x.id}">Hapus</button></div>`).join("");
+}
+async function load(){sig="";P=await ex(sb.from("rn_products").select("*").order("id"));drawP();await stock();await orders()}
+sec.oninput=e=>{const {i,f}=e.target.dataset;if(i!=null)P[i][f]=f==="active"?e.target.checked:e.target.value};
+$("#rnAdd").onclick=()=>{P.push({name:"",price:0,note:"OTP wajib lewat perangkat",active:true});drawP()};
+$("#rnSave").onclick=async()=>{
+  const product_id=+$("#rnSel").value,n=[...new Set($("#rnNums").value.split("\n").map(x=>x.trim()).filter(Boolean))];
+  if(!product_id)return toast("Simpan produk dulu");if(!n.length)return toast("Isi nomor");
+  await ex(sb.from("rn_stock").insert(n.map(number=>({product_id,number}))));$("#rnNums").value="";toast(n.length+" nomor ditambahkan");stock()};
+sec.addEventListener("click",async e=>{
+  const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];
+  if(g("save")!=null){const p={...P[g("save")]},id=p.id;delete p.id;p.price=parseInt(String(p.price).replace(/\D/g,""))||0;
+    if(!p.name.trim()||p.price<1)return toast("Isi nama dan harga");
+    await ex(id?sb.from("rn_products").update(p).eq("id",id):sb.from("rn_products").insert(p));toast("Produk disimpan");load()}
+  if(g("del")){if(!await hnConfirm("Hapus nomor ini dari stok?"))return;await ex(sb.from("rn_stock").delete().eq("id",+g("del")).eq("sold",false));stock()}
+  if(g("send")){const v=$(`#rnO [data-in="${g("send")}"]`).value.trim(),id=+g("send");if(v.length<3)return toast("Isi kode OTP");
+    await ex(sb.rpc("rn_kirim_otp",{p_id:id,p_otp:v}));toast("OTP terkirim");orders()}
+  if(g("ref")){const id=+g("ref");if(!await hnConfirm("Batalkan pesanan dan kembalikan saldo?"))return;await ex(sb.rpc("rn_refund",{p_id:id}));toast("Direfund");orders()}
+});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="rn";sec.classList.toggle("hidden",!on);clearInterval(timer);
+  if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load().catch(()=>{});timer=setInterval(()=>{if(!document.hidden)orders().catch(()=>{})},5000)}});
 })();
 </script>
 </body>

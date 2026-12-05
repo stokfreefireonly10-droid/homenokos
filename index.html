@@ -4163,7 +4163,7 @@ const num=n=>Number(n).toLocaleString("id-ID");
 const ST={pending:"Menunggu",process:"Diproses",done:"Selesai",refunded:"Dibatalkan, saldo kembali"};
 function addTab(){
   const s=$("#bxSrv");if(!s.children.length||s.querySelector('[data-s="suntik"]'))return;
-  s.insertAdjacentHTML("beforeend",'<button class="bxs" data-s="suntik"><b>Suntik</b><span class="d">Likes, followers, reaksi WA</span><span class="bxst on">READY</span></button>');
+  s.insertAdjacentHTML("beforeend",'<button class="bxs" data-s="suntik"><b>Suntik</b><span class="d">Reaksi emoji saluran WA</span><span class="bxst on">READY</span></button>');
 }
 const _go=go;go=function(p){_go(p);if(p==="beli"){addTab();if(!box.classList.contains("hidden"))load()}};
 function close(){box.classList.add("hidden");$$("#buyPanel .sth").forEach(c=>c.classList.remove("sth","hidden"))}
@@ -4183,8 +4183,8 @@ async function load(){
   if(p.error){box.innerHTML='<div class="empty">Menu Suntik belum bisa dimuat. Coba lagi nanti.</div>';return}
   rows=p.data||[];
   box.innerHTML=(rows.map(x=>{const off=x.old_price>x.price;return `<div class="card stp"><b>${esc(x.name)}</b><div class="mut">Stok: ${num(x.stock)}</div><span class="badge">Suntik</span><div class="mut" style="margin-top:8px">${esc(x.description)}</div>
-  <div class="pr">${off?`<s>${rp(x.old_price)}</s>`:""}${rp(x.price)}</div>${off?`<div class="badge">HEMAT ${Math.round((1-x.price/x.old_price)*100)}% ⚡</div>`:""}
-  <button class="btn sm" style="margin-top:10px" data-st="${x.id}" ${x.stock>0?"":"disabled"}>${x.stock>0?"Tambah":"Stok habis"}</button></div>`}).join("")||'<div class="empty">Belum ada produk</div>')+
+  <div class="pr">${off?`<s>${rp(x.old_price*(x.min_qty||1))}</s>`:""}${rp(x.price*(x.min_qty||1))}${x.min_qty>1?` / ${num(x.min_qty)}+ reaksi`:""}</div>${off?`<div class="badge">HEMAT ${Math.round((1-x.price/x.old_price)*100)}% ⚡</div>`:""}
+  <button class="btn sm" style="margin-top:10px" data-st="${x.id}" ${x.stock>=(x.min_qty||1)?"":"disabled"}>${x.stock>=(x.min_qty||1)?"Tambah":"Stok habis"}</button></div>`}).join("")||'<div class="empty">Belum ada produk</div>')+
   '<h3 style="margin:20px 0 8px">Pesanan suntik saya</h3>'+((o.data||[]).map(x=>`<div class="item" style="margin-top:8px"><div style="min-width:0"><b>${esc(x.product_name)} × ${num(x.qty)}</b><div class="mut" style="overflow-wrap:anywhere">${esc(x.id)} · ${esc(x.target)}</div>${x.note?`<div class="mut">Admin: ${esc(x.note)}</div>`:""}<span class="badge">${ST[x.status]||esc(x.status)}</span></div><b>${rp(x.total)}</b></div>`).join("")||'<div class="empty">Belum ada pesanan</div>');
 }
 function newId(){
@@ -4193,15 +4193,15 @@ function newId(){
   return "CHJ-"+d+"-"+[...crypto.getRandomValues(new Uint8Array(8))].map(n=>A[n%A.length]).join("");
 }
 function form(p){
-  const id=newId(),wa=/whatsapp/i.test(p.name);let q=1,disc=0,code="";
+  const id=newId(),wa=/whatsapp/i.test(p.name);const min=p.min_qty||1;let q=min,disc=0,code="";
   openModal(`<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="mono">Order form</div><div class="mt">Form Pemesanan</div></div><button class="chip" id="sfX" aria-label="Tutup">×</button></div>
   <div class="stl"><span>Nama pembeli</span><b>${esc(prof?.display_name||"")} (@${esc(prof?.username||"")})</b></div>
   <div class="stl"><span>Nama produk</span><b>${esc(p.name)}</b></div>
   <div class="stl"><span>Produk</span><b>Suntik</b></div>
-  <div class="stl"><span>Harga satuan</span><b>${rp(p.price)}</b></div>
+  <div class="stl"><span>Harga</span><b>${rp(p.price*min)} / ${num(min)} reaksi</b></div>
   <div class="mono lbl">Jumlah pembelian</div>
-  <div class="stq"><button type="button" class="btn sm" id="sfM">−</button><input class="inp" id="sfQ" inputmode="numeric" value="1"><button type="button" class="btn sm" id="sfP">+</button></div>
-  <div class="mut">Maksimal pembelian: ${num(p.stock)} item</div>
+  <div class="stq"><button type="button" class="btn sm" id="sfM">−</button><input class="inp" id="sfQ" inputmode="numeric" value="${min}"><button type="button" class="btn sm" id="sfP">+</button></div>
+  <div class="mut">Minimal ${num(min)}, maksimal ${num(p.stock)} reaksi</div>
   <div class="mono lbl">Kode voucher</div>
   <div class="stq"><input class="inp" id="sfV" placeholder="Masukkan kode voucher" maxlength="30" autocapitalize="characters"><button type="button" class="btn sm" id="sfG" style="width:auto;padding-inline:14px">Gunakan</button></div>
   <div class="mut" id="sfVm">Masukkan kode voucher jika kamu memilikinya.</div>
@@ -4214,15 +4214,16 @@ function form(p){
   <div class="stl" style="margin-top:12px"><span>ID transaksi<br><small class="mut">● Dibuat otomatis</small></span><b>${id}</b></div>
   <div class="err" id="sfEr"></div><button class="btn" id="sfB">Beli sekarang</button>`);
   const draw=()=>{const sub=p.price*q;$("#sfS").textContent=rp(sub);$("#sfD").textContent="−"+rp(Math.min(disc,sub));$("#sfT").textContent=rp(sub-Math.min(disc,sub))};
-  const set=n=>{q=Math.min(p.stock,Math.max(1,Math.floor(n)||1));$("#sfQ").value=q;draw()};
-  $("#sfX").onclick=closeModal;$("#sfM").onclick=()=>set(q-1);$("#sfP").onclick=()=>set(q+1);
-  $("#sfQ").oninput=e=>{const v=e.target.value.replace(/\D/g,"");if(v)set(+v);else{q=1;draw()}};$("#sfQ").onblur=()=>set(q);
+  const set=n=>{q=Math.min(p.stock,Math.max(min,Math.floor(n)||min));$("#sfQ").value=q;draw()};
+  $("#sfX").onclick=closeModal;$("#sfM").onclick=()=>set(q-min);$("#sfP").onclick=()=>set(q+min);
+  $("#sfQ").oninput=e=>{q=Math.min(p.stock,+e.target.value.replace(/\D/g,"")||0);draw()};$("#sfQ").onblur=()=>set(q);
   $("#sfV").oninput=()=>{disc=0;code="";$("#sfVm").textContent="Tekan Gunakan untuk memakai voucher.";draw()};
   $("#sfG").onclick=async()=>{const c=$("#sfV").value.trim();disc=0;code="";if(!c){draw();return}
     const {data,error}=await sb.rpc("suntik_voucher",{p_code:c});
     if(error)$("#sfVm").textContent=error.message;else{disc=data;code=c;$("#sfVm").textContent="Voucher dipakai, potongan "+rp(data)}draw()};
   $("#sfB").onclick=async()=>{
     const er=$("#sfEr"),btn=$("#sfB"),link=$("#sfL").value.trim(),emo=wa?$("#sfE").value.trim():"";er.textContent="";
+    if(q<min){set(min);return er.textContent="Minimal pembelian "+num(min)}
     if(link.length<2)return er.textContent="Isi link atau username target";
     if(!await hnConfirm(`Beli ${num(q)} × ${p.name} seharga ${$("#sfT").textContent}?`))return;
     btn.disabled=true;
@@ -4233,6 +4234,71 @@ function form(p){
   draw();
 }
 box.onclick=e=>{const b=e.target.closest("[data-st]");if(b){const p=rows.find(x=>String(x.id)===b.dataset.st);if(p)form(p)}};
+addTab();
+})();
+</script>
+<style>
+.rnspin{width:22px;height:22px;flex:none;border:3px solid #4c2a7a;border-top-color:#fff;border-radius:50%;animation:rnspin .8s linear infinite}
+@keyframes rnspin{to{rotate:360deg}}
+.rnwait{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font-weight:700}
+.rnnum{font:700 22px var(--mono);margin:10px 0;overflow-wrap:anywhere}
+.rnnote{margin-top:10px;padding:10px;border:1px dashed #fff;border-radius:10px;font-size:13px}
+</style>
+<script>
+/* ===== Nokos siap pakai ===== */
+(()=>{
+const box=Object.assign(document.createElement("div"),{id:"rnBox",className:"hidden"});$("#bxSrv").after(box);
+let timer=null,sig="",busy=false;
+function addTab(){
+  const s=$("#bxSrv");if(!s.children.length||s.querySelector('[data-s="siap"]'))return;
+  s.insertAdjacentHTML("beforeend",'<button class="bxs" data-s="siap"><b>Nokos Siap Pakai</b><span class="d">Nomor langsung keluar</span><span class="bxst on">READY</span></button>');
+}
+function close(){clearInterval(timer);box.classList.add("hidden");$$("#buyPanel .rnh").forEach(c=>c.classList.remove("rnh","hidden"));$('#bxSrv [data-s="siap"]')?.classList.remove("on")}
+function open(){
+  if(window.emClose)emClose();if(window.dmClose)dmClose();if(window.smClose)smClose();
+  [...$("#buyPanel").children].forEach((c,i)=>{if(i>1&&c!==box&&!c.classList.contains("hidden"))c.classList.add("rnh","hidden")});
+  box.classList.remove("hidden");$$("#bxSrv .bxs").forEach(b=>b.classList.toggle("on",b.dataset.s==="siap"));
+  sig="";box.innerHTML='<div class="empty">Memuat…</div>';load();
+  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$("#p-beli").classList.contains("hidden"))load()},5000);
+}
+const _go=go;go=function(p){_go(p);if(p==="beli")addTab()};
+/* dipasang di #p-beli (fase capture) supaya jalan sebelum penangan menu lain */
+$("#p-beli").addEventListener("click",e=>{
+  const b=e.target.closest("#bxSrv [data-s]");if(!b)return;
+  if(b.dataset.s==="siap"){e.stopPropagation();
+    const st=$("#stBox");if(st){st.classList.add("hidden");$$("#buyPanel .sth").forEach(c=>c.classList.remove("sth","hidden"))}
+    open()}
+  else{close();b.classList.add("on")}
+},true);
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    const [p,o]=await Promise.all([sb.rpc("rn_list"),sb.from("rn_orders").select("*").eq("user_id",me.id).order("id",{ascending:false}).limit(10)]);
+    if(p.error||o.error){box.innerHTML='<div class="empty">Menu Nokos Siap Pakai belum bisa dimuat. Coba lagi nanti.</div>';sig="";return}
+    const now=JSON.stringify([p.data,o.data]);if(now===sig)return;
+    if(sig&&(o.data||[]).some(x=>x.status==="refunded"||x.status==="done"))loadProfile();
+    sig=now;draw(p.data||[],o.data||[]);
+  }finally{busy=false}
+}
+function draw(P,O){
+  box.innerHTML=(P.map(x=>`<div class="card stp"><b>${esc(x.name)}</b><div class="mut">${x.stock>0?"Stok: "+x.stock:"Stok tidak ada"}</div><div class="rnnum">${rp(x.price)}</div><div class="rnnote">Catatan: ${esc(x.note)}</div>
+  <button class="btn sm" style="margin-top:10px" data-buy="${x.id}" data-price="${x.price}" data-name="${esc(x.name)}" ${x.stock>0?"":"disabled"}>${x.stock>0?"Beli":"Stok tidak ada"}</button></div>`).join("")||'<div class="empty">Stok tidak ada</div>')+
+  '<h3 style="margin:20px 0 8px">Nomor saya</h3>'+(O.map(x=>`<div class="card stp"><b>${esc(x.product_name)}</b> <span class="mut">· ${rp(x.price)}</span>
+  <div class="rnnum">${esc(x.number)}</div><button class="chip" data-copy="${esc(x.number)}">Salin nomor</button>
+  <div class="rnnote">Catatan: ${esc(x.note)}</div>
+  ${x.status==="active"?`<button class="btn sm" style="margin-top:12px" data-otp="${x.id}">Minta OTP</button>`:""}
+  ${x.status==="waiting"?'<div class="rnwait" role="status"><span class="rnspin"></span>Menunggu OTP…</div>':""}
+  ${x.status==="done"?`<div class="mut" style="margin-top:12px">Kode OTP</div><div class="rnnum">${esc(x.otp)}</div><button class="chip" data-copy="${esc(x.otp)}">Salin OTP</button> <span class="badge">Nomor selesai</span>`:""}
+  ${x.status==="refunded"?'<div class="badge">Dibatalkan, saldo kembali</div>':""}</div>`).join("")||'<div class="empty">Belum ada nomor</div>');
+}
+box.onclick=async e=>{
+  const c=e.target.closest("[data-copy]");if(c){navigator.clipboard?.writeText(c.dataset.copy);toast("Disalin");return}
+  const b=e.target.closest("[data-buy]"),o=e.target.closest("[data-otp]");
+  if(b){if(!await hnConfirm(`Beli ${b.dataset.name} seharga ${rp(+b.dataset.price)}?`))return;
+    b.disabled=true;const {error}=await sb.rpc("rn_buy",{p_product:+b.dataset.buy,p_price:+b.dataset.price});
+    toast(error?error.message:"Nomor sudah keluar, lihat di Nomor saya");sig="";loadProfile();load()}
+  if(o){o.disabled=true;const {error}=await sb.rpc("rn_minta_otp",{p_id:+o.dataset.otp});if(error)toast(error.message);sig="";load()}
+};
 addTab();
 })();
 </script>
