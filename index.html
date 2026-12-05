@@ -4415,5 +4415,37 @@ s.onload=async()=>{
 document.head.appendChild(s);
 })();
 </script>
+<style>
+/* banner besar 16:9, foto atau video */
+#banners .bnw{flex:0 0 100%!important}
+#banners .bn.media{position:relative;overflow:hidden;padding:0!important;aspect-ratio:16/9;width:100%;height:auto!important;min-height:0!important;max-height:none!important;border-radius:18px;background:#000}
+#banners .bn.media>img,#banners .bn.media>video{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover;display:block}
+#banners .bn.media .bt{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;z-index:1}
+#banners .bn.media .bt *{color:#fff}
+@media(min-width:800px){#banners .bnw{flex-basis:70%!important}#banners .bnw:only-child{flex-basis:100%!important}}
+</style>
+<script>
+(()=>{
+const http=u=>/^https?:\/\//i.test(u||"");
+const lihat="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>=.5)v.play().catch(()=>{});else v.pause()}),{threshold:[0,.5]}):null;
+renderBanners=function(){
+  const el=$("#banners");
+  el.querySelectorAll("video").forEach(v=>lihat&&lihat.unobserve(v));
+  const L=(Array.isArray(cfg.banners)?cfg.banners:[]).filter(b=>b&&b.active!==false&&(b.title||b.text||b.image||b.video));
+  if(!L.length){el.innerHTML="";el.classList.add("hidden");return}
+  el.classList.remove("hidden");
+  el.innerHTML=L.map(b=>{
+    const col=["yellow","green","white","dark"].includes(b.color)?b.color:"yellow";
+    const vid=http(b.video),img=http(b.image);
+    const txt=b.title||b.text?`<div class="bt">${b.title?`<b>${esc(b.title)}</b>`:""}${b.text?`<span>${esc(b.text)}</span>`:""}</div>`:"";
+    const m=vid?`<video src="${esc(b.video)}" ${img?`poster="${esc(b.image)}"`:""} muted loop autoplay playsinline preload="metadata"></video>`:img?`<img src="${esc(b.image)}" alt="${esc(b.title||"Banner")}" loading="lazy">`:"";
+    const t=m?`<div class="bn media ${col}">${m}${txt}</div>`:`<div class="bn ${col}">${txt}</div>`;
+    return http(b.link)?`<a class="bnw" href="${esc(b.link)}" target="_blank" rel="noopener">${t}</a>`:`<div class="bnw">${t}</div>`;
+  }).join("");
+  el.querySelectorAll("video").forEach(v=>{v.muted=true;if(lihat)lihat.observe(v)});
+};
+if(cfg.banners)renderBanners();
+})();
+</script>
 </body>
 </html>
