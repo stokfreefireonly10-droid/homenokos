@@ -1352,5 +1352,64 @@ $("#bnList").addEventListener("click",e=>{const r=e.target.closest("[data-vrm]")
 drawBanners();
 })();
 </script>
+<script>
+/* ===== Admin: promo, roda, bonus, pemeliharaan, PIN, laporan ===== */
+(()=>{
+$("#tabs").insertAdjacentHTML("beforeend",'<button data-tab="pl">Promo &amp; Laporan</button>');
+const I=(id,l,t="text",x="")=>`<label class="lbl">${l}</label><input class="inp" id="${id}" type="${t}" ${x}>`,K=(id,l)=>`<label class="chk"><input type="checkbox" id="${id}"> ${l}</label>`,N='inputmode="numeric"';
+const sec=Object.assign(document.createElement("section"),{id:"t-pl",className:"hidden",innerHTML:`
+<div class="card"><b>📊 Laporan</b><select class="inp" id="lpH" style="margin-top:10px"><option value="7">7 hari</option><option value="30">30 hari</option><option value="90">90 hari</option></select><div id="lpBox" style="margin-top:12px"></div></div>
+<div class="card" style="margin-top:14px"><b>🛠️ Mode pemeliharaan</b>${K("mtOn","Aktifkan pemeliharaan")}<select class="inp" id="mtMode"><option value="beli">Tutup pembelian, deposit & transfer saja</option><option value="semua">Tutup seluruh website (untuk update)</option></select><label class="lbl">Pesan untuk user</label><textarea class="inp" id="mtMsg" rows="3" maxlength="300"></textarea><div class="mut" style="margin-top:6px">Berlaku di website. Pembelian lewat API key tidak ikut tertutup.</div></div>
+<div class="card" style="margin-top:14px"><b>⚡ Flash sale (cashback)</b>${K("fOn","Aktifkan flash sale")}${I("fTi","Judul")}${I("fSt","Mulai","datetime-local")}${I("fEn","Selesai","datetime-local")}${I("fPc","Cashback (%)","text",N)}${I("fMx","Cashback maksimal per nomor (Rp)","text",N)}${I("fSv","Khusus layanan (kosong = semua)")}<div class="mut" style="margin-top:6px">Jaga persennya di bawah margin untungmu.</div></div>
+<div class="card" style="margin-top:14px"><b>🎁 Bonus deposit</b>${K("bOn","Aktifkan bonus deposit")}${I("bMn","Minimal deposit (Rp)","text",N)}${I("bPc","Bonus (%)","text",N)}${I("bMx","Bonus maksimal (Rp)","text",N)}</div>
+<div class="card" style="margin-top:14px"><b>🎡 Roda hadiah</b>${K("sOn","Aktifkan roda hadiah")}${I("sMn","Minimal deposit untuk 1 putaran (Rp)","text",N)}<label class="lbl">Hadiah: satu baris "nominal, peluang" (0 = zonk)</label><textarea class="inp" id="sPz" rows="6"></textarea><div class="mut" id="sAvg"></div></div>
+<div class="card" style="margin-top:14px"><b>🔥 Terlaris hari ini</b>${K("tOn","Tampilkan di Beranda")}</div>
+<button class="btn g" id="plSimpan" style="margin-top:14px;width:100%">Simpan semua pengaturan</button>
+<div class="card" style="margin-top:14px"><b>🔐 Reset PIN transfer</b>${I("pnU","Username yang lupa PIN")}<button class="btn sm" id="pnGo" style="margin-top:10px">Reset PIN</button></div>`});
+$("#t-set").after(sec);
+let siap=false;
+const lokal=v=>{if(!v)return"";const d=new Date(v);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+const hadiah=()=>$("#sPz").value.split("\n").map(l=>l.split(",")).filter(a=>a.length===2).map(a=>({amount:num(a[0]),weight:num(a[1])}));
+function rata(){const h=hadiah(),t=h.reduce((a,x)=>a+x.weight,0);$("#sAvg").textContent=t?"Rata-rata biaya per putaran: "+rp(Math.round(h.reduce((a,x)=>a+x.amount*x.weight,0)/t)):""}
+$("#sPz").oninput=rata;
+async function load(){
+  siap=false;
+  const {data:c,error}=await sb.rpc("admin_promo_cfg");
+  if(error){$("#lpBox").innerHTML=`<div class="empty">Jalankan fitur_promo.sql dulu (${esc(error.message)})</div>`;return}
+  const v=(i,x)=>$("#"+i).value=x??"",k=(i,x)=>$("#"+i).checked=!!x;
+  k("mtOn",c.mt.on);v("mtMode",c.mt.mode);v("mtMsg",c.mt.msg);
+  k("fOn",c.flash.on);v("fTi",c.flash.title);v("fSt",lokal(c.flash.start));v("fEn",lokal(c.flash.end));v("fPc",c.flash.percent);v("fMx",c.flash.max);v("fSv",c.flash.service);
+  k("bOn",c.bonus.on);v("bMn",c.bonus.min);v("bPc",c.bonus.percent);v("bMx",c.bonus.max);
+  k("sOn",c.spin.on);v("sMn",c.spin.min);v("sPz",c.spin.prizes.map(p=>p.amount+", "+p.weight).join("\n"));k("tOn",c.top.on);
+  siap=true;rata();laporan();
+}
+async function laporan(){
+  const {data,error}=await sb.rpc("admin_laporan",{p_hari:+$("#lpH").value});
+  if(error){$("#lpBox").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+  let pct=60;try{const {data:p}=await sb.from("settings").select("value").eq("key","profit").maybeSingle();if(p?.value?.percent!=null)pct=+p.value.percent}catch(e){}
+  const h=data.hari||[],jml=k=>h.reduce((a,x)=>a+Number(x[k]),0);
+  const grafik=(judul,f,warna)=>{const mx=Math.max(1,...h.map(f));return `<div style="margin-top:14px"><b>${judul}</b><div style="display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:2px solid var(--ink);margin-top:8px">${h.map(x=>`<i title="${esc(x.tgl)}: ${rp(f(x))}" data-tip="${esc(x.tgl)}: ${rp(f(x))}" style="flex:1;background:${warna};height:${Math.max(0,f(x))/mx*100}%"></i>`).join("")}</div><div class="mut" style="display:flex;justify-content:space-between"><span>${esc(h[0]?.tgl||"")}</span><span>tertinggi ${rp(mx===1?0:mx)}</span><span>${esc(h.at(-1)?.tgl||"")}</span></div></div>`};
+  const dep=jml("deposit"),bns=jml("bonus");
+  $("#lpBox").innerHTML=`<div class="grid"><div class="bcard">Deposit<br><b>${rp(dep)}</b></div><div class="bcard">Penjualan bersih<br><b>${rp(jml("beli")-jml("refund"))}</b></div><div class="bcard">Bonus diberikan<br><b>${rp(bns)}</b></div><div class="bcard">Perkiraan untung<br><b>${rp(Math.round(dep*pct/100)-bns)}</b></div></div><div class="mut">Perkiraan untung = ${pct}% dari deposit dikurangi bonus (flash sale, deposit, roda). Ketuk batang untuk lihat angkanya.</div>
+  ${grafik("Deposit per hari",x=>Number(x.deposit),"var(--g)")}${grafik("Penjualan bersih per hari",x=>Number(x.beli)-Number(x.refund),"var(--y)")}
+  <div style="margin-top:14px"><b>Layanan terlaris</b>${data.top.map(t=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(t.service)} · ${t.n}x</span><b>${rp(t.total)}</b></div>`).join("")||'<div class="mut">Belum ada data</div>'}</div>`;
+}
+$("#lpBox").onclick=e=>{const t=e.target.dataset.tip;if(t)toast(t)};
+$("#lpH").onchange=laporan;
+$("#plSimpan").onclick=async()=>{
+  if(!siap)return toast("Pengaturan belum termuat");
+  const iso=i=>$(i).value?new Date($(i).value).toISOString():null,k=i=>$(i).checked;
+  const p={mt:{on:k("#mtOn"),mode:$("#mtMode").value,msg:$("#mtMsg").value.trim()},
+   flash:{on:k("#fOn"),title:$("#fTi").value.trim(),start:iso("#fSt"),end:iso("#fEn"),percent:num($("#fPc").value),max:num($("#fMx").value),service:$("#fSv").value.trim()},
+   bonus:{on:k("#bOn"),min:num($("#bMn").value),percent:num($("#bPc").value),max:num($("#bMx").value)},
+   spin:{on:k("#sOn"),min:num($("#sMn").value),prizes:hadiah()},top:{on:k("#tOn")}};
+  if(p.mt.on&&p.mt.mode==="semua"&&!await hnConfirm("Seluruh website akan tertutup untuk user. Lanjut?"))return;
+  try{await rpc("admin_promo_simpan",{p});toast("Pengaturan disimpan");load()}catch{}
+};
+$("#pnGo").onclick=async()=>{const u=$("#pnU").value.trim();if(!u||!await hnConfirm("Reset PIN @"+u+"? Pastikan benar pemilik akunnya."))return;try{await rpc("admin_pin_reset",{p_username:u});toast("PIN direset");$("#pnU").value=""}catch{}};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const on=b.dataset.tab==="pl";sec.classList.toggle("hidden",!on);
+  if(on){["home","users","tx","set"].forEach(x=>$("#t-"+x).classList.add("hidden"));load()}});
+})();
+</script>
 </body>
 </html>

@@ -4326,6 +4326,7 @@ $("#p-akun").parentNode.insertAdjacentHTML("beforeend",`<section id="p-transfer"
 <div class="card"><div class="mut" id="tfInfo">Memuat…</div>
 <input class="inp" id="tfUser" placeholder="Username tujuan" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:12px">
 <input class="inp" id="tfAmt" inputmode="numeric" placeholder="Nominal (Rp)" style="margin-top:10px">
+<input class="inp" id="tfPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN transfer (6 angka)" autocomplete="off" style="margin-top:10px"><button class="btn ghost sm" id="tfSet" type="button" style="margin-top:10px">Buat / ganti PIN</button>
 <button class="btn g" id="tfGo" style="margin-top:12px;width:100%" disabled>Kirim saldo</button></div>
 <div id="tfRows" style="margin-top:14px;display:grid;gap:10px"></div></section>`);
 const ICO='<svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>';
@@ -4344,12 +4345,24 @@ async function tfLoad(){
 }
 $("#tfGo").onclick=async()=>{
   const u=$("#tfUser").value.trim().replace(/^@/,""),a=parseInt($("#tfAmt").value.replace(/\D/g,""))||0,b=$("#tfGo");
+  const pin=$("#tfPin").value.trim();
   if(!u||!a)return toast("Isi username dan nominal");
+  if(!/^\d{6}$/.test(pin))return toast("Isi PIN 6 angka. Belum punya? Tekan Buat / ganti PIN");
   b.disabled=true;
   if(!await hnDialog(`Kirim ${rp(a)} ke @${u}? Transfer tidak bisa dibatalkan.`)){b.disabled=false;return}
-  const {error}=await sb.rpc("transfer_saldo",{p_username:u,p_amount:a});
-  if(error){toast(error.message);b.disabled=false;return}
+  const {data,error}=await sb.rpc("transfer_saldo_pin",{p_username:u,p_amount:a,p_pin:pin});
+  $("#tfPin").value="";
+  if(error||data?.error){toast(error?error.message:data.error);b.disabled=false;return}
   $("#tfAmt").value="";toast("Saldo terkirim ke @"+u);loadProfile();tfLoad();
+};
+
+$("#tfSet").onclick=async()=>{
+  const {data:ada,error}=await sb.rpc("pin_ada");if(error)return toast("PIN belum tersedia");
+  let lama=null;
+  if(ada){lama=await hnDialog("Masukkan PIN lama",{input:true,ok:"Lanjut"});if(!lama)return}
+  const baru=await hnDialog("Masukkan PIN baru (6 angka). Jangan beri tahu siapa pun.",{input:true,ok:"Simpan"});if(!baru)return;
+  const r=await sb.rpc("pin_simpan",{p_baru:baru.trim(),p_lama:lama&&lama.trim()});
+  toast(r.error?r.error.message:r.data.error||"PIN tersimpan");
 };
 
 /* --- rata-rata waktu OTP per server --- */
@@ -4445,6 +4458,117 @@ renderBanners=function(){
   el.querySelectorAll("video").forEach(v=>{v.muted=true;if(lihat)lihat.observe(v)});
 };
 if(cfg.banners)renderBanners();
+})();
+</script>
+<script>
+/* ===== Flash sale, roda hadiah, bonus deposit, terlaris, pemeliharaan ===== */
+(()=>{
+const css=document.createElement("style");
+css.textContent=`#fsCard{margin:12px 0;background:var(--y);color:#14130e}#fsCard *{color:#14130e}#fsCard .t{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:6px}
+.topg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topg button{text-align:left;padding:12px;min-width:0;color:var(--tx)}.topg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwrap{position:relative;width:260px;height:260px;margin:18px auto}.rwrap .ptr{position:absolute;left:50%;top:-8px;translate:-50% 0;font-size:26px;z-index:2;color:var(--tx)}
+.wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--ink);position:relative;transition:transform 4s cubic-bezier(.15,.8,.15,1)}
+.wheel span{position:absolute;inset:0;text-align:center;padding-top:20px;font-size:12px;font-weight:700;color:#14130e}
+#mtScr{position:fixed;inset:0;z-index:97;background:var(--bg,#fff);color:var(--tx,#111);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}`;
+document.head.appendChild(css);
+let C=null,geser=0,sudut=0;
+const sekarang=()=>Date.now()+geser;
+const flashAktif=()=>C&&C.flash.on&&sekarang()>=Date.parse(C.flash.start)&&sekarang()<Date.parse(C.flash.end);
+
+$("#banners").insertAdjacentHTML("afterend",'<div class="card hidden" id="fsCard"></div><div class="hidden" id="topBox" style="margin:14px 0"><h2 class="h sec">🔥 Terlaris hari ini</h2><div class="topg" id="topList"></div></div>');
+function fsDraw(){
+  const e=$("#fsCard"),on=flashAktif();e.classList.toggle("hidden",!on);if(!on)return;
+  const f=C.flash,s=Math.max(0,Math.floor((Date.parse(f.end)-sekarang())/1000)),p=n=>String(n).padStart(2,"0");
+  const h=`<b>⚡ ${esc(f.title||"Flash Sale")}</b><div>Cashback ${Number(f.percent)}% (maks ${rp(f.max)}) untuk ${f.service?esc(f.service):"semua layanan"}. Saldo kembali otomatis setelah OTP masuk.</div><div class="t">${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}</div>`;
+  e.innerHTML=h;
+}
+setInterval(fsDraw,1000);
+
+/* terlaris */
+let top_=[];
+async function topLoad(){
+  if(!C||!C.top.on)return $("#topBox").classList.add("hidden");
+  const {data}=await sb.rpc("top_layanan");top_=data||[];
+  $("#topBox").classList.toggle("hidden",!top_.length);
+  $("#topList").innerHTML=top_.map((t,i)=>`<button type="button" class="card" data-top="${i}"><b>${esc(t.service)}</b><div class="mut" style="font-size:12px">${esc(t.country_name||"-")} · Server ${Number(t.server)}<br>${Number(t.n)} terjual</div></button>`).join("");
+}
+$("#topList").onclick=async e=>{
+  const b=e.target.closest("[data-top]");if(!b)return;const o=top_[b.dataset.top],s=Number(o.server),low=v=>String(v||"").toLowerCase();
+  b.disabled=true;
+  try{
+    go("beli");if(!bxCl[s])bxCl[s]=(await fn("countries",{server:s})).rows;bxServer(s);
+    const c=bxCl[s].find(x=>low(cname(x))===low(o.country_name)||low(x.name)===low(o.country_name));
+    if(!c)throw new Error("Pilih negara secara manual");
+    bxC=c;bxDrawCountries();await bxServices();
+    const sv=bxSv.find(x=>low(x.name)===low(o.service));if(!sv||bxOff(sv))throw new Error("Layanan sedang habis");
+    await bxAdd(sv);if(bxSel.has(sv.key)){bxRow(sv.key);bxConfirm()}
+  }catch(x){toast(x.message)}
+  b.disabled=false;
+};
+
+/* roda hadiah */
+$("#p-akun").parentNode.insertAdjacentHTML("beforeend",`<section id="p-spin" class="hidden"><span class="tag">Hadiah</span><h2 class="h pt" style="margin-top:10px">Roda Hadiah</h2><p class="pgs" id="spTx">Memuat…</p>
+<div class="rwrap"><div class="ptr">▼</div><div class="wheel" id="whl"></div></div><button class="btn g" id="spGo" style="width:100%" disabled>Putar</button></section>`);
+const ICO='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>';
+for(const [sel,cls] of [["#drawer","dwi"],["#side","sb"]]){
+  const ref=document.querySelector(sel+' [data-go="peringkat"]');if(!ref)continue;
+  const b=document.createElement("button");b.className=cls+" spinMenu hidden";b.dataset.go="spin";b.innerHTML=ICO+"Roda Hadiah";ref.before(b);
+}
+PAGES.push("spin");
+function whlDraw(){
+  const h=C?C.hadiah:[],n=h.length;if(!n)return;const a=360/n,w=["#ffd43b","#a7f3d0","#f9a8d4","#bfdbfe"];
+  $("#whl").style.background=`conic-gradient(${h.map((_,i)=>`${w[i%(n%4===1?3:4)]} ${i*a}deg ${(i+1)*a}deg`).join(",")})`;
+  $("#whl").innerHTML=h.map((v,i)=>`<span style="transform:rotate(${(i+.5)*a}deg)">${v?rp(v):"Zonk"}</span>`).join("");
+}
+async function spLoad(){
+  await muat();whlDraw();
+  if(!C||!C.spin.on){$("#spTx").textContent="Roda hadiah sedang ditutup.";$("#spGo").disabled=true;return}
+  const {data,error}=await sb.rpc("spin_info");
+  $("#spTx").textContent=error?"Roda hadiah belum tersedia":`Setiap deposit minimal ${rp(C.spin.min)} dapat 1 putaran. Putaranmu: ${data}`;
+  $("#spGo").disabled=!!error||!data;
+}
+$("#spGo").onclick=async()=>{
+  $("#spGo").disabled=true;
+  const {data,error}=await sb.rpc("spin_putar");
+  if(error){toast(error.message);return spLoad()}
+  const a=360/C.hadiah.length,tuju=360-(data.index+.5)*a;sudut+=1800+((tuju-sudut%360)+360)%360;
+  $("#whl").style.transform=`rotate(${sudut}deg)`;
+  setTimeout(()=>{toast(data.amount?"Selamat! Saldo +"+rp(data.amount):"Belum beruntung, coba lagi ya");loadProfile();spLoad()},4200);
+};
+
+/* pemeliharaan */
+const mtPesan=()=>C&&C.mt.msg||"Sedang pemeliharaan";
+const tutup=()=>!!(C&&C.mt.on);
+function mtDraw(){
+  let e=$("#mtScr");
+  if(!(tutup()&&C.mt.mode==="semua")){e&&e.remove();return}
+  if(!e){e=document.createElement("div");e.id="mtScr";document.body.appendChild(e)}
+  e.innerHTML=`<div style="font-size:56px">🛠️</div><h2 class="h">Sedang pemeliharaan</h2><div style="white-space:pre-line;max-width:360px">${esc(mtPesan())}</div><button class="btn" onclick="location.reload()">Coba lagi</button>`;
+}
+const beli=a=>/buy|deposit_create/.test(a);
+const jaga=f=>async function(a,d){if(beli(a)){await muat();if(tutup())throw new Error(mtPesan())}return f.apply(this,arguments)};
+fn=jaga(fn);if(typeof fn2==="function")fn2=jaga(fn2);if(typeof dm==="function")dm=jaga(dm);
+const _rpc=sb.rpc.bind(sb);
+sb.rpc=function(n,...r){
+  if(["email_buy","rn_buy","suntik_buy","transfer_saldo_pin"].includes(n))return muat().then(()=>tutup()?{data:null,error:{message:mtPesan()}}:_rpc(n,...r));
+  return _rpc(n,...r);
+};
+
+/* info bonus di halaman deposit */
+$("#p-deposit .pgs").insertAdjacentHTML("afterend",'<div class="card hidden" id="bnsDep" style="margin-bottom:14px"></div>');
+function lain(){
+  const b=C&&C.bonus,on=!!(b&&b.on);$("#bnsDep").classList.toggle("hidden",!on);
+  if(on)$("#bnsDep").innerHTML=`🎁 <b>Bonus deposit ${Number(b.percent)}%</b> untuk isi saldo minimal ${rp(b.min)} (bonus maks ${rp(b.max)}).`;
+  $$(".spinMenu").forEach(x=>x.classList.toggle("hidden",!(C&&C.spin.on)));
+}
+async function muat(){
+  const {data,error}=await _rpc0("hn_publik");
+  if(!error&&data&&data.flash){C=data;geser=Date.parse(data.now)-Date.now();lain();mtDraw();fsDraw()}
+}
+const _rpc0=sb.rpc.bind(sb);
+const _go=go;go=function(p){_go(p);if(p==="spin")spLoad();if(p==="home")muat().then(topLoad)};
+muat().then(topLoad);
+setInterval(()=>{if(!document.hidden)muat()},60000);
 })();
 </script>
 </body>
