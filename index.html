@@ -4387,5 +4387,33 @@ addEventListener("click",async e=>{
 },true);
 })();
 </script>
+<script>
+/* ===== Login Google langsung di domain sendiri (tanpa lewat halaman supabase.co) ===== */
+(()=>{
+const GID="827382563217-feib42tq3a4adhtilbvh2us634s3ve7r.apps.googleusercontent.com";
+const lama=$("#gGo");
+/* di APK / WebView tombol Google resmi tidak bisa dipakai, jadi tombol lama dibiarkan */
+if(!lama||/; wv\)/.test(navigator.userAgent)||!crypto.subtle)return;
+const acak=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client?hl=id";s.async=true;
+s.onload=async()=>{
+  try{
+    google.accounts.id.initialize({client_id:GID,nonce:await sha256(acak),ux_mode:"popup",callback:async r=>{
+      $("#aErr").textContent="";toast("Sedang masuk…");
+      const {error}=await sb.auth.signInWithIdToken({provider:"google",token:r.credential,nonce:acak});
+      if(error){$("#aErr").textContent="Login Google gagal: "+error.message;return}
+      location.reload();
+    }});
+    const box=document.createElement("div");box.id="gBox";box.style.cssText="display:flex;justify-content:center;min-height:44px;color-scheme:light";
+    lama.after(box);
+    google.accounts.id.renderButton(box,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",locale:"id",width:Math.max(220,Math.min(360,innerWidth-80))});
+    /* tombol lama baru disembunyikan setelah tombol Google benar-benar tampil */
+    const cek=()=>{if(!box.querySelector("iframe,[role=button]"))return false;lama.style.display="none";return true};
+    if(!cek()){const o=new MutationObserver(()=>{if(cek())o.disconnect()});o.observe(box,{childList:true,subtree:true})}
+  }catch(e){console.warn("Tombol Google gagal dimuat",e)}
+};
+document.head.appendChild(s);
+})();
+</script>
 </body>
 </html>
